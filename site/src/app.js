@@ -3,7 +3,7 @@ import { searchFamilies, searchTitles } from './search.js'
 import { fmtChange, fmtInt, fmtShare, verdict } from './format.js'
 import { chartSvg, signalSvg } from './chart.js'
 import { exposureLevel, scenarioSummary } from './scenario.js'
-import { measuresHtml, outlook2030Html, wagesHtml, regionMapSvg, regionPanelHtml, agreementWord } from './extras.js'
+import { essentialsHtml, fmtApprox, measuresHtml, outlook2030Html, wagesHtml, regionMapSvg, regionPanelHtml, agreementWord } from './extras.js'
 import { terrain } from './curve.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
 
@@ -92,7 +92,7 @@ function setYear(target) {
 // ---- horizon : 2030 testé directement, 2035 et 2040 avec une fourchette extrapolée ----
 function horizonPicker() {
   if (HORIZONS.length < 2) return ''
-  return `<div class="horizon" role="group" aria-label="Horizon de la projection"><span>Horizon</span>${HORIZONS.map((y) => `<button type="button" data-horizon="${y}" aria-pressed="${y === state.horizon}">${y}</button>`).join('')}</div>`
+  return `<div class="horizon" role="group" aria-label="Horizon de la projection"><span>Voir jusqu'en</span>${HORIZONS.map((y) => `<button type="button" data-horizon="${y}" aria-pressed="${y === state.horizon}">${y}</button>`).join('')}</div>`
 }
 function longNote(year) {
   if (year <= LAST + 6) return ''
@@ -108,35 +108,38 @@ function sheet(f) {
   const v = verdict(f, state.horizon)
   const domain = DATA.domains[f.domain] || ''
   const sentence = {
-    up: `Même dans l'hypothèse basse, il y aurait plus d'emplois en ${v.year} qu'aujourd'hui.`,
-    down: `Même dans l'hypothèse haute, il y aurait moins d'emplois en ${v.year} qu'aujourd'hui.`,
-    uncertain: `La fourchette va d'une baisse à une hausse : on ne peut pas trancher. La tendance est ${v.lean}.`,
+    up: `Même dans le cas le moins favorable, il y aurait plus d'emplois en ${v.year} qu'aujourd'hui.`,
+    down: `Même dans le cas le plus favorable, il y aurait moins d'emplois en ${v.year} qu'aujourd'hui.`,
+    uncertain: `D'ici ${v.year}, le nombre d'emplois peut aussi bien monter que baisser. Tendance : ${v.lean}.`,
   }[v.kind]
   const ages = f.senior_share == null ? '' : `
-    <div class="fig-n"><b>${fmtShare(f.senior_share)}</b><span>ont 55 ans ou plus : quasi tous partis à la retraite d'ici ${LAST + 11}, des postes à remplacer quoi qu'il arrive</span></div>
+    <div class="fig-n"><b>${fmtShare(f.senior_share)}</b><span>ont 55 ans ou plus</span></div>
     <div class="fig-n"><b>${fmtShare(f.young_share)}</b><span>ont moins de 30 ans</span></div>`
   $('sheet').innerHTML = `
     <p class="domain">${esc(domain)}</p>
     ${state.title ? `<p class="searched">Tu cherchais <b>${esc(state.title)}</b> : ce métier fait partie de la famille ci-dessous, suivie par la Dares.</p>` : ''}
     <h2 id="sheet-title">${esc(f.label)}</h2>
-    ${horizonPicker()}
     <div class="say v-${v.kind}">
       <canvas width="12" height="12" class="sage" aria-hidden="true"></canvas>
       <div><strong>${v.title} d'ici ${v.year}</strong><p>${sentence}</p></div>
     </div>
+    ${essentialsHtml({ v, level: f.exposure ? exposureLevel(f.exposure) : null, senior: f.senior_share, retireBy: LAST + 11, wages: f.wages, allMedian: DATA.meta.extras?.wages_all?.median, jobs: false }, esc)}
+    <h3 class="sub">En chiffres</h3>
     <div class="figs">
-      <div class="fig-n"><b>${fmtInt(v.now)}</b><span>emplois en ${LAST}</span></div>
-      <div class="fig-n"><b>${fmtInt(v.central)}</b><span>en ${v.year} selon la projection (${fmtChange(v.now, v.central)})</span></div>
-      <div class="fig-n"><b class="range"><span>${fmtInt(v.lower)}</span> à <span>${fmtInt(v.upper)}</span></b><span>fourchette : 8 chances sur 10 d'être dedans</span></div>
+      <div class="fig-n"><b>${fmtApprox(v.now)}</b><span>personnes exercent ce métier (${LAST})</span></div>
+      <div class="fig-n"><b>${fmtApprox(v.central)}</b><span>en ${v.year} si la tendance continue (${fmtChange(v.now, v.central)})</span></div>
+      <div class="fig-n"><b class="range"><span>${fmtApprox(v.lower)}</span> à <span>${fmtApprox(v.upper)}</span></b><span>zone probable en ${v.year} : 8 chances sur 10 que le vrai chiffre soit dedans</span></div>
       ${ages}
     </div>
+    ${horizonPicker()}
     ${longNote(v.year)}
     <div class="fig chart" id="chart"></div>
-    <p class="legend"><i class="l-hist"></i>observé <i class="l-proj"></i>projection <i class="l-band"></i>fourchette à 80 %<span id="legend-scen"></span></p>
+    <p class="legend"><i class="l-hist"></i>observé <i class="l-proj"></i>si la tendance continue <i class="l-band"></i>zone probable<span id="legend-scen"></span></p>
     ${whatIfBlock(f)}
+    <h3 class="sub">Pour aller plus loin</h3>
     ${tabsBlock(f)}
     ${f.keywords.length ? `<details><summary>Les ${f.keywords.length} métiers regroupés ici</summary><ul class="kw">${f.keywords.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></details>` : ''}
-    <p class="note">Trajectoire centrale : tendance des 5 dernières années, amortie. L'IA, les crises et les budgets n'y entrent pas : explore-les avec « Et si… ». <a href="#methode">Comment c'est calculé</a></p>`
+    <p class="note">La courbe prolonge la tendance des 5 dernières années, en la freinant. L'IA, les crises et les budgets n'y entrent pas : teste-les avec « Et si… ». <a href="#fiabilite">Peut-on s'y fier ?</a></p>`
   bindTabs(f)
   const sage = $('sheet').querySelector('.sage')
   drawSprite(sage.getContext('2d'), SAGE, 0, 0)
@@ -278,9 +281,9 @@ function pouls() {
   }
   const r = p.reading
   const titles = {
-    aucun: "Offres d'emploi : pas d'écart net lié à l'IA en 2026",
-    signal: "Offres d'emploi : les métiers exposés à l'IA reculent plus vite",
-    inverse: "Offres d'emploi : les métiers exposés à l'IA résistent mieux",
+    aucun: 'Pas nettement, pour l\'instant',
+    signal: 'Oui, et plus vite que d\'habitude',
+    inverse: 'Non, elles résistent même mieux',
   }
   $('pouls-title').textContent = titles[r.verdict]
   const g = p.group_change
@@ -289,7 +292,13 @@ function pouls() {
   const recent = r.verdict === 'aucun'
     ? `Sur les 12 derniers mois, l'écart reste dans la plage d'avant ChatGPT : selon la règle fixée à l'avance, ce n'est pas un signal net.`
     : `Sur les 12 derniers mois, l'écart sort de la plage d'avant ChatGPT ${r.verdict === 'signal' ? r.months_below : r.months_above} fois : selon la règle fixée à l'avance, c'est un signal.`
-  $('pouls-lead').textContent = [
+  const plain = r.verdict === 'aucun'
+    ? `Cet écart reste dans les variations normales : rien ne prouve encore un effet de l'IA sur les offres.`
+    : r.verdict === 'signal'
+      ? `Cet écart sort des variations normales : c'est un premier signal d'un effet de l'IA.`
+      : `Les métiers exposés résistent mieux que d'habitude.`
+  $('pouls-lead').textContent = `Depuis la sortie de ChatGPT (${monthFr(p.reference)}), les offres d'emploi en ligne ont baissé dans presque tous les métiers (${pctSigned(p.market_change)} en moyenne), ${more} dans les métiers exposés à l'IA (${pctSigned(g.exposed)}) que dans les autres (${pctSigned(g.less_exposed)}). ${plain}`
+  $('pouls-detail').textContent = [
     `Entre ${monthFr(p.reference)} et ${monthFr(p.last_month)}, les offres en ligne ont baissé de ${Math.abs(Math.round(p.market_change * 100))} % en moyenne, ${more} dans les catégories exposées à l'IA (${pctSigned(g.exposed)}) que dans les autres (${pctSigned(g.less_exposed)}).`,
     past.length ? `Entre ${monthFr(past[0][0])} et ${monthFr(past.at(-1)[0])}, l'écart est passé ${past.length} mois sous la plage habituelle, puis y est revenu.` : '',
     recent,
@@ -490,9 +499,8 @@ function registrySummary() {
   const kinds = { up: 0, down: 0, uncertain: 0 }
   for (const f of FAMILIES) kinds[verdict(f, REG_YEAR).kind]++
   const n = FAMILIES.length
-  if (kinds.uncertain > n / 2) $('reg-title').textContent = `D'ici ${REG_YEAR}, la plupart des métiers restent dans la brume`
   const plural = (k, one, many) => `<b>${k}</b> ${k > 1 ? many : one}`
-  $('reg-summary').innerHTML = `Sur ${n} familles : ${plural(kinds.up, 'hausse probable', 'hausses probables')}, ${plural(kinds.down, 'baisse probable', 'baisses probables')}, ${plural(kinds.uncertain, 'trajectoire incertaine', 'trajectoires incertaines')}. À 6 ans, la fourchette reste large : la méthode refuse de trancher quand le passé ne le permet pas.`
+  $('reg-summary').innerHTML = `D'ici ${REG_YEAR} : ${plural(kinds.up, 'hausse probable', 'hausses probables')}, ${plural(kinds.down, 'baisse probable', 'baisses probables')}. Pour les ${kinds.uncertain} autres, le passé ne permet pas de trancher, et le site préfère le dire plutôt que d'inventer.`
 }
 $('reg-domain').innerHTML = `<option value="">Tous les domaines</option>${Object.entries(DATA.domains)
   .filter(([c]) => FAMILIES.some((f) => f.domain === c))
@@ -551,12 +559,17 @@ function earlySignal() {
   }
   const p = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })}\u202f%`
   const titles = {
-    'pas de signal': "Pas encore de recul visible des jeunes dans les métiers exposés à l'IA",
-    signal: "Les jeunes reculent déjà dans les métiers exposés à l'IA",
-    'signal inverse': "Les jeunes progressent plus vite dans les métiers exposés à l'IA",
+    'pas de signal': 'Pas de recul visible en France, pour l\'instant',
+    signal: 'Oui, les jeunes y reculent déjà',
+    'signal inverse': 'Non, ils y progressent même plus vite',
   }
   $('sig-title').textContent = titles[e.verdict]
-  $('sig-lead').textContent = `En 2025, l'écart moyen est de ${p(e.post_mean)}, dans la plage habituelle d'avant ChatGPT (de ${p(e.pre_min)} à ${p(e.pre_max)}). Environ ${fmtInt(Math.round(e.young_exposed_2025 / 1000) * 1000)} jeunes de 15 à 24 ans travaillent dans ces métiers exposés.`
+  $('sig-lead').textContent = e.verdict === 'pas de signal'
+    ? `Les 15-24 ans n'ont pas perdu de place dans les métiers exposés à l'IA, au-delà des variations habituelles. Aux États-Unis, une étude de Stanford mesure déjà un recul chez les jeunes : s'il existe en France, il est encore trop faible pour être vu ici.`
+    : e.verdict === 'signal'
+      ? `Les 15-24 ans perdent de la place dans les métiers exposés à l'IA, plus que d'habitude.`
+      : `Les 15-24 ans gagnent de la place dans les métiers exposés à l'IA, plus que d'habitude.`
+  $('sig-detail').textContent = `En 2025, l'écart moyen est de ${p(e.post_mean)}, dans la plage habituelle d'avant ChatGPT (de ${p(e.pre_min)} à ${p(e.pre_max)}). Environ ${fmtInt(Math.round(e.young_exposed_2025 / 1000) * 1000)} jeunes de 15 à 24 ans travaillent dans ces métiers exposés.`
   $('sig-power').textContent = `Limite importante : les données trimestrielles bougent beaucoup, et 2021 porte encore la trace du COVID. Ce test ne verrait qu'un recul de plus de ${Math.abs(Math.round(e.pre_min * 100))} % environ. Aux États-Unis, Stanford mesure un recul relatif de 13 % (2025), puis 19 % (2026), chez les 22-25 ans, sur des données de paie bien plus fines. Un recul de 13 % serait à peine visible ici, un recul de 19 % le serait : l'absence de signal exclut un effet aussi fort qu'aux États-Unis aujourd'hui, mais pas un effet modéré.`
   const box = $('sig-chart')
   const render = () => {

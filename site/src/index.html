@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Futurs des métiers</title>
+<title>Futurs des métiers : où va ton métier d'ici 2040 ?</title>
+<meta name="description" content="Tape ton métier : emplois depuis 2004, tendance jusqu'en 2040, exposition à l'IA, salaires, postes à pourvoir et carte des régions. Chiffres publics (Dares, Insee), méthode testée sur le passé.">
+<meta property="og:title" content="Futurs des métiers : où va ton métier d'ici 2040 ?">
+<meta property="og:description" content="Emplois, IA, salaires, recrutements : ce que disent les chiffres publics, métier par métier, sans vendre du rêve.">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -15,9 +19,9 @@
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#explorer"><canvas id="logo" width="12" height="17" aria-hidden="true"></canvas>Futurs des métiers</a>
-    <span class="status">Méthode en cours de validation</span>
+    <span class="status">Projet indépendant · chiffres publics</span>
     <nav aria-label="Sections">
-      <a href="#explorer">Explorer</a><a href="#registre">Registre</a><a href="#pouls">Offres</a><a href="#signaux">Signaux</a><a href="#score">Notre score</a><a href="#methode">Méthode</a>
+      <a href="#explorer">Mon métier</a><a href="#registre">Tous les métiers</a><a href="#ia-aujourdhui">L'IA aujourd'hui</a><a href="#fiabilite">Peut-on s'y fier ?</a>
     </nav>
   </div>
 </header>
@@ -27,7 +31,8 @@
   <div class="wrap">
     <div class="intro">
       <h1>Où va ton métier d'ici 2040&nbsp;?</h1>
-      <p>Le passé observé par la Dares, et une projection testée sur 30 ans d'histoire. Le sol du paysage suit le nombre d'emplois du métier ; au-delà d'aujourd'hui, la brume montre tout ce qui reste possible.</p>
+      <p>Tape ton métier. Tu verras combien de personnes l'exercent, ce qui s'est passé depuis 20 ans et ce qui peut arriver d'ici 2040 : avec l'IA, les crises, les départs à la retraite. Tout vient de chiffres publics.</p>
+      <ol class="how"><li><b>1</b> Cherche ton métier</li><li><b>2</b> Lis l'essentiel</li><li><b>3</b> Teste les « Et si… » (IA, crise, budgets)</li></ol>
     </div>
     <div class="explorer" id="explorer">
       <div class="console">
@@ -41,25 +46,25 @@
         <div class="hinge" aria-hidden="true"></div>
         <div class="bottom-screen">
           <form id="search-form" role="search">
-            <label for="q">Quel métier veux-tu explorer&nbsp;?</label>
+            <label for="q">Ton métier</label>
             <div class="searchrow">
-              <input id="q" type="search" placeholder="data engineer, infirmière, maçon…" autocomplete="off">
-              <button type="submit">Go</button>
+              <input id="q" type="search" placeholder="ex. infirmière, data engineer, maçon…" autocomplete="off">
+              <button type="submit">Voir</button>
             </div>
             <ul id="suggest" aria-live="polite"></ul>
           </form>
-          <div class="presets"><span>Exemples :</span>
+          <div class="presets"><span>Ou essaie :</span>
             <button type="button" data-code="M2X">Informatique</button>
             <button type="button" data-code="V1X">Infirmiers</button>
             <button type="button" data-code="L0X">Secrétaires</button>
             <button type="button" data-code="T2A">Aides à domicile</button>
           </div>
           <div class="time">
-            <label for="year">Voyager dans le temps</label>
+            <label for="year">Avancer dans le temps</label>
             <input id="year" type="range" step="1" value="2024">
             <output id="year-out" for="year">2024</output>
           </div>
-          <p class="hint">Descends dans la page : l'explorateur avance vers 2040.</p>
+          <p class="hint">Le sol du paysage suit le nombre d'emplois ; la brume, c'est l'incertitude.</p>
         </div>
       </div>
       <article class="sheet" id="sheet" aria-labelledby="sheet-title"></article>
@@ -70,9 +75,9 @@
 <section class="band alt" id="registre">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="reg-title">Le registre des métiers</h2>
+      <h2 id="reg-title">Tous les métiers</h2>
       <p id="reg-summary"></p>
-      <p>Les 86 familles de métiers de la Dares, avec la variation projetée entre 2024 et 2030. La couleur dit si la fourchette tranche : vert, hausse probable ; rouge, baisse probable ; jaune, incertain.</p>
+      <p>Les 86 grandes familles de métiers suivies par la statistique publique, et leur évolution d'ici 2030 si les tendances continuent. <span class="key k-up">vert</span> hausse probable, <span class="key k-down">rouge</span> baisse probable, <span class="key k-unc">jaune</span> on ne peut pas trancher. Clique sur un métier pour sa fiche.</p>
     </div>
     <div class="controls">
       <label for="reg-domain">Domaine<select id="reg-domain"></select></label>
@@ -85,63 +90,74 @@
       </select></label>
       <span id="reg-count"></span>
     </div>
-    <div class="reg-head" aria-hidden="true"><span>Métier</span><span>Emplois 2024</span><span>Baisse · hausse</span><span>2030</span></div>
+    <div class="reg-head" aria-hidden="true"><span>Métier</span><span>Emplois aujourd'hui</span><span>Baisse · hausse</span><span>en 2030</span></div>
     <ul id="reg-list"></ul>
   </div>
 </section>
 
-<section class="band" id="pouls">
+<section class="band" id="ia-aujourdhui">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="pouls-title">Le pouls de 2026 : les offres d'emploi</h2>
-      <p id="pouls-lead"></p>
+      <h2>L'IA a-t-elle déjà changé l'emploi en France&nbsp;?</h2>
+      <p>Deux vérifications, mises à jour automatiquement. Les règles de lecture ont été écrites avant de regarder les résultats.</p>
     </div>
-    <div class="sig-grid">
+    <div class="answers">
+      <article class="answer" id="pouls">
+        <p class="q">Les offres d'emploi baissent-elles plus dans les métiers exposés à l'IA&nbsp;?</p>
+        <h3 id="pouls-title"></h3>
+        <p id="pouls-lead"></p>
+        <details><summary>Voir le graphique et les limites</summary>
+          <div class="sig-grid">
       <div class="fig sig-fig" id="pouls-chart"></div>
       <div class="sig-text">
         <p><b>Comment lire :</b> chaque point compare, mois par mois, l'évolution sur un an des offres dans les catégories les plus exposées à l'IA et dans les moins exposées. En dessous de zéro, les offres exposées reculent plus vite. La bande grise montre les écarts de 2022, avant ChatGPT.</p>
+        <p id="pouls-detail"></p>
         <p id="pouls-limits"></p>
         <details><summary>Correspondance des catégories Indeed vers les familles de métiers</summary><ul id="pouls-map" class="small"></ul></details>
         <p class="small">Source : <a href="https://github.com/hiring-lab/job_postings_tracker">Indeed Hiring Lab</a>, offres en ligne France (CC BY 4.0) ; exposition OIT 2025. Correspondance faite à la main et méthode écrites avant le calcul.</p>
       </div>
-    </div>
-  </div>
-</section>
-
-<section class="band alt" id="signaux">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 id="sig-title">Les premiers signaux de l'IA chez les jeunes</h2>
-      <p id="sig-lead"></p>
-    </div>
-    <div class="sig-grid">
+    
+        </details>
+      </article>
+      <article class="answer" id="signaux">
+        <p class="q">Les jeunes ont-ils moins accès aux métiers exposés à l'IA&nbsp;?</p>
+        <h3 id="sig-title"></h3>
+        <p id="sig-lead"></p>
+        <details><summary>Voir le graphique et les limites</summary>
+          <div class="sig-grid">
       <div class="fig sig-fig" id="sig-chart"></div>
       <div class="sig-text">
         <p><b>Comment lire :</b> chaque point compare, trimestre par trimestre, la part des 15-24 ans dans les métiers les plus exposés à l'IA générative et dans les moins exposés. En dessous de zéro, les jeunes reculent dans les métiers exposés. La bande grise montre les variations habituelles avant ChatGPT.</p>
+        <p id="sig-detail"></p>
         <p id="sig-power"></p>
         <p class="small">Source : Insee, enquête Emploi 2021-2025 (hors apprentis et stagiaires) ; exposition OIT 2025. Méthode écrite avant le calcul. Comparaison : Brynjolfsson, Chandar et Chen, « <a href="https://digitaleconomy.stanford.edu/publications/canaries-in-the-coal-mine/">Canaries in the Coal Mine</a> », Stanford (2025, mise à jour août 2026).</p>
       </div>
+    
+        </details>
+      </article>
     </div>
   </div>
 </section>
 
-<section class="band" id="score">
+<section class="band alt" id="fiabilite">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Plus précise que « rien ne change », mais pas encore validée</h2>
-      <p>Avant d'afficher une courbe, on vérifie que la méthode aurait bien prévu le passé : on se place dans une année ancienne sans regarder la suite, on prévoit 5 ans plus tard, puis on compare avec ce qui s'est vraiment passé. Les règles de réussite ont été écrites avant chaque test, et chaque test final n'a été lancé qu'une fois. Les échecs restent affichés.</p>
+      <h2>Peut-on s'y fier&nbsp;?</h2>
+      <p class="big-answer">En partie, et on te dit exactement jusqu'où. On a rejoué la méthode sur le passé, comme si on était en 1990 ou en 2000 sans connaître la suite : elle s'est moins trompée que « rien ne change » presque à chaque fois, à 5, 10 et 15 ans. Un test récent (2019 → 2024, en plein COVID) a raté de peu : sa zone probable était un peu trop étroite. Il reste affiché. Et aucun chiffre ne peut prévoir une rupture comme l'IA : c'est pour ça que le site montre des scénarios à côté.</p>
     </div>
-    <div id="score-cards"></div>
-  </div>
-</section>
-
-<section class="band alt" id="methode">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>Comment c'est calculé</h2>
-      <p>Une méthode volontairement simple, choisie parce qu'elle a fait ses preuves sur le passé, pas parce qu'elle raconte une belle histoire.</p>
+    <div class="faq">
+      <details open><summary>L'IA va-t-elle remplacer mon métier&nbsp;?</summary><p>Personne ne le sait. Le site mesure deux choses : à quel point les tâches de ton métier sont exposées à l'IA (selon quatre études qui se recoupent), et ce qui se passerait si l'IA agissait comme les vagues d'automatisation passées, deux fois plus vite, ou en rupture. Être exposé ne veut pas dire disparaître : souvent, une partie des tâches change.</p></details>
+      <details><summary>D'où viennent les chiffres&nbsp;?</summary><p>De la statistique publique : la Dares (ministère du Travail) et l'Insee pour les emplois, l'âge et les salaires ; France Stratégie pour les recrutements d'ici 2030 ; l'Organisation internationale du travail et trois équipes de recherche pour l'IA ; Indeed pour les offres d'emploi. La liste complète est en bas de page.</p></details>
+      <details><summary>Pourquoi la plupart des métiers sont « incertains »&nbsp;?</summary><p>Parce que c'est la vérité. Quand le passé ne permet pas de dire si un métier va monter ou baisser, le site le dit au lieu d'inventer une certitude. La zone probable (8 chances sur 10) s'élargit avec les années.</p></details>
+      <details><summary>Qu'est-ce qu'une « famille de métiers »&nbsp;?</summary><p>Un regroupement officiel de métiers proches (par exemple « Ingénieurs de l'informatique »). C'est le niveau le plus fin pour lequel on a 20 ans de chiffres fiables. Quand tu cherches un métier précis, le site te montre la famille à laquelle il appartient.</p></details>
+      <details><summary>Qui fait ce site&nbsp;?</summary><p>Un projet indépendant : pas de publicité, pas de formation à vendre. Le code et chaque test, réussi ou raté, sont publics.</p></details>
     </div>
-    <ol class="steps">
+    <details class="deep"><summary>Les tests sur le passé, en détail</summary>
+      <p>On se place dans une année ancienne sans regarder la suite, on prévoit 5 ans plus tard, puis on compare avec ce qui s'est vraiment passé. Les règles de réussite ont été écrites avant chaque test ; les échecs restent affichés.</p>
+      <div id="score-cards"></div>
+    </details>
+    <details class="deep"><summary>La méthode en détail</summary>
+      <ol class="steps">
       <li><h3>Observer</h3><p>On part du nombre de personnes en emploi dans chaque famille de métiers, publié par la Dares à partir de l'enquête Emploi de l'Insee, de 2004 à 2024.</p></li>
       <li><h3>Prolonger, en freinant</h3><p>On prolonge la tendance des 5 dernières années, mais chaque année on n'en garde que 80 % : une tendance finit toujours par s'essouffler.</p></li>
       <li><h3>Mesurer le doute</h3><p>La fourchette vient des erreurs que la méthode a réellement faites dans le passé. Elle doit contenir la réalité environ 8 fois sur 10.</p></li>
@@ -176,7 +192,8 @@
           <li>Une famille regroupe plusieurs métiers : la moyenne peut cacher des évolutions opposées.</li>
         </ul>
       </div>
-    </div>
+    
+    </details>
   </div>
 </section>
 </main>

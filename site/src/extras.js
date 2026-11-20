@@ -84,3 +84,32 @@ export function regionPanelHtml(name, v, esc) {
       <li><span>Postes à pourvoir 2019-2030</span><b>${v.needs == null ? 'non publié' : fmtInt(v.needs)}</b></li>
     </ul>`
 }
+
+// Un chiffre projeté n'a pas 7 chiffres significatifs : on arrondit pour ne pas mentir.
+export function fmtApprox(n) {
+  if (Math.abs(n) >= 1e6) return `${(n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} million${n >= 2e6 ? 's' : ''}`
+  const digits = Math.max(0, Math.floor(Math.log10(Math.abs(n) || 1)) - 2)
+  return fmtInt(Math.round(n / 10 ** digits) * 10 ** digits)
+}
+
+const JOBS = {
+  up: (v) => `<b>Probablement plus d'emplois en ${v.year}</b> qu'aujourd'hui, si les tendances continuent.`,
+  down: (v) => `<b>Probablement moins d'emplois en ${v.year}</b> qu'aujourd'hui, si les tendances continuent.`,
+  uncertain: (v) => `<b>Le nombre d'emplois peut aussi bien monter que baisser</b> d'ici ${v.year}. Tendance : ${v.lean}.`,
+}
+const AI = {
+  high: "<b>Très exposé à l'IA</b> : une grande partie des tâches peut être faite ou aidée par une IA. Ça ne veut pas dire disparaître.",
+  mid: "<b>Moyennement exposé à l'IA</b> : certaines tâches peuvent être faites ou aidées par une IA.",
+  low: "<b>Peu exposé à l'IA</b> : l'essentiel du travail reste hors de portée des IA actuelles.",
+}
+
+export function essentialsHtml({ v, level, senior, retireBy, wages, allMedian, jobs = true }, esc) {
+  const items = jobs ? [['jobs', 'Emplois', JOBS[v.kind](v)]] : []
+  if (level) items.push(['ai', 'IA', AI[level.kind]])
+  if (senior != null) items.push(['hire', 'Recrutements', `<b>${Math.round(senior * 100)} % des gens du métier partiront à la retraite d'ici ${retireBy}</b> : autant de postes à reprendre, quoi qu'il arrive.`])
+  if (wages?.median != null) {
+    const cmp = allMedian == null ? '' : wages.median > allMedian * 1.05 ? ', au-dessus de la moyenne des métiers' : wages.median < allMedian * 0.95 ? ', en dessous de la moyenne des métiers' : ', dans la moyenne des métiers'
+    items.push(['pay', 'Salaire', `<b>Salaire médian : ${euros(wages.median)} net par mois</b> à temps plein (la moitié gagne plus, la moitié moins)${cmp}.`])
+  }
+  return `<section class="essentials" aria-labelledby="ess-t"><h3 id="ess-t">L'essentiel</h3><ul>${items.map(([k, label, text]) => `<li class="e-${k}"><span class="e-label">${esc(label)}</span><p>${text}</p></li>`).join('')}</ul></section>`
+}

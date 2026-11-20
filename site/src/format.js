@@ -25,5 +25,5 @@ export function verdict(family, target = null) {
   const lean = Math.abs(change) < 0.02 ? 'plutôt stable' : change > 0 ? 'plutôt en hausse' : 'plutôt en baisse'
   if (lower > now) return { kind: 'up', title: 'Hausse probable', year, now, central, lower, upper, lean }
   if (upper < now) return { kind: 'down', title: 'Baisse probable', year, now, central, lower, upper, lean }
-  return { kind: 'uncertain', title: 'Trajectoire incertaine', year, now, central, lower, upper, lean }
+  return { kind: 'uncertain', title: 'Impossible de trancher', year, now, central, lower, upper, lean }
 }

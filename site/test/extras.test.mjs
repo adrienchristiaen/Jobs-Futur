@@ -61,3 +61,35 @@ test('region panel gives jobs, wage and 2030 needs', () => {
   assert.match(html, /3 200/)
   assert.match(html, /11 700/)
 })
+
+import { essentialsHtml, fmtApprox } from '../src/extras.js'
+
+test('approximate numbers drop false precision', () => {
+  assert.equal(fmtApprox(1037722), '1,04 million')
+  assert.equal(fmtApprox(857957), '858 000')
+  assert.equal(fmtApprox(8100), '8 100')
+})
+
+test('essentials speak plainly about jobs, AI, retirements and pay', () => {
+  const html = essentialsHtml({
+    v: { kind: 'uncertain', year: 2030, lean: 'plutôt en hausse' },
+    level: { kind: 'high', label: 'Forte' },
+    senior: 0.23,
+    retireBy: 2035,
+    wages: { median: 2000 },
+    allMedian: 2360,
+  }, esc)
+  assert.match(html, /peut aussi bien monter que baisser/)
+  assert.match(html, /plutôt en hausse/)
+  assert.match(html, /Très exposé à l'IA/)
+  assert.match(html, /23 %/)
+  assert.match(html, /2035/)
+  assert.match(html, /2 000 €/)
+  assert.match(html, /en dessous de la moyenne/)
+})
+
+test('essentials skip what is unknown', () => {
+  const html = essentialsHtml({ v: { kind: 'up', year: 2040 }, level: null, senior: null, wages: null }, esc)
+  assert.match(html, /plus d'emplois en 2040/)
+  assert.doesNotMatch(html, /retraite|Salaire|IA/)
+})
