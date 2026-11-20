@@ -27,3 +27,9 @@ def test_rank_prefers_strong_links_and_flags_lower_exposure() -> None:
     assert [p.code for p in ranked] == ["G", "H"]
     assert ranked[0].less_exposed is True
     assert ranked[1].less_exposed is False
+
+
+def test_tiny_exposure_differences_do_not_count_as_less_exposed() -> None:
+    links = {"F": {"G": 1.0}}
+    ranked = rank_pathways(links, {"F": 0.75, "G": 0.74}, "F")
+    assert ranked[0].less_exposed is False

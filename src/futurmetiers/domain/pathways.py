@@ -45,9 +45,11 @@ def rank_pathways(
     origin: str,
     limit: int = 5,
     min_strength: float = 0.1,
+    margin: float = 0.1,
 ) -> list[Pathway]:
+    """« Moins exposé » seulement si l'exposition baisse d'au moins `margin` (sur 0 à 1)."""
     candidates = [
-        Pathway(code, strength, exposure.get(code, 0.0) < exposure.get(origin, 0.0))
+        Pathway(code, strength, exposure.get(code, 0.0) <= exposure.get(origin, 0.0) - margin)
         for code, strength in links.get(origin, {}).items()
         if strength >= min_strength
     ]

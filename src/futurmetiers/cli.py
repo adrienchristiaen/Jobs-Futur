@@ -97,6 +97,8 @@ def _parser() -> argparse.ArgumentParser:
     site.add_argument("--dares-pcs", type=Path, help="Dares, table PCS 2020 → FAP 2021 (XLSX)")
     site.add_argument("--census", type=Path, help="dossier des fichiers du recensement 2022")
     site.add_argument("--bascule", type=Path, help="Dares, matrices de bascule FAP 2009 → 2021")
+    site.add_argument("--rome-fap", type=Path, help="Dares, table ROME → FAP 2021 (CSV)")
+    site.add_argument("--rome-dir", type=Path, help="dossier ROME 4.0 (mobilités et codes)")
     site.add_argument(
         "--survey", type=Path, help="dossier des fichiers détail de l'enquête Emploi (yAAAA/)"
     )
@@ -147,6 +149,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                     census_files(args.census),
                     args.bascule,
                     survey_files(args.survey) if args.survey else (),
+                    args.rome_fap,
+                    args.rome_dir / "rome_mobilites_v462.csv" if args.rome_dir else None,
+                    args.rome_dir / "rome_codes_v462.csv" if args.rome_dir else None,
                 )
             data = build_site_data(args.fap2021, args.ages, args.fap2009, args.years, scen)
         except (DaresFormatError, Fap2009FormatError, ValueError, OSError) as exc:

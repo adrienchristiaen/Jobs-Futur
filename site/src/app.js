@@ -143,7 +143,7 @@ function pathwaysBlock(f) {
     const lvl = g.exposure ? exposureLevel(g.exposure) : null
     return `<li><button type="button" class="path-btn" data-code="${g.code}">
       <span class="path-name">${esc(g.label)}</span>
-      <span class="path-meta"><span class="v-${v.kind}">${fmtChange(v.now, v.central)} d'ici ${v.year}</span>${lvl ? ` · IA : ${lvl.label.toLowerCase()}${p.less_exposed ? ' <em class="chip ok">moins exposé</em>' : ''}` : ''}</span>
+      <span class="path-meta"><span class="v-${v.kind}">${fmtChange(v.now, v.central)} d'ici ${v.year}</span>${lvl ? ` · IA : ${lvl.label.toLowerCase()}${p.less_exposed ? ' <em class="chip ok">moins exposé que ce métier</em>' : ''}` : ''}</span>
     </button></li>`
   }).join('')
   return `<section class="paths" aria-labelledby="paths-t">

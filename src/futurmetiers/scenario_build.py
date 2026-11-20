@@ -16,6 +16,7 @@ from futurmetiers.adapters.exposure_sources import (
     read_insee_pcs_isco,
 )
 from futurmetiers.adapters.labour_survey import read_survey
+from futurmetiers.adapters.rome import read_dares_rome_fap, read_mobilities
 from futurmetiers.domain.early_signal import (
     did_series,
     group_exposure,
@@ -25,6 +26,7 @@ from futurmetiers.domain.early_signal import (
 from futurmetiers.domain.exposure import Exposure, convert_values, family_exposure
 from futurmetiers.domain.metrics import spearman
 from futurmetiers.domain.panel import EmploymentPanel
+from futurmetiers.domain.pathways import family_links, rank_pathways
 from futurmetiers.domain.scenarios import (
     OECD_ANNUAL_GAP,
     beta_from_reference,
@@ -110,6 +112,9 @@ class ScenarioInputs:
     census: tuple[Path, ...]
     bascule: Path
     survey: tuple[tuple[str, Path], ...] = ()  # enquête Emploi : (année, fichier)
+    rome_fap: Path | None = None  # Dares, table ROME × qualification → FAP 2021
+    rome_mobility: Path | None = None  # France Travail, ROME 4.0, rubrique mobilité
+    rome_codes: Path | None = None  # France Travail, ROME 4.0, référentiel des codes
 
 
 def _old_to_new_split(bascule: Path) -> dict[str, dict[str, float]]:
@@ -231,6 +236,17 @@ def build_scenarios(
             "families": len(codes),
         },
     }
+    if inputs.rome_fap and inputs.rome_mobility and inputs.rome_codes:
+        links = family_links(
+            read_mobilities(inputs.rome_mobility, inputs.rome_codes),
+            read_dares_rome_fap(inputs.rome_fap),
+        )
+        for c in codes:
+            per_family[c]["pathways"] = [
+                {"code": p.code, "strength": round(p.strength, 2), "less_exposed": p.less_exposed}
+                for p in rank_pathways(links, index, c)
+                if p.code in index
+            ]
     if inputs.survey:
         meta["early_signal"] = early_signal(dict(inputs.survey), counts, pcs_isco, gradients)
     return per_family, meta
