@@ -179,3 +179,15 @@ footer code{overflow-wrap:anywhere;font-size:12.5px}
 .scen-method h3{font-size:22px;margin-top:8px}
 .scen-method p,.scen-method ul{margin:0}
 #scen-defs{padding-left:20px;display:grid;gap:6px}
+.sig-grid{display:grid;gap:20px;align-items:start}
+@media(min-width:900px){.sig-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.sig-fig{min-height:280px;background:var(--bg);border:3px solid var(--frame)}
+.sig-text{display:grid;gap:10px}
+.sig-text p{margin:0}
+.fig .sig-band{fill:var(--muted);fill-opacity:.18}
+.fig .sig-line{stroke:var(--frame);stroke-width:3}
+.sig-fig text{font:14px var(--text);fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.sig-fig .grid{stroke:var(--muted);stroke-opacity:.25}
+.sig-fig .now{stroke:var(--ink);stroke-dasharray:2 3}
+.sig-fig .now-t{fill:var(--ink)}
+.sig-fig .dot{fill:var(--frame)}.sig-fig .dot-end{fill:var(--accent)}

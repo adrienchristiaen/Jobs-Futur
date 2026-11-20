@@ -15,6 +15,13 @@ from futurmetiers.adapters.exposure_sources import (
     read_ilo_pdf,
     read_insee_pcs_isco,
 )
+from futurmetiers.adapters.labour_survey import read_survey
+from futurmetiers.domain.early_signal import (
+    did_series,
+    group_exposure,
+    read_signal,
+    tercile_groups,
+)
 from futurmetiers.domain.exposure import Exposure, convert_values, family_exposure
 from futurmetiers.domain.metrics import spearman
 from futurmetiers.domain.panel import EmploymentPanel
@@ -102,6 +109,7 @@ class ScenarioInputs:
     dares_pcs_fap: Path
     census: tuple[Path, ...]
     bascule: Path
+    survey: tuple[tuple[str, Path], ...] = ()  # enquête Emploi : (année, fichier)
 
 
 def _old_to_new_split(bascule: Path) -> dict[str, dict[str, float]]:
@@ -144,9 +152,9 @@ def build_scenarios(
 ) -> tuple[dict[str, dict[str, object]], dict[str, object]]:
     pcs_fap = read_dares_pcs_fap(inputs.dares_pcs_fap)
     counts, public_by_pcs = read_census(inputs.census)
-    exposure: dict[str, Exposure] = family_exposure(
-        counts, pcs_fap, read_insee_pcs_isco(inputs.insee_matrix), read_ilo_pdf(inputs.ilo_pdf)
-    )
+    pcs_isco = read_insee_pcs_isco(inputs.insee_matrix)
+    gradients = read_ilo_pdf(inputs.ilo_pdf)
+    exposure: dict[str, Exposure] = family_exposure(counts, pcs_fap, pcs_isco, gradients)
     public = convert_values(public_by_pcs, pcs_fap, counts)
     last = max(panel.years())
     codes = sorted(panel.occupations_in(last))
@@ -223,10 +231,62 @@ def build_scenarios(
             "families": len(codes),
         },
     }
+    if inputs.survey:
+        meta["early_signal"] = early_signal(dict(inputs.survey), counts, pcs_isco, gradients)
     return per_family, meta
+
+
+FIRST_SURVEY_YEAR = 2021
+PRE = [f"{y}T{q}" for y in (2021, 2022) for q in (1, 2, 3, 4)]
+POST = [f"2025T{q}" for q in (1, 2, 3, 4)]
+
+
+def early_signal(
+    survey: Mapping[str, Path],
+    counts: Mapping[str, float],
+    pcs_isco: Mapping[str, Mapping[str, float]],
+    gradients: Mapping[str, int],
+) -> dict[str, object]:
+    """Pré-enregistré : docs/preregistration/2026-11-20-signaux-precoces-ia.md."""
+    cells = read_survey(dict(survey))
+    isco4: dict[str, float] = defaultdict(float)
+    for pcs, n in counts.items():
+        for code, p in pcs_isco.get(pcs, {}).items():
+            isco4[code] += n * p
+    index = group_exposure(isco4, gradients, digits=2)
+    weights: dict[str, float] = defaultdict(float)
+    for (t, g, _), v in cells.items():
+        if t in PRE:
+            weights[g] += v
+    groups = tercile_groups({g: index.get(g, 0.0) for g in weights}, weights)
+    agg: dict[tuple[str, str, str], float] = defaultdict(float)
+    for (t, g, age), v in cells.items():
+        if groups.get(g) in ("high", "low"):
+            agg[(t, groups[g], age)] += v
+    series = did_series(agg, baseline=PRE)
+    result = read_signal(series, pre=PRE, post=POST)
+    return {
+        **{k: round(v, 4) if isinstance(v, float) else v for k, v in result.items()},
+        "series": [[t, round(v, 4)] for t, v in sorted(series.items())],
+        "young_exposed_2025": round(sum(agg[(t, "high", "young")] for t in POST) / len(POST)),
+        "groups_high": sorted(g for g, k in groups.items() if k == "high"),
+    }
 
 
 def census_files(folder: Path) -> tuple[Path, ...]:
     """Fichiers de données du recensement (FD_*.csv), sans les fichiers de description."""
     files: Iterable[Path] = sorted(folder.glob("**/FD_*.csv")) or sorted(folder.glob("*.parquet"))
     return tuple(files)
+
+
+def survey_files(folder: Path) -> tuple[tuple[str, Path], ...]:
+    """Fichiers détail de l'enquête Emploi rangés par année : dossier yAAAA/…/FD*.csv.
+    Seules les années 2021 et suivantes ont la profession internationale (pré-enregistré)."""
+    found = []
+    for year_dir in sorted(folder.glob("y20[2-9][0-9]")):
+        if int(year_dir.name[1:]) < FIRST_SURVEY_YEAR:
+            continue
+        data = [p for p in year_dir.glob("**/*.csv") if p.name.upper().startswith("FD")]
+        if data:
+            found.append((year_dir.name[1:], data[0]))
+    return tuple(found)

@@ -1,7 +1,7 @@
 // Câblage de la page : état, rendu des sections, événements.
 import { searchFamilies } from './search.js'
 import { fmtChange, fmtInt, fmtShare, verdict } from './format.js'
-import { chartSvg } from './chart.js'
+import { chartSvg, signalSvg } from './chart.js'
 import { exposureLevel, scenarioSummary } from './scenario.js'
 import { terrain } from './curve.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
@@ -315,6 +315,32 @@ function scenarioMethod() {
   $('scen-crises').textContent = `Lors de la récession de 1993, ${m.crises.net_1993} familles sur ${m.crises.families} se sont écartées de leur tendance au-delà de leur bruit habituel ; ${m.crises.net_2008} lors de la crise de 2008. Les deux crises n'ont pas touché les mêmes métiers : le site les présente séparément.`
 }
 
+// ---- premiers signaux de l'IA ----
+let sigObserver = null
+function earlySignal() {
+  const e = DATA.meta.scenarios?.early_signal
+  if (!e) {
+    $('signaux').hidden = true
+    return
+  }
+  const p = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })}\u202f%`
+  const titles = {
+    'pas de signal': "Pas encore de recul visible des jeunes dans les métiers exposés à l'IA",
+    signal: "Les jeunes reculent déjà dans les métiers exposés à l'IA",
+    'signal inverse': "Les jeunes progressent plus vite dans les métiers exposés à l'IA",
+  }
+  $('sig-title').textContent = titles[e.verdict]
+  $('sig-lead').textContent = `En 2025, l'écart moyen est de ${p(e.post_mean)}, dans la plage habituelle d'avant ChatGPT (de ${p(e.pre_min)} à ${p(e.pre_max)}). Environ ${fmtInt(Math.round(e.young_exposed_2025 / 1000) * 1000)} jeunes de 15 à 24 ans travaillent dans ces métiers exposés.`
+  $('sig-power').textContent = `Limite importante : les données trimestrielles bougent beaucoup, et 2021 porte encore la trace du COVID. Ce test ne verrait qu'un recul de plus de ${Math.abs(Math.round(e.pre_min * 100))} % environ. Aux États-Unis, Stanford mesure un recul relatif de 13 % (2025), puis 19 % (2026), chez les 22-25 ans, sur des données de paie bien plus fines. Un recul de 13 % serait à peine visible ici, un recul de 19 % le serait : l'absence de signal exclut un effet aussi fort qu'aux États-Unis aujourd'hui, mais pas un effet modéré.`
+  const box = $('sig-chart')
+  const render = () => {
+    box.innerHTML = signalSvg(e.series, { min: e.pre_min, max: e.pre_max }, box.clientWidth, box.clientHeight)
+  }
+  sigObserver = new ResizeObserver(render)
+  sigObserver.observe(box)
+  render()
+}
+
 // ---- démarrage ----
 function fromHash() {
   const m = location.hash.match(/^#metier-([a-z0-9]{3})$/)
@@ -342,3 +368,4 @@ registry()
 registrySummary()
 score()
 scenarioMethod()
+earlySignal()

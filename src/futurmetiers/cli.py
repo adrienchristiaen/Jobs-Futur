@@ -97,6 +97,9 @@ def _parser() -> argparse.ArgumentParser:
     site.add_argument("--dares-pcs", type=Path, help="Dares, table PCS 2020 → FAP 2021 (XLSX)")
     site.add_argument("--census", type=Path, help="dossier des fichiers du recensement 2022")
     site.add_argument("--bascule", type=Path, help="Dares, matrices de bascule FAP 2009 → 2021")
+    site.add_argument(
+        "--survey", type=Path, help="dossier des fichiers détail de l'enquête Emploi (yAAAA/)"
+    )
     old = sub.add_parser("convert-dares-fap2009", help="convertir les séries FAP 2009 d'époque")
     old.add_argument("--xls", type=Path, required=True)
     old.add_argument("--out", type=Path, required=True)
@@ -135,7 +138,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             scen = None
             if args.ilo:
-                from futurmetiers.scenario_build import ScenarioInputs, census_files
+                from futurmetiers.scenario_build import ScenarioInputs, census_files, survey_files
 
                 scen = ScenarioInputs(
                     args.ilo,
@@ -143,6 +146,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     args.dares_pcs,
                     census_files(args.census),
                     args.bascule,
+                    survey_files(args.survey) if args.survey else (),
                 )
             data = build_site_data(args.fap2021, args.ages, args.fap2009, args.years, scen)
         except (DaresFormatError, Fap2009FormatError, ValueError, OSError) as exc:

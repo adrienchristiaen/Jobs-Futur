@@ -42,3 +42,14 @@ test('terrain has one height per column, higher ground for more jobs', () => {
   assert.ok(t.lower.every((y, i) => y >= t.upper[i]))
   assert.equal(t.presentX, Math.round(t.xOf(2024)))
 })
+
+import { signalSvg } from '../src/chart.js'
+
+test('signal chart draws the series, the normal range and the ChatGPT marker', () => {
+  const series = [['2021T1', -0.06], ['2022T4', 0.07], ['2023T1', 0.08], ['2025T4', 0.08]]
+  const svg = signalSvg(series, { min: -0.12, max: 0.08 }, 600, 260)
+  assert.match(svg, /class="sig-line"/)
+  assert.match(svg, /class="sig-band"/)
+  assert.match(svg, /ChatGPT/)
+  assert.ok(!svg.includes('NaN'))
+})
