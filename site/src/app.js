@@ -521,29 +521,56 @@ $('reg-list').addEventListener('click', (e) => {
   if (b) select(b.dataset.code, { scroll: true })
 })
 
-// ---- notre score ----
+// ---- les tests sur le passé ----
 const pct1 = (x) => `${(x * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`
-function score() {
-  const why = (t) => {
-    const r = []
-    if (t.wins < t.runs) r.push(`moins juste que le pari « tout reste comme aujourd'hui » sur ${t.runs - t.wins} période${t.runs - t.wins > 1 ? 's' : ''} sur ${t.runs}`)
-    if (t.rank <= 0) r.push('elle ne classe pas mieux les métiers que le hasard')
-    if (t.coverage < 0.7) r.push(`zone probable trop étroite : le vrai chiffre est tombé dedans ${pct1(t.coverage)} des fois, il fallait au moins 70 %`)
-    if (t.coverage > 0.9) r.push(`zone probable trop large : le vrai chiffre est tombé dedans ${pct1(t.coverage)} des fois`)
-    return r
+const num1 = (x) => x.toLocaleString('fr-FR', { maximumFractionDigits: 1 })
+
+// Tous les tests, dans un format commun, avec des noms qui parlent.
+function allTests() {
+  const [past5, recent5, broad] = DATA.validation
+  const span = (t) => (t.runs === 1 ? t.periods[0].replace('→', ' → ') : `${t.runs} périodes, de ${t.periods[0].split('→')[0]} à ${t.periods.at(-1).split('→')[1]}`)
+  const tests = [
+    { ...past5, title: 'Prévoir 5 ans à l\'avance', when: span(past5) },
+  ]
+  for (const h of ['10', '15']) {
+    const v = DATA.meta.long_horizon?.[h]?.principale
+    if (v) tests.push({ title: `Prévoir ${h} ans à l'avance`, when: `${v.runs} périodes, années 1990 à 2010`, decisive: true, naive_error: v.naive_error, model_error: v.model_error, wins: v.wins, runs: v.runs, coverage: v.coverage, verdict: v.show_number ? 'GO' : 'NO-GO', rank: v.mean_rank })
   }
-  $('score-cards').innerHTML = DATA.validation.map((t) => {
+  tests.push({ ...recent5, title: 'Prévoir 5 ans à l\'avance, période récente', when: `${span(recent5)}, avec le COVID` })
+  tests.push({ ...broad, title: 'Contrôle complémentaire', when: span(broad), decisive: false })
+  return tests
+}
+
+function testVerdict(t) {
+  if (!t.decisive) return { cls: 'info', text: `Indicatif : notre méthode a été plus juste ${t.wins} fois sur ${t.runs}.` }
+  if (t.verdict === 'GO') return { cls: 'go', text: 'Réussi' }
+  const close = t.model_error < t.naive_error && t.coverage >= 0.65
+  return {
+    cls: 'nogo',
+    text: close
+      ? `Raté de justesse : la prévision était plus juste que le pari, mais le vrai chiffre n'est tombé dans la zone probable que ${pct1(t.coverage)} des fois, il fallait au moins 70 %.`
+      : 'Raté',
+  }
+}
+
+function score() {
+  const tests = allTests()
+  const decisive = tests.filter((t) => t.decisive)
+  const ok = decisive.filter((t) => t.verdict === 'GO').length
+  $('score-summary').textContent = `${decisive.length} tests décisifs : ${ok} réussis, ${decisive.length - ok} raté${decisive.length - ok > 1 ? 's' : ''}. Un test est réussi si la méthode fait mieux que le pari « tout reste comme aujourd'hui », classe les métiers mieux que le hasard, et si sa zone probable contient le vrai chiffre entre 7 et 9 fois sur 10.`
+  $('score-cards').innerHTML = tests.map((t) => {
     const max = Math.max(t.naive_error, t.model_error)
-    return `<article class="card ${t.verdict === 'GO' ? 'go' : 'nogo'}">
+    const v = testVerdict(t)
+    return `<article class="card ${v.cls}">
       <p class="tag">${t.decisive ? 'Test décisif' : 'Contrôle indicatif'}</p>
-      <h3>${esc(t.name)}</h3>
-      <p class="meta">${esc(t.data)} · ${t.runs === 1 ? t.periods[0].replace('→', ' → ') : `${t.runs} périodes, de ${t.periods[0].split('→')[0]} à ${t.periods.at(-1).split('→')[1]}`}</p>
+      <h3>${esc(t.title)}</h3>
+      <p class="meta">${esc(t.when)}</p>
       <div class="duel">
-        <span>Pari « tout reste comme aujourd'hui »</span><span class="bar"><i style="width:${(t.naive_error / max) * 100}%"></i></span><b>${t.naive_error.toLocaleString('fr-FR')}</b>
-        <span>Notre méthode</span><span class="bar"><i class="ours" style="width:${(t.model_error / max) * 100}%"></i></span><b>${t.model_error.toLocaleString('fr-FR')}</b>
+        <span>Pari « tout reste comme aujourd'hui »</span><span class="bar"><i style="width:${(t.naive_error / max) * 100}%"></i></span><b>${num1(t.naive_error)}</b>
+        <span>Notre méthode</span><span class="bar"><i class="ours" style="width:${(t.model_error / max) * 100}%"></i></span><b>${num1(t.model_error)}</b>
       </div>
-      <p class="small">Taille de l'erreur : plus la barre est courte, mieux c'est. Notre méthode a été plus juste ${t.wins} fois sur ${t.runs}. Vrai chiffre dans la zone probable : ${pct1(t.coverage)} des fois (objectif : environ 80 %).</p>
-      <p class="verdict">${t.verdict === 'GO' ? 'Réussi' : 'Raté'}${why(t).length ? ` : ${why(t).join(' ; ')}` : ''}</p>
+      <p class="small">Taille de l'erreur : plus la barre est courte, mieux c'est. Notre méthode a été plus juste ${t.wins} fois sur ${t.runs}.${t.coverage != null ? ` Vrai chiffre dans la zone probable : ${pct1(t.coverage)} des fois (objectif : environ 80 %).` : ''}</p>
+      <p class="verdict">${v.text}</p>
     </article>`
   }).join('')
 }
