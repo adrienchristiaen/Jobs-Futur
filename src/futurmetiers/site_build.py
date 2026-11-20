@@ -61,6 +61,7 @@ def _validation_entry(
         "runs": len(model),
         "coverage": round(_mean([r.coverage or 0.0 for r in model]), 3),
         "direction": round(_mean([r.direction_accuracy for r in model]), 3),
+        "rank": round(_mean([r.spearman or 0.0 for r in model]), 3),
         "verdict": "GO" if decision.passed else "NO-GO",
         "reasons": decision.reasons,
     }

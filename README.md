@@ -82,4 +82,20 @@ Ajouter un modèle = écrire une classe respectant `ProjectionModel`, sans touch
 - Les changements de nomenclature font disparaître des métiers : ils sont listés à part,
   jamais cachés. La qualité des tables de correspondance conditionne tout le reste.
 
+## Le site (`site/`)
+
+JavaScript sans dépendance, modules testés avec `node --test`, assemblés en une seule page.
+
+```bash
+# 1. données du site (fichiers Dares dans data/raw/)
+futurmetiers export-site --fap2021 data/raw/dynamique_emploi_2004_2024.xlsx \
+  --ages data/raw/structure_age.xlsx --fap2009 data/raw/fap2009_dynamique_emploi.xls \
+  --out site/data/site-data.json
+# 2. tests et assemblage
+cd site && npm test && npm run build   # → site/dist/index.html
+```
+
+Le modèle affiché est exactement celui des tests (`site_build.published_model`), et les scores
+de validation de la page sont recalculés à chaque export, jamais recopiés à la main.
+
 Voir `data/README.md` pour les sources de données à brancher.

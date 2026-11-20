@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Futurs des métiers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#explorer"><canvas id="logo" width="12" height="17" aria-hidden="true"></canvas>Futurs des métiers</a>
+    <span class="status">Méthode en cours de validation</span>
+    <nav aria-label="Sections">
+      <a href="#explorer">Explorer</a><a href="#registre">Registre</a><a href="#score">Notre score</a><a href="#methode">Méthode</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="band" id="explorer-band">
+  <div class="wrap">
+    <div class="intro">
+      <h1>Où va ton métier d'ici 2030&nbsp;?</h1>
+      <p>Le passé observé par la Dares, et une projection testée sur 30 ans d'histoire. Le sol du paysage suit le nombre d'emplois du métier ; au-delà d'aujourd'hui, la brume montre tout ce qui reste possible.</p>
+    </div>
+    <div class="explorer" id="explorer">
+      <div class="console">
+        <div class="screen top-screen">
+          <div class="view">
+            <canvas id="world" width="320" height="168" role="img" aria-label="Paysage de l'emploi"></canvas>
+            <div class="hud" aria-live="polite"><span id="hud-year">2024</span><span id="hud-value">…</span><span id="hud-when">observé</span></div>
+            <div class="signs" aria-hidden="true"><span id="sign-first">2004</span><span id="sign-now">aujourd’hui</span><span id="sign-end">2030</span></div>
+          </div>
+        </div>
+        <div class="hinge" aria-hidden="true"></div>
+        <div class="bottom-screen">
+          <form id="search-form" role="search">
+            <label for="q">Quel métier veux-tu explorer&nbsp;?</label>
+            <div class="searchrow">
+              <input id="q" type="search" placeholder="infirmière, développeur, maçon…" autocomplete="off">
+              <button type="submit">Go</button>
+            </div>
+            <ul id="suggest" aria-live="polite"></ul>
+          </form>
+          <div class="presets"><span>Exemples :</span>
+            <button type="button" data-code="M2X">Informatique</button>
+            <button type="button" data-code="V1X">Infirmiers</button>
+            <button type="button" data-code="L0X">Secrétaires</button>
+            <button type="button" data-code="T2A">Aides à domicile</button>
+          </div>
+          <div class="time">
+            <label for="year">Voyager dans le temps</label>
+            <input id="year" type="range" step="1" value="2024">
+            <output id="year-out" for="year">2024</output>
+          </div>
+          <p class="hint">Descends dans la page : l'explorateur avance vers 2030.</p>
+        </div>
+      </div>
+      <article class="sheet" id="sheet" aria-labelledby="sheet-title"></article>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="registre">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="reg-title">Le registre des métiers</h2>
+      <p id="reg-summary"></p>
+      <p>Les 86 familles de métiers de la Dares, avec la variation projetée entre 2024 et 2030. La couleur dit si la fourchette tranche : vert, hausse probable ; rouge, baisse probable ; jaune, incertain.</p>
+    </div>
+    <div class="controls">
+      <label for="reg-domain">Domaine<select id="reg-domain"></select></label>
+      <label for="reg-sort">Trier par<select id="reg-sort">
+        <option value="size">Nombre d'emplois</option>
+        <option value="up">Plus forte hausse</option>
+        <option value="down">Plus forte baisse</option>
+        <option value="name">Ordre alphabétique</option>
+      </select></label>
+      <span id="reg-count"></span>
+    </div>
+    <div class="reg-head" aria-hidden="true"><span>Métier</span><span>Emplois 2024</span><span>Baisse · hausse</span><span>2030</span></div>
+    <ul id="reg-list"></ul>
+  </div>
+</section>
+
+<section class="band" id="score">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Plus précise que « rien ne change », mais pas encore validée</h2>
+      <p>Avant d'afficher une courbe, on vérifie que la méthode aurait bien prévu le passé : on se place dans une année ancienne sans regarder la suite, on prévoit 5 ans plus tard, puis on compare avec ce qui s'est vraiment passé. Les règles de réussite ont été écrites avant chaque test, et chaque test final n'a été lancé qu'une fois. Les échecs restent affichés.</p>
+    </div>
+    <div id="score-cards"></div>
+  </div>
+</section>
+
+<section class="band alt" id="methode">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Comment c'est calculé</h2>
+      <p>Une méthode volontairement simple, choisie parce qu'elle a fait ses preuves sur le passé, pas parce qu'elle raconte une belle histoire.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Observer</h3><p>On part du nombre de personnes en emploi dans chaque famille de métiers, publié par la Dares à partir de l'enquête Emploi de l'Insee, de 2004 à 2024.</p></li>
+      <li><h3>Prolonger, en freinant</h3><p>On prolonge la tendance des 5 dernières années, mais chaque année on n'en garde que 80 % : une tendance finit toujours par s'essouffler.</p></li>
+      <li><h3>Mesurer le doute</h3><p>La fourchette vient des erreurs que la méthode a réellement faites dans le passé. Elle doit contenir la réalité environ 8 fois sur 10.</p></li>
+      <li><h3>Tester avant de croire</h3><p>Chaque version est comparée à « rien ne change » sur des années qu'elle n'a jamais vues. Si elle ne fait pas mieux, elle n'est pas publiée.</p></li>
+    </ol>
+    <div class="cols">
+      <div>
+        <h3>Ce que le site ne prend pas encore en compte</h3>
+        <ul>
+          <li>L'intelligence artificielle : quelles tâches de chaque métier elle peut faire, et à quelle vitesse les entreprises l'adoptent.</li>
+          <li>Les crises (récession, pandémie, guerre) : elles seront proposées en scénarios « et si… », sans prétendre prévoir leur date.</li>
+          <li>Les budgets publics et les décisions politiques, qui pèsent sur la santé, l'éducation ou l'administration.</li>
+          <li>Les métiers nouveaux, absents des nomenclatures officielles.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Bien lire les chiffres</h3>
+        <ul>
+          <li>Chaque année est une moyenne sur 3 ans : « 2024 » couvre 2023 à 2025.</li>
+          <li>Les projections en nombre de personnes supposent un emploi total constant (<span id="total"></span> personnes en emploi en 2024).</li>
+          <li>Avant 2021, les séries ont été recodées par la Dares dans sa nomenclature de 2021, avec une part d'erreur qu'elle documente.</li>
+          <li>Une famille regroupe plusieurs métiers : la moyenne peut cacher des évolutions opposées.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <div>
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://dares.travail-emploi.gouv.fr/donnees/portraits-statistiques-des-metiers">Dares, Portraits statistiques des métiers</a> : emploi 2004 à 2024 (FAP 2021), structure par âge, séries d'époque 1982 à 2014 (FAP 2009).</li>
+        <li>Dares, note méthodologique sur la rétropolation de la FAP 2021 (avril 2026).</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Un projet indépendant</h2>
+      <p>Aucune publicité, aucune formation à vendre. Le code, les tests et chaque résultat de validation sont publics, échecs compris.</p>
+      <p>Données mises à jour le <span id="generated"></span>.</p>
+      <details><summary>Empreintes des fichiers sources</summary><ul id="fingerprints"></ul></details>
+    </div>
+  </div>
+</footer>
+<script type="application/json" id="site-data">/*DATA*/</script>
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>
