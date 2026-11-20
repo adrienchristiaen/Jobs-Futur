@@ -23,6 +23,7 @@ from futurmetiers.adapters.dares_fap2009 import extract_fap2009, read_fap2009_xl
 from futurmetiers.adapters.site_export import FamilyInfo, build_payload
 from futurmetiers.domain.backtest import BacktestResult, run_backtest
 from futurmetiers.domain.baselines import DampedTrendShareModel, EmpiricalBand, NaiveShareModel
+from futurmetiers.domain.fragility import fragility
 from futurmetiers.domain.gate import GateCriteria, evaluate_gate
 from futurmetiers.domain.long_horizon import HorizonSwitch, ScaledBand
 from futurmetiers.domain.outlook import project_outlook
@@ -147,9 +148,11 @@ def build_site_data(
             },
         },
     )
+    families_out = cast(list[dict[str, Any]], payload["families"])
+    for r in families_out:
+        r["fragile"] = fragility([(int(y), float(v)) for y, v in r["history"]])
     if scenario_inputs is None:
         return payload
-    families_out = cast(list[dict[str, Any]], payload["families"])
     outlook_people = {str(r["code"]): r["outlook"] for r in families_out}
     per_family, scen_meta = build_scenarios(panel, old, outlook_people, scenario_inputs)
     for r in families_out:

@@ -35,3 +35,8 @@ test('verdict can target an intermediate year', () => {
   assert.equal(verdict(f, 2040).kind, 'uncertain')
   assert.equal(verdict(f).year, 2040)
 })
+
+test('fragile families get no up or down verdict', () => {
+  const f = { history: [[2024, 100]], outlook: [[2030, 50, 40, 60]], fragile: ['petite famille'] }
+  assert.equal(verdict(f).kind, 'fragile')
+})

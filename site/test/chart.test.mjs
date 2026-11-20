@@ -60,3 +60,9 @@ test('signal chart also draws monthly series with a custom cut', () => {
   assert.match(svg, /aria-label="Offres"/)
   assert.match(svg, />2023</)
 })
+
+test('chart can show the AI range as its own area', () => {
+  const fam = { label: 'X', history: [[2020, 100], [2024, 110]], outlook: [[2030, 120, 100, 140]] }
+  const svg = chartSvg(fam, 600, 300, null, [[2030, 80, 115]])
+  assert.match(svg, /class="ai-band"/)
+})

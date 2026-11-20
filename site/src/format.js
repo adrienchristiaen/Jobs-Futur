@@ -23,6 +23,7 @@ export function verdict(family, target = null) {
   const [year, central, lower, upper] = (target && family.outlook.find((o) => o[0] === target)) || family.outlook.at(-1)
   const change = central / now - 1
   const lean = Math.abs(change) < 0.02 ? 'plutôt stable' : change > 0 ? 'plutôt en hausse' : 'plutôt en baisse'
+  if (family.fragile?.length) return { kind: 'fragile', title: 'Chiffres trop fragiles pour trancher', year, now, central, lower, upper, lean, reasons: family.fragile }
   if (lower > now) return { kind: 'up', title: 'Hausse probable', year, now, central, lower, upper, lean }
   if (upper < now) return { kind: 'down', title: 'Baisse probable', year, now, central, lower, upper, lean }
   return { kind: 'uncertain', title: 'Impossible de trancher', year, now, central, lower, upper, lean }

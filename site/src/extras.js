@@ -95,6 +95,7 @@ export function fmtApprox(n) {
 const JOBS = {
   up: (v) => `<b>Probablement plus d'emplois en ${v.year}</b> qu'aujourd'hui, si les tendances continuent.`,
   down: (v) => `<b>Probablement moins d'emplois en ${v.year}</b> qu'aujourd'hui, si les tendances continuent.`,
+  fragile: (v) => `<b>Chiffres trop fragiles pour trancher</b> : ${v.reasons?.[0] || 'données peu précises'}. La tendance affichée est à prendre avec beaucoup de prudence.`,
   uncertain: (v) => `<b>Le nombre d'emplois peut aussi bien monter que baisser</b> d'ici ${v.year}. Tendance : ${v.lean}.`,
 }
 const AI = {
@@ -103,8 +104,23 @@ const AI = {
   low: "<b>Peu exposé à l'IA</b> : l'essentiel du travail reste hors de portée des IA actuelles.",
 }
 
-export function essentialsHtml({ v, level, senior, retireBy, wages, allMedian, jobs = true }, esc) {
+const signed = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x * 100))} %`
+
+// Écart des scénarios IA à aujourd'hui, à une année donnée : du plus bas au plus haut.
+export function aiRange(family, year) {
+  const now = family.history.at(-1)[1]
+  const values = Object.entries(family.scenarios || {})
+    .filter(([k]) => k.startsWith('ia'))
+    .map(([, s]) => s.path.find((p) => p[0] === year)?.[1])
+    .filter((v) => v != null)
+  if (!values.length) return null
+  const r = (x) => Math.round((x / now - 1) * 100) / 100
+  return { lo: r(Math.min(...values)), hi: r(Math.max(...values)) }
+}
+
+export function essentialsHtml({ v, level, senior, retireBy, wages, allMedian, ai, trend, jobs = true }, esc) {
   const items = jobs ? [['jobs', 'Emplois', JOBS[v.kind](v)]] : []
+  if (ai) items.push(['airange', "Avec l'IA", `<b>Selon la vitesse de l'IA, entre ${signed(ai.lo)} et ${signed(ai.hi)} d'emplois d'ici ${v.year}</b>${trend == null ? '' : `, contre ${signed(trend)} si les tendances passées continuent`}. Personne ne sait encore quel scénario arrivera.`])
   if (level) items.push(['ai', 'IA', AI[level.kind]])
   if (senior != null) items.push(['hire', 'Recrutements', `<b>${Math.round(senior * 100)} % des gens du métier partiront à la retraite d'ici ${retireBy}</b> : autant de postes à reprendre, quoi qu'il arrive.`])
   if (wages?.median != null) {

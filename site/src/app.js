@@ -3,7 +3,7 @@ import { searchFamilies, searchTitles } from './search.js'
 import { fmtChange, fmtInt, fmtShare, verdict } from './format.js'
 import { chartSvg, signalSvg } from './chart.js'
 import { exposureLevel, scenarioSummary } from './scenario.js'
-import { essentialsHtml, fmtApprox, measuresHtml, outlook2030Html, wagesHtml, regionMapSvg, regionPanelHtml, agreementWord } from './extras.js'
+import { aiRange, essentialsHtml, fmtApprox, measuresHtml, outlook2030Html, wagesHtml, regionMapSvg, regionPanelHtml, agreementWord } from './extras.js'
 import { terrain } from './curve.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
 
@@ -99,8 +99,8 @@ function longNote(year) {
   const h = String(Math.round((year - LAST) / 5) * 5)
   const t = DATA.meta.long_horizon?.[h === '10' || h === '15' ? h : '15']?.principale
   const pctTxt = (x) => `${Math.round(x * 100)} %`
-  const test = t ? `Testée sur le passé (horizons de ${h} ans, années 1990 à 2010), cette fourchette a contenu la vraie valeur ${pctTxt(t.coverage)} des fois, et la projection a battu « rien ne change » ${t.wins} fois sur ${t.runs}.` : ''
-  return `<p class="long-note">Au-delà de ${LAST + 6}, la fourchette est extrapolée à partir des erreurs passées : elle s'élargit avec le temps. ${test} Elle couvre les aléas « normaux » du passé, pas une rupture comme l'IA : pour ça, regarde « Et si… ».</p>`
+  const test = t ? `Testée sur le passé (horizons de ${h} ans, années 1990 à 2010), cette zone a contenu le vrai chiffre ${pctTxt(t.coverage)} des fois, et la projection a battu « rien ne change » ${t.wins} fois sur ${t.runs}.` : ''
+  return `<p class="long-note">Au-delà de ${LAST + 6}, la zone probable s'élargit : elle est calculée à partir des erreurs passées de la méthode. ${test} Elle couvre les aléas « normaux » du passé, pas une rupture comme l'IA : pour ça, regarde « Et si… ».</p>`
 }
 
 // ---- fiche métier ----
@@ -111,6 +111,7 @@ function sheet(f) {
     up: `Même dans le cas le moins favorable, il y aurait plus d'emplois en ${v.year} qu'aujourd'hui.`,
     down: `Même dans le cas le plus favorable, il y aurait moins d'emplois en ${v.year} qu'aujourd'hui.`,
     uncertain: `D'ici ${v.year}, le nombre d'emplois peut aussi bien monter que baisser. Tendance : ${v.lean}.`,
+    fragile: `Les chiffres de cette famille sont trop instables pour dire si elle va monter ou baisser (${(v.reasons || []).join(' ; ')}). Ne te fie pas à la courbe.`,
   }[v.kind]
   const ages = f.senior_share == null ? '' : `
     <div class="fig-n"><b>${fmtShare(f.senior_share)}</b><span>ont 55 ans ou plus</span></div>
@@ -121,9 +122,9 @@ function sheet(f) {
     <h2 id="sheet-title">${esc(f.label)}</h2>
     <div class="say v-${v.kind}">
       <canvas width="12" height="12" class="sage" aria-hidden="true"></canvas>
-      <div><strong>${v.title} d'ici ${v.year}</strong><p>${sentence}</p></div>
+      <div><strong>${v.kind === 'fragile' ? v.title : `${v.title} d'ici ${v.year}`}</strong><p>${sentence}</p></div>
     </div>
-    ${essentialsHtml({ v, level: f.exposure ? exposureLevel(f.exposure) : null, senior: f.senior_share, retireBy: LAST + 11, wages: f.wages, allMedian: DATA.meta.extras?.wages_all?.median, jobs: false }, esc)}
+    ${essentialsHtml({ v, level: f.exposure ? exposureLevel(f.exposure) : null, senior: f.senior_share, retireBy: LAST + 11, wages: f.wages, allMedian: DATA.meta.extras?.wages_all?.median, ai: v.kind === 'fragile' ? null : aiRange(f, v.year), trend: v.kind === 'fragile' ? null : v.central / v.now - 1, jobs: false }, esc)}
     <h3 class="sub">En chiffres</h3>
     <div class="figs">
       <div class="fig-n"><b>${fmtApprox(v.now)}</b><span>personnes exercent ce métier (${LAST})</span></div>
@@ -134,7 +135,7 @@ function sheet(f) {
     ${horizonPicker()}
     ${longNote(v.year)}
     <div class="fig chart" id="chart"></div>
-    <p class="legend"><i class="l-hist"></i>observé <i class="l-proj"></i>si la tendance continue <i class="l-band"></i>zone probable<span id="legend-scen"></span></p>
+    <p class="legend"><i class="l-hist"></i>observé <i class="l-proj"></i>si la tendance continue <i class="l-band"></i>zone probable ${f.scenarios && !f.fragile?.length ? '<i class="l-ai"></i>avec l\'IA, selon sa vitesse' : ''}<span id="legend-scen"></span></p>
     ${whatIfBlock(f)}
     <h3 class="sub">Pour aller plus loin</h3>
     ${tabsBlock(f)}
@@ -372,13 +373,21 @@ $('sheet').addEventListener('click', (e) => {
   renderScenario()
 })
 
+// Zone couverte par les trois scénarios IA, année par année : affichée par défaut.
+function aiBandOf(f) {
+  if (f.fragile?.length) return null
+  const paths = Object.entries(f.scenarios || {}).filter(([k]) => k.startsWith('ia')).map(([, s]) => new Map(s.path))
+  if (!paths.length) return null
+  return f.outlook.map(([y]) => [y, Math.min(...paths.map((p) => p.get(y))), Math.max(...paths.map((p) => p.get(y)))])
+}
+
 let chartObserver = null
 function drawChart() {
   const box = $('chart')
   if (!box) return
   const render = () => {
     const f = BY_CODE.get(state.code)
-    box.innerHTML = chartSvg(f, box.clientWidth, box.clientHeight, state.scenario ? f.scenarios?.[state.scenario]?.path : null)
+    box.innerHTML = chartSvg(f, box.clientWidth, box.clientHeight, state.scenario ? f.scenarios?.[state.scenario]?.path : null, aiBandOf(f))
   }
   chartObserver?.disconnect()
   chartObserver = new ResizeObserver(render)
@@ -496,11 +505,11 @@ function registry() {
 }
 
 function registrySummary() {
-  const kinds = { up: 0, down: 0, uncertain: 0 }
+  const kinds = { up: 0, down: 0, uncertain: 0, fragile: 0 }
   for (const f of FAMILIES) kinds[verdict(f, REG_YEAR).kind]++
   const n = FAMILIES.length
   const plural = (k, one, many) => `<b>${k}</b> ${k > 1 ? many : one}`
-  $('reg-summary').innerHTML = `D'ici ${REG_YEAR} : ${plural(kinds.up, 'hausse probable', 'hausses probables')}, ${plural(kinds.down, 'baisse probable', 'baisses probables')}. Pour les ${kinds.uncertain} autres, le passé ne permet pas de trancher, et le site préfère le dire plutôt que d'inventer.`
+  $('reg-summary').innerHTML = `D'ici ${REG_YEAR} : ${plural(kinds.up, 'hausse probable', 'hausses probables')}, ${plural(kinds.down, 'baisse probable', 'baisses probables')}. Pour les ${kinds.uncertain} autres, le passé ne permet pas de trancher, et le site préfère le dire plutôt que d'inventer.${kinds.fragile ? ` ${kinds.fragile} familles, en gris, ont des chiffres trop fragiles (petits effectifs ou sauts d'une année sur l'autre).` : ''} Attention : ces tendances n'intègrent pas l'IA ; chaque fiche montre ce qu'elle pourrait changer.`
 }
 $('reg-domain').innerHTML = `<option value="">Tous les domaines</option>${Object.entries(DATA.domains)
   .filter(([c]) => FAMILIES.some((f) => f.domain === c))

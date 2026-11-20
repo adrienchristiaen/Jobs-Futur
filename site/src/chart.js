@@ -20,12 +20,12 @@ export function niceTicks(min, max, count = 5) {
 
 const short = (n) => (n >= 1e6 ? `${(n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M` : `${Math.round(n / 1000)} k`)
 
-export function chartSvg(family, W, H, scenario = null) {
+export function chartSvg(family, W, H, scenario = null, aiBand = null) {
   const m = { l: W < 520 ? 44 : 58, r: W < 520 ? 14 : 92, t: 18, b: 30 }
   const hist = family.history
   const out = family.outlook
   const [now, nowVal] = hist.at(-1)
-  const values = [...hist.map((p) => p[1]), ...out.flatMap((p) => [p[2], p[3]]), ...(scenario || []).map((p) => p[1])]
+  const values = [...hist.map((p) => p[1]), ...out.flatMap((p) => [p[2], p[3]]), ...(scenario || []).map((p) => p[1]), ...(aiBand || []).flatMap((p) => [p[1], p[2]])]
   const ticks = niceTicks(Math.min(...values), Math.max(...values), H < 260 ? 3 : 4)
   const x = scaleLinear([hist[0][0], out.at(-1)[0]], [m.l, W - m.r])
   const y = scaleLinear([ticks[0], ticks.at(-1)], [H - m.b, m.t])
@@ -45,6 +45,7 @@ export function chartSvg(family, W, H, scenario = null) {
 ${ticks.map((t) => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" class="grid"/><text x="${m.l - 8}" y="${y(t) + 4}" text-anchor="end" class="yt">${short(t)}</text>`).join('')}
 ${years.map((yr) => `<text x="${x(yr)}" y="${H - 8}" text-anchor="${x(yr) > W - 30 ? 'end' : 'middle'}" class="xt">${yr}</text>`).join('')}
 <polygon points="${bandPath}" class="band" fill="url(#hatch)"/>
+${aiBand ? `<polygon points="${[pt(now, nowVal), ...aiBand.map((p) => pt(p[0], p[2])), ...[...aiBand].reverse().map((p) => pt(p[0], p[1]))].join(' ')}" class="ai-band"/>` : ''}
 <line x1="${x(now)}" x2="${x(now)}" y1="${m.t}" y2="${H - m.b}" class="now"/>
 <text x="${x(now) - 6}" y="${m.t + 10}" text-anchor="end" class="now-t">aujourd’hui</text>
 <polyline points="${hist.map((p) => pt(p[0], p[1])).join(' ')}" class="hist" fill="none"/>

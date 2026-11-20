@@ -86,7 +86,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:24px;background:var(--acce
 .say strong{font:700 20px var(--pix);display:block}
 .say p{margin:4px 0 0;color:var(--ink)}
 .sage{width:48px;height:48px;image-rendering:pixelated}
-.v-up{color:var(--up)}.v-down{color:var(--down)}.v-uncertain{color:var(--unc)}
+.v-up{color:var(--up)}.v-down{color:var(--down)}.v-uncertain{color:var(--unc)}.v-fragile{color:var(--muted)}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px}
 .fig-n{border-top:3px solid var(--frame);padding-top:6px}
 .fig-n b{display:block;font:700 clamp(22px,2.6vw,30px)/1.1 var(--text);white-space:nowrap;letter-spacing:-.01em}
@@ -279,3 +279,8 @@ footer code{overflow-wrap:anywhere;font-size:12.5px}
 .faq details p{margin:8px 0 0;max-width:72ch}
 .deep{margin-top:12px;border-top:3px solid var(--frame);padding-top:10px}
 @media (max-width:600px){.status{display:none}.top{position:static}.how{font-size:15px}}
+
+.chart .ai-band{fill:color-mix(in srgb,#7b4bd1 22%,transparent);stroke:#7b4bd1;stroke-width:1.5;stroke-dasharray:4 3}
+.l-ai{background:color-mix(in srgb,#7b4bd1 30%,transparent);border:1px dashed #7b4bd1;height:12px!important}
+.e-airange p b{color:#6a3cc0}
+.k-frag{color:var(--muted)}

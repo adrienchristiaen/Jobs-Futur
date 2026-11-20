@@ -93,3 +93,31 @@ test('essentials skip what is unknown', () => {
   assert.match(html, /plus d'emplois en 2040/)
   assert.doesNotMatch(html, /retraite|Salaire|IA/)
 })
+
+import { aiRange } from '../src/extras.js'
+
+const FAM = {
+  history: [[2024, 100]],
+  scenarios: {
+    'ia-passe': { path: [[2030, 106], [2035, 108]] },
+    'ia-rupture': { path: [[2030, 80], [2035, 76]] },
+    'crise-2008': { path: [[2035, 50]] },
+  },
+}
+
+test('AI range spans the AI scenarios only', () => {
+  assert.deepEqual(aiRange(FAM, 2035), { lo: -0.24, hi: 0.08 })
+  assert.equal(aiRange({ history: [[2024, 1]], scenarios: {} }, 2035), null)
+})
+
+test('essentials show the AI range next to the trend', () => {
+  const html = essentialsHtml({ v: { kind: 'up', year: 2035 }, ai: { lo: -0.24, hi: 0.08 }, trend: 0.18 }, esc)
+  assert.match(html, /Avec l'IA/)
+  assert.match(html, /entre −24 % et \+8 %/)
+  assert.match(html, /\+18 %/)
+})
+
+test('fragile families say why', () => {
+  const html = essentialsHtml({ v: { kind: 'fragile', year: 2030, reasons: ['petite famille'] } }, esc)
+  assert.match(html, /trop fragiles/)
+})
