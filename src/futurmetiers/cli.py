@@ -112,6 +112,19 @@ def _parser() -> argparse.ArgumentParser:
     site.add_argument(
         "--survey", type=Path, help="dossier des fichiers détail de l'enquête Emploi (yAAAA/)"
     )
+    fd = sub.add_parser("fetch-data", help="télécharger les dernières éditions des sources")
+    fd.add_argument("--raw", type=Path, default=Path("data/raw"))
+    fd.add_argument("--cache", type=Path, default=Path("data/cache"))
+    fd.add_argument("--lock", type=Path, default=Path("data/sources.lock.json"))
+    fd.add_argument("--only", nargs="*", help="noms de sources (par défaut : toutes)")
+    bs = sub.add_parser("build-site", help="tout recalculer depuis data/raw (chaîne automatique)")
+    bs.add_argument("--raw", type=Path, default=Path("data/raw"))
+    bs.add_argument("--out", type=Path, default=Path("site/data"))
+    bs.add_argument("--lock", type=Path, default=Path("data/sources.lock.json"))
+    bs.add_argument("--mappings", type=Path, default=Path("data/mappings"))
+    ck = sub.add_parser("check-site", help="refuser la mise en ligne de données douteuses")
+    ck.add_argument("--data", type=Path, default=Path("site/data/site-data.json"))
+    ck.add_argument("--previous", type=Path, help="version actuellement en ligne")
     up = sub.add_parser("update-postings", help="rafraîchir le pouls des offres (hebdomadaire)")
     up.add_argument("--data", type=Path, required=True, help="site-data.json existant")
     up.add_argument("--indeed", type=Path, required=True)
@@ -138,6 +151,14 @@ def _convert_dares(xlsx: Path, level: str, out: Path) -> int:
     return _write_records(extract_level(read_dares_xlsx(xlsx), level), out, level)
 
 
+def rome_file(folder: Path, kind: str) -> Path:
+    """Fichier du ROME le plus récent d'un type donné (le numéro de version change)."""
+    found = sorted(folder.glob(f"unix_{kind}_v*_utf8.csv"))
+    if not found:
+        raise FileNotFoundError(f"ROME : aucun fichier {kind} dans {folder}")
+    return found[-1]
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.command == "convert-dares":
@@ -162,8 +183,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                     args.bascule,
                     survey_files(args.survey) if args.survey else (),
                     args.rome_fap,
-                    args.rome_dir / "rome_mobilites_v462.csv" if args.rome_dir else None,
-                    args.rome_dir / "rome_codes_v462.csv" if args.rome_dir else None,
+                    rome_file(args.rome_dir, "rubrique_mobilite") if args.rome_dir else None,
+                    rome_file(args.rome_dir, "referentiel_code_rome") if args.rome_dir else None,
                 )
             data = build_site_data(args.fap2021, args.ages, args.fap2009, args.years, scen)
         except (DaresFormatError, Fap2009FormatError, ValueError, OSError) as exc:
@@ -183,13 +204,39 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.titles_out and args.rome_dir and args.rome_fap:
             from futurmetiers.adapters.rome import build_title_index
 
-            titles = build_title_index(args.rome_dir / "rome_appellations_v462.csv", args.rome_fap)
+            titles = build_title_index(
+                rome_file(args.rome_dir, "referentiel_appellation"), args.rome_fap
+            )
             args.titles_out.write_text(
                 json.dumps(titles, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
             )
             print(f"{len(titles)} intitulés de métiers dans {args.titles_out}")
         print(f"{len(data['families'])} métiers exportés dans {args.out}")  # type: ignore[arg-type]
         return 0
+    if args.command == "fetch-data":
+        from futurmetiers.sources import SOURCES, update_sources
+
+        chosen = [x for x in SOURCES if not args.only or x.name in args.only]
+        report = update_sources(args.raw, args.cache, args.lock, sources=chosen)
+        for r in report:
+            print(f"{r['status']:<45} {r['name']}")
+        return 0
+    if args.command == "build-site":
+        from futurmetiers.pipeline import attach_sources, export_args
+
+        args.out.mkdir(parents=True, exist_ok=True)
+        code = main(export_args(args.raw, args.out, args.mappings))
+        if code == 0:
+            attach_sources(args.out / "site-data.json", args.lock)
+        return code
+    if args.command == "check-site":
+        from futurmetiers.site_check import check_file
+
+        problems = check_file(args.data, args.previous)
+        for p in problems:
+            print(f"Problème : {p}", file=sys.stderr)
+        print("Données saines." if not problems else f"{len(problems)} problème(s).")
+        return 1 if problems else 0
     if args.command == "update-postings":
         from futurmetiers.postings_build import attach_postings
 

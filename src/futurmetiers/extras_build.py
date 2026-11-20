@@ -224,7 +224,7 @@ def default_inputs(raw: Path, census: tuple[Path, ...], bascule: Path) -> Extras
         anthropic=raw / "anthropic_job_exposure.csv",
         metiers2030=raw / "metiers2030_national.xlsx",
         metiers2030_regions=raw / "metiers2030_regions.xlsx",
-        bts=raw / "bts_salaries_2023.parquet",
+        bts=raw / "bts_salaries.parquet",
         pcs2003_2020=raw / "insee_pcs2003_pcs2020.csv",
         regions_geojson=raw / "regions.geojson",
     )

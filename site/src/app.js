@@ -542,6 +542,21 @@ function earlySignal() {
   render()
 }
 
+// ---- sources, éditions et vérification automatique ----
+function sourcesList() {
+  const list = DATA.meta.sources
+  if (!list?.length) return
+  const day = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+  const checked = list.map((s) => s.checked).filter(Boolean).sort().at(-1)
+  $('auto-update').textContent = `Le site se met à jour seul chaque lundi : il cherche les nouvelles éditions de chaque source, recalcule tout et ne publie que si les contrôles passent. Dernière vérification : ${checked ? day(checked) : 'inconnue'}.`
+  $('sources-list').innerHTML = list.map((s) => {
+    const name = s.url ? `<a href="${esc(s.url)}">${esc(s.name)}</a>` : esc(s.name)
+    const edition = s.edition ? `, édition ${s.edition}` : ''
+    const manual = s.status === 'copie conservée' ? ' (site du producteur fermé aux robots : copie archivée)' : ''
+    return `<li>${esc(s.producer)}, ${name}${edition}. ${esc(s.licence)}.${manual}</li>`
+  }).join('') + `<li>OCDE, « What happened to jobs at high risk of automation? » (2021) ; Sénat, bilan de la RGPP (2012) ; Brynjolfsson et al., Stanford (2025-2026).</li>`
+}
+
 // ---- démarrage ----
 function fromHash() {
   const m = location.hash.match(/^#metier-([a-z0-9]{3})$/)
@@ -562,6 +577,7 @@ new MutationObserver(() => {
 
 drawSprite($('logo').getContext('2d'), HERO, 0, 0)
 $('total').textContent = fmtInt(DATA.meta.total_last_year)
+sourcesList()
 $('generated').textContent = new Date(DATA.meta.generated).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 $('fingerprints').innerHTML = Object.entries(DATA.meta.fingerprints).map(([n, h]) => `<li><code>${esc(n)}</code> <code>${h}</code></li>`).join('')
 select(fromHash() || state.code)

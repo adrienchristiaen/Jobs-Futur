@@ -1,0 +1,93 @@
+name: Mise à jour automatique et mise en ligne
+
+# Chaque lundi : on cherche les nouvelles éditions de toutes les sources, on recalcule tout,
+# on vérifie, et on met en ligne. Si quelque chose casse, le site en ligne ne change pas et
+# un ticket explique ce qui s'est passé. Rien à faire à la main.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  issues: write
+
+concurrency:
+  group: mise-a-jour
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: sudo apt-get install -y poppler-utils
+      - run: pip install -e ".[site,dev]"
+
+      # Les gros fichiers (recensement, enquête Emploi, salaires) ne sont retéléchargés que
+      # lorsqu'une nouvelle édition paraît.
+      - uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: raw-${{ github.run_id }}
+          restore-keys: raw-
+
+      - name: Chercher les nouvelles éditions des sources
+        run: python -m futurmetiers.cli fetch-data
+
+      - name: Garder la version en ligne pour comparaison
+        run: cp site/data/site-data.json /tmp/previous.json
+
+      - name: Tout recalculer
+        run: python -m futurmetiers.cli build-site
+
+      - name: Tests et garde-fous
+        run: |
+          pytest -q
+          python -m futurmetiers.cli check-site --previous /tmp/previous.json
+          cd site && npm test && node build.mjs
+
+      - name: Enregistrer les données à jour
+        run: |
+          git config user.name "mise-a-jour-auto"
+          git config user.email "mise-a-jour-auto@users.noreply.github.com"
+          git add data/sources.lock.json site/data
+          git diff --cached --quiet || git commit -m "Données mises à jour automatiquement"
+          git push
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Signaler un échec (le site en ligne reste inchangé)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Mise à jour automatique en échec"
+          body="La mise à jour du $(date -u +%F) a échoué : le site en ligne garde la version précédente. Journal : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          number=$(gh issue list --state open --search "$title in:title" --json number -q '.[0].number')
+          if [ -n "$number" ]; then gh issue comment "$number" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+
+      - name: Fermer le ticket d'échec après un succès
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --state open --search "Mise à jour automatique en échec in:title" --json number -q '.[].number'); do
+            gh issue close "$n" --comment "Réglé : la mise à jour du $(date -u +%F) est passée."
+          done

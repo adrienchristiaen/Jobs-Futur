@@ -1,0 +1,196 @@
+{
+ "Emploi par famille de métiers 2004-2024": {
+  "producer": "Dares",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "status": "copie conservée",
+  "sha": "0d153418abd37caa",
+  "url": null,
+  "edition": null
+ },
+ "Structure par âge des familles de métiers": {
+  "producer": "Dares",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "status": "copie conservée",
+  "sha": "8f35ba8401a588a9",
+  "url": null,
+  "edition": null
+ },
+ "Séries FAP 2009 (1982-2014)": {
+  "producer": "Dares",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "status": "copie conservée",
+  "sha": "60733de53886456e",
+  "url": null,
+  "edition": null
+ },
+ "Table PCS 2020 → FAP 2021": {
+  "producer": "Dares",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "status": "copie conservée",
+  "sha": "9f63a9df2cb267bb",
+  "url": null,
+  "edition": null
+ },
+ "Bascule FAP 2009 → FAP 2021": {
+  "producer": "Dares",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "status": "copie conservée",
+  "sha": "74690832ddee1e5e",
+  "url": null,
+  "edition": null
+ },
+ "Table ROME → FAP 2021": {
+  "producer": "Dares",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "status": "copie conservée",
+  "sha": "aa4fc948a5930987",
+  "url": null,
+  "edition": null
+ },
+ "Matrice PCS 2020 → ISCO-08": {
+  "producer": "Insee",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "status": "mise à jour",
+  "sha": "88140a71054bdbaa",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/8292892/Matrice_PCS_ISCO_pour_programmes.csv",
+  "edition": null,
+  "updated": "2026-11-20"
+ },
+ "Matrice PCS 2003 → PCS 2020": {
+  "producer": "Insee",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "status": "mise à jour",
+  "sha": "e53b526a35dee625",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/6205275/matrice_P2003_P2020.csv",
+  "edition": null,
+  "updated": "2026-11-20"
+ },
+ "Exposition des professions à l'IA générative (WP 140)": {
+  "producer": "OIT",
+  "licence": "CC BY 4.0",
+  "checked": "2026-11-20",
+  "status": "mise à jour",
+  "sha": "dd9a373f90019028",
+  "url": "https://www.ilo.org/sites/default/files/2025-05/WP140_web.pdf",
+  "edition": null,
+  "updated": "2026-11-20"
+ },
+ "AIOE, exposition des métiers à l'IA": {
+  "producer": "Felten, Raj et Seamans",
+  "licence": "libre (dépôt public)",
+  "checked": "2026-11-20",
+  "status": "mise à jour",
+  "sha": "a9dcd319633d1614",
+  "url": "https://raw.githubusercontent.com/AIOE-Data/AIOE/main/AIOE_DataAppendix.xlsx",
+  "edition": null,
+  "updated": "2026-11-20"
+ },
+ "GPTs are GPTs, exposition par métier": {
+  "producer": "Eloundou et al.",
+  "licence": "MIT",
+  "checked": "2026-11-20",
+  "status": "mise à jour",
+  "sha": "4fad02911e59192b",
+  "url": "https://raw.githubusercontent.com/openai/GPTs-are-GPTs/main/data/occ_level.csv",
+  "edition": null,
+  "updated": "2026-11-20"
+ },
+ "Economic Index, exposition observée": {
+  "producer": "Anthropic",
+  "licence": "CC BY",
+  "checked": "2026-11-20",
+  "status": "mise à jour",
+  "sha": "ba7a96ced4730fa6",
+  "url": "https://huggingface.co/datasets/Anthropic/EconomicIndex/resolve/main/labor_market_impacts/job_exposure.csv",
+  "edition": null,
+  "updated": "2026-11-20"
+ },
+ "Les métiers en 2030 (national)": {
+  "producer": "France Stratégie et Dares",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "status": "mise à jour",
+  "sha": "4d0e1a176ae37ce7",
+  "url": "https://www.strategie-plan.gouv.fr/files/files/Publications/2021%20SP/2022-03-10%20-%20Les%20m%C3%A9tiers%20en%202030/fs-2022-pmq-cahier_de_graphiques-mars_0.xlsx",
+  "edition": null,
+  "updated": "2026-11-20"
+ },
+ "Les métiers en 2030 (régions)": {
+  "producer": "France Stratégie et Dares",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "status": "mise à jour",
+  "sha": "5cc978bfecf84ce4",
+  "url": "https://www.strategie-plan.gouv.fr/files/files/Publications/Excel/metiers_2030_regions_-_donnees_completes.xlsx",
+  "edition": null,
+  "updated": "2026-11-20"
+ },
+ "Répertoire des métiers ROME 4.0": {
+  "producer": "France Travail",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "status": "mise à jour",
+  "sha": "f79389632f5e1bcc",
+  "url": "https://api.francetravail.fr/api-nomenclatureemploi/v1/open-data/csv",
+  "edition": null,
+  "updated": "2026-11-20"
+ },
+ "Offres d'emploi en ligne par catégorie": {
+  "producer": "Indeed Hiring Lab",
+  "licence": "CC BY 4.0",
+  "checked": "2026-11-20",
+  "status": "mise à jour",
+  "sha": "c3ec351783182c9f",
+  "url": "https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/FR/job_postings_by_sector_FR.csv",
+  "edition": null,
+  "updated": "2026-11-20"
+ },
+ "Contours des régions": {
+  "producer": "G. David (france-geojson)",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "status": "mise à jour",
+  "sha": "ada60b903c8e7d95",
+  "url": "https://raw.githubusercontent.com/gregoiredavid/france-geojson/master/regions-version-simplifiee.geojson",
+  "edition": null,
+  "updated": "2026-11-20"
+ },
+ "Recensement, individus localisés à la région": {
+  "producer": "Insee",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "sha": null,
+  "url": null,
+  "edition": null,
+  "updated": null,
+  "status": "échec, version précédente gardée (IncompleteRead)"
+ },
+ "Enquête Emploi en continu, fichiers détail": {
+  "producer": "Insee",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "status": "mise à jour",
+  "sha": "aa1e419861d2c3e2",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/9034119/FD_csv_EEC_2025.zip",
+  "edition": 2025,
+  "updated": "2026-11-20"
+ },
+ "Base Tous salariés, fichier salariés": {
+  "producer": "Insee",
+  "licence": "Licence ouverte",
+  "checked": "2026-11-20",
+  "status": "mise à jour",
+  "sha": "9b8ae4d96616e049",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/8730395/FD_SALAAN_2023.parquet",
+  "edition": 2023,
+  "updated": "2026-11-20"
+ }
+}

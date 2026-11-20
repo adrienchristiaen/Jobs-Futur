@@ -11,6 +11,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dares = ["python-calamine>=0.2"]
+site = ["python-calamine>=0.2", "duckdb>=1.0"]
 dev = ["pytest>=8", "ruff>=0.5", "mypy>=1.10", "openpyxl>=3.1", "python-calamine>=0.2"]
 
 [project.scripts]
@@ -31,6 +32,10 @@ target-version = "py311"
 select = ["E", "F", "I", "B", "UP", "SIM", "N", "RUF"]
 # Textes en français : tirets et guillemets typographiques volontaires.
 ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+# Registre des sources : une source par ligne, URL comprises.
+"src/futurmetiers/sources.py" = ["E501"]
 
 [tool.mypy]
 strict = true
