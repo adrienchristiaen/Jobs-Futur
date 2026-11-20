@@ -7,6 +7,7 @@ import { aiRange, essentialsHtml, fmtApprox, measuresHtml, outlook2030Html, wage
 import { terrain } from './curve.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
 import { segments, drawGuide } from './guide.js'
+import { CHAPTERS, chapterOpacity, drawIntro, introFacts, irisAt, yearAt } from './intro.js'
 
 const DATA = await loadSiteData()
 const FAMILIES = DATA.families
@@ -426,8 +427,14 @@ function select(code, { scroll = false, title = null } = {}) {
   state.terrain = terrain(f, SCENE_W, { top: 52, bottom: SCENE_H - 12 })
   $('q').value = ''
   $('suggest').innerHTML = ''
-  sheet(f)
-  draw()
+  // changement de métier : la fiche s'efface en mosaïque et la nouvelle arrive (View Transitions)
+  const swap = () => {
+    sheet(f)
+    draw()
+  }
+  if (!reduceMotion && state.shown && document.startViewTransition) document.startViewTransition(swap)
+  else swap()
+  state.shown = true
   for (const row of document.querySelectorAll('.reg-row')) row.setAttribute('aria-current', row.dataset.code === code)
   const hash = `metier-${code.toLowerCase()}`
   if (location.hash.slice(1) !== hash) history.replaceState(null, '', `#${hash}`)
@@ -737,4 +744,64 @@ $('to-top').addEventListener('click', () => {
 measureGuide()
 guide.p = scrollY / guide.max
 drawGuideNow()
+
+// ---- l'intro : un film piloté par le défilement ----
+const film = { sec: $('intro'), stage: $('stage'), canvas: $('intro-canvas'), caps: [...document.querySelectorAll('.cap')] }
+film.ctx = film.canvas.getContext('2d')
+{
+  const facts = introFacts(FAMILIES)
+  const millions = (n) => (n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 })
+  $('cap-start-t').textContent = `En ${facts.first}, ${millions(facts.total0)} millions de personnes ont un emploi en France.`
+  const r = facts.riser
+  const f = facts.faller
+  $('cap-past-p').textContent = `En ${facts.last}, elles sont ${millions(facts.total1)} millions. ${r.label} : ×${r.ratio.toLocaleString('fr-FR', { maximumFractionDigits: 1 })}. ${f.label} : ${Math.round((f.ratio - 1) * 100)} %.`.replace(/(-|−)(\d+) %/, '−$2\u202f%')
+}
+function filmProgress() {
+  const span = film.sec.offsetHeight - innerHeight
+  return span > 0 ? Math.max(0, Math.min(1, (scrollY - film.sec.offsetTop) / span)) : 0.6
+}
+function measureFilm() {
+  const scale = Math.max(3, Math.round(film.stage.clientHeight / 190))
+  film.canvas.width = Math.max(120, Math.round(film.stage.clientWidth / scale))
+  film.canvas.height = Math.max(90, Math.round(film.stage.clientHeight / scale))
+}
+function drawFilm() {
+  const p = reduceMotion ? 0.3 : filmProgress()
+  const frame = reduceMotion ? 0 : Math.floor(scrollY / 18)
+  const at = drawIntro(film.ctx, { p, frame, night: colors.night })
+  $('film-year').textContent = Math.round(yearAt(p, FIRST, LAST, END))
+  $('film-year').parentElement.classList.toggle('future', p > 0.5)
+  if (!reduceMotion) {
+    for (const [i, c] of CHAPTERS.entries()) {
+      const o = chapterOpacity(c, p)
+      const el = film.caps[i]
+      el.style.opacity = o
+      el.style.transform = `translateY(${Math.round((1 - o) * 18)}px)`
+      el.style.visibility = o > 0 ? 'visible' : 'hidden'
+    }
+    const iris = irisAt(p)
+    film.stage.style.setProperty('--iris', `${Math.round(iris * 150)}%`)
+    film.stage.style.setProperty('--hx', `${((at.heroX / film.canvas.width) * 100).toFixed(1)}%`)
+    film.stage.style.setProperty('--hy', `${((at.heroY / film.canvas.height) * 100).toFixed(1)}%`)
+    $('scroll-cue').style.opacity = p < 0.03 ? 1 : 0
+  }
+}
+let filmTick = false
+addEventListener('scroll', () => {
+  if (filmTick || reduceMotion) return
+  const r = film.sec.getBoundingClientRect()
+  if (r.bottom < 0 || r.top > innerHeight) return
+  filmTick = true
+  requestAnimationFrame(() => {
+    filmTick = false
+    drawFilm()
+  })
+}, { passive: true })
+new ResizeObserver(() => {
+  measureFilm()
+  drawFilm()
+}).observe(film.stage)
+document.documentElement.classList.toggle('still', reduceMotion)
+measureFilm()
+drawFilm()
 

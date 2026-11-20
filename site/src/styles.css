@@ -341,3 +341,52 @@ body{padding-bottom:52px}
   a{color:#000}
   .sheet::after{content:"Futurs des métiers · chiffres publics (Dares, Insee, OIT, France Stratégie). Projection, pas une certitude.";display:block;margin-top:16px;font-size:11px}
 }
+
+/* ---- l'intro : film piloté par le défilement ---- */
+.intro-film{height:560vh;position:relative;background:#0f1530}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;--iris:150%;--hx:35%;--hy:70%;clip-path:circle(var(--iris) at var(--hx) var(--hy))}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+.film-year{position:absolute;left:0;right:0;top:clamp(70px,13vh,140px);margin:0;text-align:center;font:400 clamp(64px,15vw,210px)/1 var(--pix);color:#fff;text-shadow:0 6px 0 #1b1b2f;letter-spacing:.02em;pointer-events:none}
+.film-year.future{color:#e6dcff}
+.film-captions{position:absolute;left:clamp(14px,6vw,90px);right:clamp(14px,6vw,90px);bottom:clamp(20px,9vh,90px);display:grid;justify-items:end;align-items:end}
+.cap{grid-area:1/1;max-width:46ch;background:#fbfaf3;color:#1b1b2f;border:4px solid #1b1b2f;box-shadow:inset 0 0 0 3px #fbfaf3,inset 0 0 0 6px #3a64c8;padding:16px 20px 18px;opacity:0;visibility:hidden;will-change:opacity,transform}
+.cap h2{margin:0 0 6px;font:700 clamp(20px,2.6vw,30px)/1.15 var(--pix);color:#1b1b2f}
+.cap p{margin:0;font-size:clamp(15px,1.4vw,18px);line-height:1.45}
+.cap[data-ch=start]{opacity:1;visibility:visible}
+.skip-intro{position:absolute;right:16px;top:clamp(76px,11vh,100px);background:rgba(15,21,48,.75);color:#fff;padding:8px 12px;font-weight:600;text-decoration:none;border:2px solid #fff}
+.skip-intro:hover{text-decoration:underline}
+.scroll-cue{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;color:#fff;font:600 13px var(--pix);transition:opacity 200ms var(--ease-out)}
+.scroll-cue span{display:block;width:4px;height:10px;margin:6px auto 0;background:#fff;animation:cue 1.2s var(--ease-out) infinite}
+@keyframes cue{0%{transform:translateY(-4px);opacity:0}40%{opacity:1}100%{transform:translateY(8px);opacity:0}}
+@media (max-width:600px){.intro-film{height:480vh}.cap{padding:12px 14px}.skip-intro{top:auto;bottom:auto;top:12px}}
+/* moins d'animations : pas de film, une image fixe et les six cartons à la suite */
+.still .intro-film{height:auto}
+.still .stage{position:relative;height:auto;min-height:70vh;clip-path:none;display:grid;align-content:end;padding:40vh 0 24px}
+.still .film-captions{position:relative;inset:auto;margin:0 clamp(14px,6vw,90px);gap:10px}
+.still .cap{grid-area:auto;opacity:1!important;visibility:visible!important;transform:none!important}
+.still .scroll-cue{display:none}
+@media print{.intro-film{display:none!important}}
+
+/* ---- entrées propres à chaque rubrique, pilotées par le défilement (navigateurs récents) ---- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sec-head h2,#reg-title{animation:wipe linear both;animation-timeline:view();animation-range:entry 10% entry 70%}
+    .reg-row{animation:row-in linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+    .answer:nth-child(odd){animation:from-left linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
+    .answer:nth-child(even){animation:from-right linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
+    .big-answer,.faq details,#score-summary{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 80%}
+  }
+}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes row-in{from{opacity:0;transform:translateX(-28px)}}
+@keyframes from-left{from{opacity:0;transform:translateX(-60px)}}
+@keyframes from-right{from{opacity:0;transform:translateX(60px)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+
+/* ---- changement de métier : fondu en mosaïque, en marches de pixels ---- */
+#sheet{view-transition-name:fiche}
+::view-transition-old(fiche){animation:pixel-out 220ms steps(6) both}
+::view-transition-new(fiche){animation:pixel-in 320ms steps(8) both}
+@keyframes pixel-out{to{opacity:0;clip-path:inset(0 0 100% 0)}}
+@keyframes pixel-in{from{opacity:0;clip-path:inset(100% 0 0 0)}}
+.still .film-year{display:none}.still .skip-intro{display:none}
