@@ -16,6 +16,7 @@ def export_args(raw: Path, out: Path, mappings: Path) -> list[str]:
         "--ages", str(raw / "structure_age.xlsx"),
         "--fap2009", str(raw / "fap2009_dynamique_emploi.xls"),
         "--out", str(out / "site-data.json"),
+        "--years", "16",
         "--ilo", str(raw / "ilo_wp140.pdf"),
         "--insee-isco", str(raw / "insee_pcs2020_isco08.csv"),
         "--dares-pcs", str(raw / "pcs2020_fap2021.xlsx"),

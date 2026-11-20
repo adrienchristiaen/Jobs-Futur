@@ -28,3 +28,10 @@ test('band straddling today stays uncertain, with a lean', () => {
   assert.match(v.lean, /hausse/)
   assert.match(verdict(fam(100, 100.5, 90, 110)).lean, /stable/)
 })
+
+test('verdict can target an intermediate year', () => {
+  const f = { history: [[2024, 100]], outlook: [[2030, 120, 105, 140], [2040, 110, 80, 150]] }
+  assert.equal(verdict(f, 2030).kind, 'up')
+  assert.equal(verdict(f, 2040).kind, 'uncertain')
+  assert.equal(verdict(f).year, 2040)
+})

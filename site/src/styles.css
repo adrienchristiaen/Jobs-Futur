@@ -247,3 +247,9 @@ footer code{overflow-wrap:anywhere;font-size:12.5px}
 .kv b{font:700 18px var(--text)}
 /* Pixelify dessine « fi » comme un « A » : pas de ligatures. */
 *{font-variant-ligatures:none !important}
+
+.horizon{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 2px}
+.horizon span{font:600 15px var(--pix);margin-right:4px}
+.horizon button{min-height:40px;padding:4px 14px;background:transparent;color:var(--frame);border-width:2px;font-size:15px}
+.horizon button[aria-pressed=true]{background:var(--frame);color:var(--on-frame)}
+.long-note{margin:0;padding:10px 12px;border-left:4px solid #b88a1a;background:var(--bg);font-size:15px}

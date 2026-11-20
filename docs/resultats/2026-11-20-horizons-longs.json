@@ -1,0 +1,1422 @@
+{
+ "5": {
+  "principale": {
+   "verdict": {
+    "show_number": true,
+    "reasons": [],
+    "wins": 28,
+    "runs": 30,
+    "mean_rank": 0.3491915290608209,
+    "coverage": 0.7905592469545958,
+    "width_ratio": 1.4750740282724462,
+    "model_error": 9.164490968915494,
+    "naive_error": 10.36133053199961
+   },
+   "rows": [
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1989,
+     "horizon": 5,
+     "model_error": 10.851473845658463,
+     "naive_error": 12.545001656741197,
+     "rank": 0.4322365090614559,
+     "direction": 0.6071428571428571,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1990,
+     "horizon": 5,
+     "model_error": 10.219668945516942,
+     "naive_error": 12.84167474600673,
+     "rank": 0.4951249886351637,
+     "direction": 0.6190476190476191,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1991,
+     "horizon": 5,
+     "model_error": 9.60091800514152,
+     "naive_error": 12.213288292667238,
+     "rank": 0.512701353689877,
+     "direction": 0.7142857142857143,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1992,
+     "horizon": 5,
+     "model_error": 9.82499219112823,
+     "naive_error": 11.61297297225131,
+     "rank": 0.4232864230029361,
+     "direction": 0.6071428571428571,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1993,
+     "horizon": 5,
+     "model_error": 9.146848383596714,
+     "naive_error": 10.512281844535556,
+     "rank": 0.2676521210893996,
+     "direction": 0.5714285714285714,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1994,
+     "horizon": 5,
+     "model_error": 8.910334314027645,
+     "naive_error": 10.02336473105052,
+     "rank": 0.25355121546234144,
+     "direction": 0.5714285714285714,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1995,
+     "horizon": 5,
+     "model_error": 9.774844228152324,
+     "naive_error": 10.578211238515063,
+     "rank": 0.30042827204407113,
+     "direction": 0.5476190476190477,
+     "coverage": 0.8214285714285714,
+     "width_ratio": 1.4848488095303154
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1996,
+     "horizon": 5,
+     "model_error": 9.718391952452839,
+     "naive_error": 10.841500945940629,
+     "rank": 0.3440923357294725,
+     "direction": 0.6428571428571429,
+     "coverage": 0.7976190476190477,
+     "width_ratio": 1.4728107845763914
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1997,
+     "horizon": 5,
+     "model_error": 9.267537901274414,
+     "naive_error": 10.54093512680585,
+     "rank": 0.4208186946973508,
+     "direction": 0.6785714285714286,
+     "coverage": 0.8333333333333334,
+     "width_ratio": 1.4852821498765216
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1998,
+     "horizon": 5,
+     "model_error": 9.088491222769825,
+     "naive_error": 10.422053754632621,
+     "rank": 0.42656096550698486,
+     "direction": 0.6309523809523809,
+     "coverage": 0.8333333333333334,
+     "width_ratio": 1.4773294159837325
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1999,
+     "horizon": 5,
+     "model_error": 8.63932827424468,
+     "naive_error": 9.738651479714951,
+     "rank": 0.3621010853717803,
+     "direction": 0.5595238095238095,
+     "coverage": 0.8333333333333334,
+     "width_ratio": 1.483445784464417
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2000,
+     "horizon": 5,
+     "model_error": 7.581409849008007,
+     "naive_error": 9.181557758689058,
+     "rank": 0.30906071872445634,
+     "direction": 0.6071428571428571,
+     "coverage": 0.8809523809523809,
+     "width_ratio": 1.4836701851917304
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2001,
+     "horizon": 5,
+     "model_error": 7.705029974332674,
+     "naive_error": 9.030170674801507,
+     "rank": 0.24639309906192552,
+     "direction": 0.5833333333333334,
+     "coverage": 0.7976190476190477,
+     "width_ratio": 1.4757717014779375
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2002,
+     "horizon": 5,
+     "model_error": 8.347556911698819,
+     "naive_error": 8.752874437552578,
+     "rank": 0.2711275805161539,
+     "direction": 0.5952380952380952,
+     "coverage": 0.8214285714285714,
+     "width_ratio": 1.473190763981803
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2003,
+     "horizon": 5,
+     "model_error": 8.928385513126203,
+     "naive_error": 8.879391343263318,
+     "rank": 0.30141244406568807,
+     "direction": 0.5952380952380952,
+     "coverage": 0.7976190476190477,
+     "width_ratio": 1.4754918568264148
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2004,
+     "horizon": 5,
+     "model_error": 9.526671117111167,
+     "naive_error": 9.77540935090914,
+     "rank": 0.36822095890397355,
+     "direction": 0.6309523809523809,
+     "coverage": 0.8095238095238095,
+     "width_ratio": 1.476511463881133
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2005,
+     "horizon": 5,
+     "model_error": 9.808454175294285,
+     "naive_error": 10.786885187270265,
+     "rank": 0.5146224289953001,
+     "direction": 0.6904761904761905,
+     "coverage": 0.7976190476190477,
+     "width_ratio": 1.4750740282724462
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2006,
+     "horizon": 5,
+     "model_error": 8.750798177014191,
+     "naive_error": 10.504026260525858,
+     "rank": 0.5177764165766948,
+     "direction": 0.6666666666666666,
+     "coverage": 0.8095238095238095,
+     "width_ratio": 1.4660108287271643
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2007,
+     "horizon": 5,
+     "model_error": 8.757495485583199,
+     "naive_error": 10.649950769781597,
+     "rank": 0.39892679963551686,
+     "direction": 0.6190476190476191,
+     "coverage": 0.7619047619047619,
+     "width_ratio": 1.4648923269906837
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2008,
+     "horizon": 5,
+     "model_error": 8.503078829308281,
+     "naive_error": 9.889161113988386,
+     "rank": 0.4004576311564482,
+     "direction": 0.6428571428571429,
+     "coverage": 0.7976190476190477,
+     "width_ratio": 1.4637348333225293
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2010,
+     "horizon": 5,
+     "model_error": 8.96909470846438,
+     "naive_error": 9.42698183209602,
+     "rank": 0.398047077692344,
+     "direction": 0.627906976744186,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2011,
+     "horizon": 5,
+     "model_error": 8.735810085956862,
+     "naive_error": 8.64756769789417,
+     "rank": 0.3503278456530968,
+     "direction": 0.6046511627906976,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2012,
+     "horizon": 5,
+     "model_error": 7.7102458665410625,
+     "naive_error": 8.463405117576146,
+     "rank": 0.37038539553752536,
+     "direction": 0.6395348837209303,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2013,
+     "horizon": 5,
+     "model_error": 7.109250551190853,
+     "naive_error": 8.378324102697368,
+     "rank": 0.4186518231992075,
+     "direction": 0.7093023255813954,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2014,
+     "horizon": 5,
+     "model_error": 7.631587968903092,
+     "naive_error": 9.502874194419096,
+     "rank": 0.4014812019434879,
+     "direction": 0.6744186046511628,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2015,
+     "horizon": 5,
+     "model_error": 9.206710315616046,
+     "naive_error": 10.413371222910186,
+     "rank": 0.26755035614887496,
+     "direction": 0.5813953488372093,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2016,
+     "horizon": 5,
+     "model_error": 10.450083107590249,
+     "naive_error": 11.036213709927068,
+     "rank": 0.1354309165526676,
+     "direction": 0.6162790697674418,
+     "coverage": 0.7325581395348837,
+     "width_ratio": 1.4036953164948687
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2017,
+     "horizon": 5,
+     "model_error": 10.1655322534752,
+     "naive_error": 11.18637568273088,
+     "rank": 0.17898014057266853,
+     "direction": 0.6744186046511628,
+     "coverage": 0.7325581395348837,
+     "width_ratio": 1.4154716976163466
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2018,
+     "horizon": 5,
+     "model_error": 10.979546537483408,
+     "naive_error": 11.928101263551603,
+     "rank": 0.15575262984103025,
+     "direction": 0.627906976744186,
+     "coverage": 0.6744186046511628,
+     "width_ratio": 1.4069459187373308
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2019,
+     "horizon": 5,
+     "model_error": 11.02515837580323,
+     "naive_error": 12.537337450542346,
+     "rank": 0.23258644275673382,
+     "direction": 0.6046511627906976,
+     "coverage": 0.6976744186046512,
+     "width_ratio": 1.4015508242719366
+    }
+   ]
+  },
+  "information": {
+   "verdict": {
+    "show_number": true,
+    "reasons": [],
+    "wins": 28,
+    "runs": 30,
+    "mean_rank": 0.3491915290608209,
+    "coverage": 0.7905592469545958,
+    "width_ratio": 1.4750740282724462,
+    "model_error": 9.164490968915494,
+    "naive_error": 10.36133053199961
+   },
+   "rows": [
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1989,
+     "horizon": 5,
+     "model_error": 10.851473845658463,
+     "naive_error": 12.545001656741197,
+     "rank": 0.4322365090614559,
+     "direction": 0.6071428571428571,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1990,
+     "horizon": 5,
+     "model_error": 10.219668945516942,
+     "naive_error": 12.84167474600673,
+     "rank": 0.4951249886351637,
+     "direction": 0.6190476190476191,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1991,
+     "horizon": 5,
+     "model_error": 9.60091800514152,
+     "naive_error": 12.213288292667238,
+     "rank": 0.512701353689877,
+     "direction": 0.7142857142857143,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1992,
+     "horizon": 5,
+     "model_error": 9.82499219112823,
+     "naive_error": 11.61297297225131,
+     "rank": 0.4232864230029361,
+     "direction": 0.6071428571428571,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1993,
+     "horizon": 5,
+     "model_error": 9.146848383596714,
+     "naive_error": 10.512281844535556,
+     "rank": 0.2676521210893996,
+     "direction": 0.5714285714285714,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1994,
+     "horizon": 5,
+     "model_error": 8.910334314027645,
+     "naive_error": 10.02336473105052,
+     "rank": 0.25355121546234144,
+     "direction": 0.5714285714285714,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1995,
+     "horizon": 5,
+     "model_error": 9.774844228152324,
+     "naive_error": 10.578211238515063,
+     "rank": 0.30042827204407113,
+     "direction": 0.5476190476190477,
+     "coverage": 0.8214285714285714,
+     "width_ratio": 1.4848488095303154
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1996,
+     "horizon": 5,
+     "model_error": 9.718391952452839,
+     "naive_error": 10.841500945940629,
+     "rank": 0.3440923357294725,
+     "direction": 0.6428571428571429,
+     "coverage": 0.7976190476190477,
+     "width_ratio": 1.4728107845763914
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1997,
+     "horizon": 5,
+     "model_error": 9.267537901274414,
+     "naive_error": 10.54093512680585,
+     "rank": 0.4208186946973508,
+     "direction": 0.6785714285714286,
+     "coverage": 0.8333333333333334,
+     "width_ratio": 1.4852821498765216
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1998,
+     "horizon": 5,
+     "model_error": 9.088491222769825,
+     "naive_error": 10.422053754632621,
+     "rank": 0.42656096550698486,
+     "direction": 0.6309523809523809,
+     "coverage": 0.8333333333333334,
+     "width_ratio": 1.4773294159837325
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1999,
+     "horizon": 5,
+     "model_error": 8.63932827424468,
+     "naive_error": 9.738651479714951,
+     "rank": 0.3621010853717803,
+     "direction": 0.5595238095238095,
+     "coverage": 0.8333333333333334,
+     "width_ratio": 1.483445784464417
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2000,
+     "horizon": 5,
+     "model_error": 7.581409849008007,
+     "naive_error": 9.181557758689058,
+     "rank": 0.30906071872445634,
+     "direction": 0.6071428571428571,
+     "coverage": 0.8809523809523809,
+     "width_ratio": 1.4836701851917304
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2001,
+     "horizon": 5,
+     "model_error": 7.705029974332674,
+     "naive_error": 9.030170674801507,
+     "rank": 0.24639309906192552,
+     "direction": 0.5833333333333334,
+     "coverage": 0.7976190476190477,
+     "width_ratio": 1.4757717014779375
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2002,
+     "horizon": 5,
+     "model_error": 8.347556911698819,
+     "naive_error": 8.752874437552578,
+     "rank": 0.2711275805161539,
+     "direction": 0.5952380952380952,
+     "coverage": 0.8214285714285714,
+     "width_ratio": 1.473190763981803
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2003,
+     "horizon": 5,
+     "model_error": 8.928385513126203,
+     "naive_error": 8.879391343263318,
+     "rank": 0.30141244406568807,
+     "direction": 0.5952380952380952,
+     "coverage": 0.7976190476190477,
+     "width_ratio": 1.4754918568264148
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2004,
+     "horizon": 5,
+     "model_error": 9.526671117111167,
+     "naive_error": 9.77540935090914,
+     "rank": 0.36822095890397355,
+     "direction": 0.6309523809523809,
+     "coverage": 0.8095238095238095,
+     "width_ratio": 1.476511463881133
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2005,
+     "horizon": 5,
+     "model_error": 9.808454175294285,
+     "naive_error": 10.786885187270265,
+     "rank": 0.5146224289953001,
+     "direction": 0.6904761904761905,
+     "coverage": 0.7976190476190477,
+     "width_ratio": 1.4750740282724462
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2006,
+     "horizon": 5,
+     "model_error": 8.750798177014191,
+     "naive_error": 10.504026260525858,
+     "rank": 0.5177764165766948,
+     "direction": 0.6666666666666666,
+     "coverage": 0.8095238095238095,
+     "width_ratio": 1.4660108287271643
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2007,
+     "horizon": 5,
+     "model_error": 8.757495485583199,
+     "naive_error": 10.649950769781597,
+     "rank": 0.39892679963551686,
+     "direction": 0.6190476190476191,
+     "coverage": 0.7619047619047619,
+     "width_ratio": 1.4648923269906837
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2008,
+     "horizon": 5,
+     "model_error": 8.503078829308281,
+     "naive_error": 9.889161113988386,
+     "rank": 0.4004576311564482,
+     "direction": 0.6428571428571429,
+     "coverage": 0.7976190476190477,
+     "width_ratio": 1.4637348333225293
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2010,
+     "horizon": 5,
+     "model_error": 8.96909470846438,
+     "naive_error": 9.42698183209602,
+     "rank": 0.398047077692344,
+     "direction": 0.627906976744186,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2011,
+     "horizon": 5,
+     "model_error": 8.735810085956862,
+     "naive_error": 8.64756769789417,
+     "rank": 0.3503278456530968,
+     "direction": 0.6046511627906976,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2012,
+     "horizon": 5,
+     "model_error": 7.7102458665410625,
+     "naive_error": 8.463405117576146,
+     "rank": 0.37038539553752536,
+     "direction": 0.6395348837209303,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2013,
+     "horizon": 5,
+     "model_error": 7.109250551190853,
+     "naive_error": 8.378324102697368,
+     "rank": 0.4186518231992075,
+     "direction": 0.7093023255813954,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2014,
+     "horizon": 5,
+     "model_error": 7.631587968903092,
+     "naive_error": 9.502874194419096,
+     "rank": 0.4014812019434879,
+     "direction": 0.6744186046511628,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2015,
+     "horizon": 5,
+     "model_error": 9.206710315616046,
+     "naive_error": 10.413371222910186,
+     "rank": 0.26755035614887496,
+     "direction": 0.5813953488372093,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2016,
+     "horizon": 5,
+     "model_error": 10.450083107590249,
+     "naive_error": 11.036213709927068,
+     "rank": 0.1354309165526676,
+     "direction": 0.6162790697674418,
+     "coverage": 0.7325581395348837,
+     "width_ratio": 1.4036953164948687
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2017,
+     "horizon": 5,
+     "model_error": 10.1655322534752,
+     "naive_error": 11.18637568273088,
+     "rank": 0.17898014057266853,
+     "direction": 0.6744186046511628,
+     "coverage": 0.7325581395348837,
+     "width_ratio": 1.4154716976163466
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2018,
+     "horizon": 5,
+     "model_error": 10.979546537483408,
+     "naive_error": 11.928101263551603,
+     "rank": 0.15575262984103025,
+     "direction": 0.627906976744186,
+     "coverage": 0.6744186046511628,
+     "width_ratio": 1.4069459187373308
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2019,
+     "horizon": 5,
+     "model_error": 11.02515837580323,
+     "naive_error": 12.537337450542346,
+     "rank": 0.23258644275673382,
+     "direction": 0.6046511627906976,
+     "coverage": 0.6976744186046512,
+     "width_ratio": 1.4015508242719366
+    }
+   ]
+  }
+ },
+ "10": {
+  "principale": {
+   "verdict": {
+    "show_number": true,
+    "reasons": [],
+    "wins": 20,
+    "runs": 20,
+    "mean_rank": 0.43618068367347634,
+    "coverage": 0.7817460317460317,
+    "width_ratio": 1.6961857506892024,
+    "model_error": 14.167281027321836,
+    "naive_error": 16.594836447109316
+   },
+   "rows": [
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1989,
+     "horizon": 10,
+     "model_error": 15.315777883629789,
+     "naive_error": 18.09123853470858,
+     "rank": 0.5159663865546219,
+     "direction": 0.6547619047619048,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1990,
+     "horizon": 10,
+     "model_error": 15.896513047958258,
+     "naive_error": 18.585790831505673,
+     "rank": 0.49451500716947894,
+     "direction": 0.6547619047619048,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1991,
+     "horizon": 10,
+     "model_error": 15.938284136056927,
+     "naive_error": 18.44580736348812,
+     "rank": 0.4216467969052663,
+     "direction": 0.6309523809523809,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1992,
+     "horizon": 10,
+     "model_error": 15.97431639917275,
+     "naive_error": 18.085650680472884,
+     "rank": 0.36021059026020047,
+     "direction": 0.6190476190476191,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1993,
+     "horizon": 10,
+     "model_error": 14.719028861532408,
+     "naive_error": 17.380701103243773,
+     "rank": 0.32319530221727244,
+     "direction": 0.5952380952380952,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1994,
+     "horizon": 10,
+     "model_error": 13.644627507667156,
+     "naive_error": 16.386896629875018,
+     "rank": 0.32859500450546225,
+     "direction": 0.5952380952380952,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1995,
+     "horizon": 10,
+     "model_error": 13.613778904648694,
+     "naive_error": 15.769256738771094,
+     "rank": 0.449060176074035,
+     "direction": 0.6547619047619048,
+     "coverage": 0.8095238095238095,
+     "width_ratio": 1.7078858691527112
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1996,
+     "horizon": 10,
+     "model_error": 12.90034008357023,
+     "naive_error": 15.189520868054462,
+     "rank": 0.5181990300600391,
+     "direction": 0.6666666666666666,
+     "coverage": 0.8214285714285714,
+     "width_ratio": 1.6891649223055374
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1997,
+     "horizon": 10,
+     "model_error": 12.403678901899546,
+     "naive_error": 15.070558635661833,
+     "rank": 0.577243756873199,
+     "direction": 0.7261904761904762,
+     "coverage": 0.8452380952380952,
+     "width_ratio": 1.7085607838501733
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1998,
+     "horizon": 10,
+     "model_error": 12.848838844824476,
+     "naive_error": 15.469197785708385,
+     "rank": 0.5130632432142445,
+     "direction": 0.7023809523809523,
+     "coverage": 0.8214285714285714,
+     "width_ratio": 1.6961857506892024
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1999,
+     "horizon": 10,
+     "model_error": 13.497714414877823,
+     "naive_error": 16.350833992801427,
+     "rank": 0.351429612848079,
+     "direction": 0.6309523809523809,
+     "coverage": 0.7380952380952381,
+     "width_ratio": 1.7057011777418989
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2000,
+     "horizon": 10,
+     "model_error": 13.909512798103544,
+     "naive_error": 16.84921492146515,
+     "rank": 0.227753647411161,
+     "direction": 0.5833333333333334,
+     "coverage": 0.7380952380952381,
+     "width_ratio": 1.7060505495648528
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2001,
+     "horizon": 10,
+     "model_error": 14.679783960099927,
+     "naive_error": 16.705482063339677,
+     "rank": 0.17413270291153016,
+     "direction": 0.5833333333333334,
+     "coverage": 0.75,
+     "width_ratio": 1.6937645902652696
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2002,
+     "horizon": 10,
+     "model_error": 14.609189272754413,
+     "naive_error": 16.246785708150618,
+     "rank": 0.2762796207366612,
+     "direction": 0.6190476190476191,
+     "coverage": 0.7380952380952381,
+     "width_ratio": 1.6897550224293594
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2003,
+     "horizon": 10,
+     "model_error": 14.627047533992005,
+     "naive_error": 15.745821149025069,
+     "rank": 0.38301103573959705,
+     "direction": 0.6547619047619048,
+     "coverage": 0.7738095238095238,
+     "width_ratio": 1.69332972269524
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2010,
+     "horizon": 10,
+     "model_error": 14.681040311256895,
+     "naive_error": 16.115708653553714,
+     "rank": 0.5974149724043587,
+     "direction": 0.6976744186046512,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2011,
+     "horizon": 10,
+     "model_error": 14.351605740557256,
+     "naive_error": 15.920269309306573,
+     "rank": 0.5034860134912024,
+     "direction": 0.6744186046511628,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2012,
+     "horizon": 10,
+     "model_error": 13.240407581329073,
+     "naive_error": 15.731358227761113,
+     "rank": 0.5131279777347988,
+     "direction": 0.7325581395348837,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2013,
+     "horizon": 10,
+     "model_error": 12.553307765045062,
+     "naive_error": 16.118289070784403,
+     "rank": 0.6035850747676778,
+     "direction": 0.7558139534883721,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2014,
+     "horizon": 10,
+     "model_error": 13.940826597460507,
+     "naive_error": 17.638346674508774,
+     "rank": 0.591697721590641,
+     "direction": 0.7441860465116279,
+     "coverage": null,
+     "width_ratio": null
+    }
+   ]
+  },
+  "information": {
+   "verdict": {
+    "show_number": false,
+    "reasons": [
+     "fourchette trop large (haut = 2.0 × bas)"
+    ],
+    "wins": 20,
+    "runs": 20,
+    "mean_rank": 0.43618068367347634,
+    "coverage": 0.8703703703703703,
+    "width_ratio": 2.04507135932066,
+    "model_error": 14.167281027321836,
+    "naive_error": 16.594836447109316
+   },
+   "rows": [
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1989,
+     "horizon": 10,
+     "model_error": 15.315777883629789,
+     "naive_error": 18.09123853470858,
+     "rank": 0.5159663865546219,
+     "direction": 0.6547619047619048,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1990,
+     "horizon": 10,
+     "model_error": 15.896513047958258,
+     "naive_error": 18.585790831505673,
+     "rank": 0.49451500716947894,
+     "direction": 0.6547619047619048,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1991,
+     "horizon": 10,
+     "model_error": 15.938284136056927,
+     "naive_error": 18.44580736348812,
+     "rank": 0.4216467969052663,
+     "direction": 0.6309523809523809,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1992,
+     "horizon": 10,
+     "model_error": 15.97431639917275,
+     "naive_error": 18.085650680472884,
+     "rank": 0.36021059026020047,
+     "direction": 0.6190476190476191,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1993,
+     "horizon": 10,
+     "model_error": 14.719028861532408,
+     "naive_error": 17.380701103243773,
+     "rank": 0.32319530221727244,
+     "direction": 0.5952380952380952,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1994,
+     "horizon": 10,
+     "model_error": 13.644627507667156,
+     "naive_error": 16.386896629875018,
+     "rank": 0.32859500450546225,
+     "direction": 0.5952380952380952,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1995,
+     "horizon": 10,
+     "model_error": 13.613778904648694,
+     "naive_error": 15.769256738771094,
+     "rank": 0.449060176074035,
+     "direction": 0.6547619047619048,
+     "coverage": 0.8928571428571429,
+     "width_ratio": 2.0641952026269723
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1996,
+     "horizon": 10,
+     "model_error": 12.90034008357023,
+     "naive_error": 15.189520868054462,
+     "rank": 0.5181990300600391,
+     "direction": 0.6666666666666666,
+     "coverage": 0.8928571428571429,
+     "width_ratio": 2.0336181936088145
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1997,
+     "horizon": 10,
+     "model_error": 12.403678901899546,
+     "naive_error": 15.070558635661833,
+     "rank": 0.577243756873199,
+     "direction": 0.7261904761904762,
+     "coverage": 0.9166666666666666,
+     "width_ratio": 2.065299769200381
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1998,
+     "horizon": 10,
+     "model_error": 12.848838844824476,
+     "naive_error": 15.469197785708385,
+     "rank": 0.5130632432142445,
+     "direction": 0.7023809523809523,
+     "coverage": 0.9166666666666666,
+     "width_ratio": 2.04507135932066
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1999,
+     "horizon": 10,
+     "model_error": 13.497714414877823,
+     "naive_error": 16.350833992801427,
+     "rank": 0.351429612848079,
+     "direction": 0.6309523809523809,
+     "coverage": 0.8690476190476191,
+     "width_ratio": 2.0606207926215245
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2000,
+     "horizon": 10,
+     "model_error": 13.909512798103544,
+     "naive_error": 16.84921492146515,
+     "rank": 0.227753647411161,
+     "direction": 0.5833333333333334,
+     "coverage": 0.8333333333333334,
+     "width_ratio": 2.061192296873729
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2001,
+     "horizon": 10,
+     "model_error": 14.679783960099927,
+     "naive_error": 16.705482063339677,
+     "rank": 0.17413270291153016,
+     "direction": 0.5833333333333334,
+     "coverage": 0.8214285714285714,
+     "width_ratio": 2.041119790366361
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2002,
+     "horizon": 10,
+     "model_error": 14.609189272754413,
+     "naive_error": 16.246785708150618,
+     "rank": 0.2762796207366612,
+     "direction": 0.6190476190476191,
+     "coverage": 0.8214285714285714,
+     "width_ratio": 2.0345801837901414
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 2003,
+     "horizon": 10,
+     "model_error": 14.627047533992005,
+     "naive_error": 15.745821149025069,
+     "rank": 0.38301103573959705,
+     "direction": 0.6547619047619048,
+     "coverage": 0.8690476190476191,
+     "width_ratio": 2.040410255983806
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2010,
+     "horizon": 10,
+     "model_error": 14.681040311256895,
+     "naive_error": 16.115708653553714,
+     "rank": 0.5974149724043587,
+     "direction": 0.6976744186046512,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2011,
+     "horizon": 10,
+     "model_error": 14.351605740557256,
+     "naive_error": 15.920269309306573,
+     "rank": 0.5034860134912024,
+     "direction": 0.6744186046511628,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2012,
+     "horizon": 10,
+     "model_error": 13.240407581329073,
+     "naive_error": 15.731358227761113,
+     "rank": 0.5131279777347988,
+     "direction": 0.7325581395348837,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2013,
+     "horizon": 10,
+     "model_error": 12.553307765045062,
+     "naive_error": 16.118289070784403,
+     "rank": 0.6035850747676778,
+     "direction": 0.7558139534883721,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2021 (2004-2024)",
+     "origin": 2014,
+     "horizon": 10,
+     "model_error": 13.940826597460507,
+     "naive_error": 17.638346674508774,
+     "rank": 0.591697721590641,
+     "direction": 0.7441860465116279,
+     "coverage": null,
+     "width_ratio": null
+    }
+   ]
+  }
+ },
+ "15": {
+  "principale": {
+   "verdict": {
+    "show_number": true,
+    "reasons": [],
+    "wins": 10,
+    "runs": 10,
+    "mean_rank": 0.5099225368417979,
+    "coverage": 0.7767857142857143,
+    "width_ratio": 1.907022934085221,
+    "model_error": 19.176698054892363,
+    "naive_error": 22.80376543267053
+   },
+   "rows": [
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1989,
+     "horizon": 15,
+     "model_error": 20.95308468680305,
+     "naive_error": 24.095181454954062,
+     "rank": 0.5176065606965677,
+     "direction": 0.6547619047619048,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1990,
+     "horizon": 15,
+     "model_error": 21.19391130263662,
+     "naive_error": 23.979303315233285,
+     "rank": 0.5006175964361649,
+     "direction": 0.6190476190476191,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1991,
+     "horizon": 15,
+     "model_error": 20.29831909187433,
+     "naive_error": 23.33702396407002,
+     "rank": 0.439571120515802,
+     "direction": 0.6309523809523809,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1992,
+     "horizon": 15,
+     "model_error": 20.194244172542117,
+     "naive_error": 22.989260288924886,
+     "rank": 0.4021200984320552,
+     "direction": 0.6071428571428571,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1993,
+     "horizon": 15,
+     "model_error": 19.05884658925074,
+     "naive_error": 22.382275846734284,
+     "rank": 0.3847929533259087,
+     "direction": 0.6190476190476191,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1994,
+     "horizon": 15,
+     "model_error": 18.381915368782384,
+     "naive_error": 22.37939197791836,
+     "rank": 0.44136318075509523,
+     "direction": 0.6785714285714286,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1995,
+     "horizon": 15,
+     "model_error": 18.202288011383246,
+     "naive_error": 22.402798041430945,
+     "rank": 0.5775872106341632,
+     "direction": 0.6666666666666666,
+     "coverage": 0.8214285714285714,
+     "width_ratio": 1.907022934085221
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1996,
+     "horizon": 15,
+     "model_error": 17.67793033958213,
+     "naive_error": 22.096857944315573,
+     "rank": 0.6400356385403391,
+     "direction": 0.7380952380952381,
+     "coverage": 0.7976190476190477,
+     "width_ratio": 1.881840576831609
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1997,
+     "horizon": 15,
+     "model_error": 17.843067190748837,
+     "naive_error": 22.291761566298124,
+     "rank": 0.6265598185755011,
+     "direction": 0.75,
+     "coverage": 0.7619047619047619,
+     "width_ratio": 1.907931857484541
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1998,
+     "horizon": 15,
+     "model_error": 17.963373795320155,
+     "naive_error": 22.083799926825762,
+     "rank": 0.5689711905063818,
+     "direction": 0.7023809523809523,
+     "coverage": 0.7261904761904762,
+     "width_ratio": 1.8912778929495382
+    }
+   ]
+  },
+  "information": {
+   "verdict": {
+    "show_number": false,
+    "reasons": [
+     "fourchette trop large (haut = 2.9 × bas)"
+    ],
+    "wins": 10,
+    "runs": 10,
+    "mean_rank": 0.5099225368417979,
+    "coverage": 0.8928571428571428,
+    "width_ratio": 2.869586322324633,
+    "model_error": 19.176698054892363,
+    "naive_error": 22.80376543267053
+   },
+   "rows": [
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1989,
+     "horizon": 15,
+     "model_error": 20.95308468680305,
+     "naive_error": 24.095181454954062,
+     "rank": 0.5176065606965677,
+     "direction": 0.6547619047619048,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1990,
+     "horizon": 15,
+     "model_error": 21.19391130263662,
+     "naive_error": 23.979303315233285,
+     "rank": 0.5006175964361649,
+     "direction": 0.6190476190476191,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1991,
+     "horizon": 15,
+     "model_error": 20.29831909187433,
+     "naive_error": 23.33702396407002,
+     "rank": 0.439571120515802,
+     "direction": 0.6309523809523809,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1992,
+     "horizon": 15,
+     "model_error": 20.194244172542117,
+     "naive_error": 22.989260288924886,
+     "rank": 0.4021200984320552,
+     "direction": 0.6071428571428571,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1993,
+     "horizon": 15,
+     "model_error": 19.05884658925074,
+     "naive_error": 22.382275846734284,
+     "rank": 0.3847929533259087,
+     "direction": 0.6190476190476191,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1994,
+     "horizon": 15,
+     "model_error": 18.381915368782384,
+     "naive_error": 22.37939197791836,
+     "rank": 0.44136318075509523,
+     "direction": 0.6785714285714286,
+     "coverage": null,
+     "width_ratio": null
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1995,
+     "horizon": 15,
+     "model_error": 18.202288011383246,
+     "naive_error": 22.402798041430945,
+     "rank": 0.5775872106341632,
+     "direction": 0.6666666666666666,
+     "coverage": 0.9166666666666666,
+     "width_ratio": 2.869586322324633
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1996,
+     "horizon": 15,
+     "model_error": 17.67793033958213,
+     "naive_error": 22.096857944315573,
+     "rank": 0.6400356385403391,
+     "direction": 0.7380952380952381,
+     "coverage": 0.8928571428571429,
+     "width_ratio": 2.8079662375410006
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1997,
+     "horizon": 15,
+     "model_error": 17.843067190748837,
+     "naive_error": 22.291761566298124,
+     "rank": 0.6265598185755011,
+     "direction": 0.75,
+     "coverage": 0.8809523809523809,
+     "width_ratio": 2.87182010301124
+    },
+    {
+     "series": "FAP 2009 (1983-2013)",
+     "origin": 1998,
+     "horizon": 15,
+     "model_error": 17.963373795320155,
+     "naive_error": 22.083799926825762,
+     "rank": 0.5689711905063818,
+     "direction": 0.7023809523809523,
+     "coverage": 0.8809523809523809,
+     "width_ratio": 2.8309981642981814
+    }
+   ]
+  }
+ }
+}

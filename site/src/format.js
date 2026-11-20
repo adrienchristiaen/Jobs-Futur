@@ -18,9 +18,9 @@ export function fmtShare(x) {
 
 // Fourchette à 80 % entièrement au-dessus (ou au-dessous) du niveau actuel :
 // hausse (ou baisse) probable. Sinon, la tendance centrale ne donne qu'une inclinaison.
-export function verdict(family) {
+export function verdict(family, target = null) {
   const now = family.history.at(-1)[1]
-  const [year, central, lower, upper] = family.outlook.at(-1)
+  const [year, central, lower, upper] = (target && family.outlook.find((o) => o[0] === target)) || family.outlook.at(-1)
   const change = central / now - 1
   const lean = Math.abs(change) < 0.02 ? 'plutôt stable' : change > 0 ? 'plutôt en hausse' : 'plutôt en baisse'
   if (lower > now) return { kind: 'up', title: 'Hausse probable', year, now, central, lower, upper, lean }

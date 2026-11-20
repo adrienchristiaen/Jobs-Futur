@@ -56,3 +56,19 @@ def test_verdict_shows_a_number_only_if_every_rule_passes() -> None:
 def test_verdict_explains_why_no_number(rows: list[HorizonRow], reason: str) -> None:
     v = horizon_verdict(rows)
     assert v["show_number"] is False and any(reason in r for r in v["reasons"])
+
+
+def test_switch_uses_the_short_model_then_the_long_one() -> None:
+    from futurmetiers.domain.long_horizon import HorizonSwitch
+
+    class Tag:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+        def project(self, history: EmploymentPanel, target_year: int) -> dict:
+            return {"who": self.name}
+
+    model = HorizonSwitch(Tag("court"), Tag("long"), max_short=6)  # type: ignore[arg-type]
+    p = panel().until(2005)
+    assert model.project(p, 2011) == {"who": "court"}
+    assert model.project(p, 2012) == {"who": "long"}

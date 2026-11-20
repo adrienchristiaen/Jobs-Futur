@@ -12,12 +12,14 @@ const FAMILIES = DATA.families
 const BY_CODE = new Map(FAMILIES.map((f) => [f.code, f]))
 const LAST = DATA.meta.last_year
 const END = FAMILIES[0].outlook.at(-1)[0]
+const REG_YEAR = 2030 // le registre compare à 2030 ; la fiche laisse choisir l'horizon
+const HORIZONS = [2030, 2035, 2040].filter((y) => y <= END)
 const FIRST = FAMILIES[0].history[0][0]
 const $ = (id) => document.getElementById(id)
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const state = { code: 'M2X', year: LAST, terrain: null, frame: 0, manual: false, scenario: null, tab: 'ia', region: '11' }
+const state = { code: 'M2X', year: LAST, terrain: null, frame: 0, manual: false, scenario: null, tab: 'ia', region: '11', horizon: 2030 }
 const DEFS = DATA.meta.scenarios?.definitions || []
 const DEF = new Map(DEFS.map((d) => [d.key, d]))
 
@@ -87,9 +89,23 @@ function setYear(target) {
   requestAnimationFrame(step)
 }
 
+// ---- horizon : 2030 testé directement, 2035 et 2040 avec une fourchette extrapolée ----
+function horizonPicker() {
+  if (HORIZONS.length < 2) return ''
+  return `<div class="horizon" role="group" aria-label="Horizon de la projection"><span>Horizon</span>${HORIZONS.map((y) => `<button type="button" data-horizon="${y}" aria-pressed="${y === state.horizon}">${y}</button>`).join('')}</div>`
+}
+function longNote(year) {
+  if (year <= LAST + 6) return ''
+  const h = String(Math.round((year - LAST) / 5) * 5)
+  const t = DATA.meta.long_horizon?.[h === '10' || h === '15' ? h : '15']?.principale
+  const pctTxt = (x) => `${Math.round(x * 100)} %`
+  const test = t ? `Testée sur le passé (horizons de ${h} ans, années 1990 à 2010), cette fourchette a contenu la vraie valeur ${pctTxt(t.coverage)} des fois, et la projection a battu « rien ne change » ${t.wins} fois sur ${t.runs}.` : ''
+  return `<p class="long-note">Au-delà de ${LAST + 6}, la fourchette est extrapolée à partir des erreurs passées : elle s'élargit avec le temps. ${test} Elle couvre les aléas « normaux » du passé, pas une rupture comme l'IA : pour ça, regarde « Et si… ».</p>`
+}
+
 // ---- fiche métier ----
 function sheet(f) {
-  const v = verdict(f)
+  const v = verdict(f, state.horizon)
   const domain = DATA.domains[f.domain] || ''
   const sentence = {
     up: `Même dans l'hypothèse basse, il y aurait plus d'emplois en ${v.year} qu'aujourd'hui.`,
@@ -97,12 +113,13 @@ function sheet(f) {
     uncertain: `La fourchette va d'une baisse à une hausse : on ne peut pas trancher. La tendance est ${v.lean}.`,
   }[v.kind]
   const ages = f.senior_share == null ? '' : `
-    <div class="fig-n"><b>${fmtShare(f.senior_share)}</b><span>ont 55 ans ou plus : autant de départs à la retraite à remplacer d'ici une dizaine d'années</span></div>
+    <div class="fig-n"><b>${fmtShare(f.senior_share)}</b><span>ont 55 ans ou plus : quasi tous partis à la retraite d'ici ${LAST + 11}, des postes à remplacer quoi qu'il arrive</span></div>
     <div class="fig-n"><b>${fmtShare(f.young_share)}</b><span>ont moins de 30 ans</span></div>`
   $('sheet').innerHTML = `
     <p class="domain">${esc(domain)}</p>
     ${state.title ? `<p class="searched">Tu cherchais <b>${esc(state.title)}</b> : ce métier fait partie de la famille ci-dessous, suivie par la Dares.</p>` : ''}
     <h2 id="sheet-title">${esc(f.label)}</h2>
+    ${horizonPicker()}
     <div class="say v-${v.kind}">
       <canvas width="12" height="12" class="sage" aria-hidden="true"></canvas>
       <div><strong>${v.title} d'ici ${v.year}</strong><p>${sentence}</p></div>
@@ -113,6 +130,7 @@ function sheet(f) {
       <div class="fig-n"><b class="range"><span>${fmtInt(v.lower)}</span> à <span>${fmtInt(v.upper)}</span></b><span>fourchette : 8 chances sur 10 d'être dedans</span></div>
       ${ages}
     </div>
+    ${longNote(v.year)}
     <div class="fig chart" id="chart"></div>
     <p class="legend"><i class="l-hist"></i>observé <i class="l-proj"></i>projection <i class="l-band"></i>fourchette à 80 %<span id="legend-scen"></span></p>
     ${whatIfBlock(f)}
@@ -291,7 +309,7 @@ function pathwaysBlock(f) {
   const rows = f.pathways.map((p) => {
     const g = BY_CODE.get(p.code)
     if (!g) return ''
-    const v = verdict(g)
+    const v = verdict(g, state.horizon)
     const lvl = g.exposure ? exposureLevel(g.exposure) : null
     return `<li><button type="button" class="path-btn" data-code="${g.code}">
       <span class="path-name">${esc(g.label)}</span>
@@ -333,6 +351,12 @@ function renderScenario() {
 $('sheet').addEventListener('click', (e) => {
   const path = e.target.closest('.path-btn')
   if (path) return select(path.dataset.code, { scroll: true })
+  const h = e.target.closest('[data-horizon]')
+  if (h) {
+    state.horizon = +h.dataset.horizon
+    sheet(BY_CODE.get(state.code))
+    return $('sheet').querySelector(`[data-horizon="${state.horizon}"]`)?.focus()
+  }
   const b = e.target.closest('.scen-btn')
   if (!b) return
   state.scenario = state.scenario === b.dataset.scen ? null : b.dataset.scen
@@ -418,6 +442,7 @@ for (const b of document.querySelectorAll('.presets button')) b.addEventListener
 // ---- voyage dans le temps : curseur, et défilement de la page vers le futur ----
 $('year').min = FIRST
 $('year').max = END
+$('sign-end').textContent = END
 $('year').addEventListener('input', (e) => {
   state.manual = true
   state.year = Number(e.target.value)
@@ -441,13 +466,13 @@ addEventListener('scroll', () => {
 function registry() {
   const domain = $('reg-domain').value
   const order = $('reg-sort').value
-  const rows = FAMILIES.filter((f) => !domain || f.domain === domain).map((f) => ({ f, v: verdict(f) }))
+  const rows = FAMILIES.filter((f) => !domain || f.domain === domain).map((f) => ({ f, v: verdict(f, REG_YEAR) }))
   const change = (r) => r.v.central / r.v.now - 1
   if (order === 'up') rows.sort((a, b) => change(b) - change(a))
   if (order === 'down') rows.sort((a, b) => change(a) - change(b))
   if (order === 'name') rows.sort((a, b) => a.f.label.localeCompare(b.f.label, 'fr'))
   if (order === 'ai') rows.sort((a, b) => (b.f.exposure?.index ?? 0) - (a.f.exposure?.index ?? 0))
-  const max = Math.max(...FAMILIES.map((f) => Math.abs(verdict(f).central / verdict(f).now - 1)))
+  const max = Math.max(...FAMILIES.map((f) => Math.abs(verdict(f, REG_YEAR).central / verdict(f, REG_YEAR).now - 1)))
   $('reg-list').innerHTML = rows.map(({ f, v }) => {
     const c = change({ v })
     const w = (Math.abs(c) / max) * 50
@@ -463,9 +488,9 @@ function registry() {
 
 function registrySummary() {
   const kinds = { up: 0, down: 0, uncertain: 0 }
-  for (const f of FAMILIES) kinds[verdict(f).kind]++
+  for (const f of FAMILIES) kinds[verdict(f, REG_YEAR).kind]++
   const n = FAMILIES.length
-  if (kinds.uncertain > n / 2) $('reg-title').textContent = `D'ici ${END}, la plupart des métiers restent dans la brume`
+  if (kinds.uncertain > n / 2) $('reg-title').textContent = `D'ici ${REG_YEAR}, la plupart des métiers restent dans la brume`
   const plural = (k, one, many) => `<b>${k}</b> ${k > 1 ? many : one}`
   $('reg-summary').innerHTML = `Sur ${n} familles : ${plural(kinds.up, 'hausse probable', 'hausses probables')}, ${plural(kinds.down, 'baisse probable', 'baisses probables')}, ${plural(kinds.uncertain, 'trajectoire incertaine', 'trajectoires incertaines')}. À 6 ans, la fourchette reste large : la méthode refuse de trancher quand le passé ne le permet pas.`
 }

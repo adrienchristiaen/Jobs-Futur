@@ -24,6 +24,7 @@ from futurmetiers.adapters.site_export import FamilyInfo, build_payload
 from futurmetiers.domain.backtest import BacktestResult, run_backtest
 from futurmetiers.domain.baselines import DampedTrendShareModel, EmpiricalBand, NaiveShareModel
 from futurmetiers.domain.gate import GateCriteria, evaluate_gate
+from futurmetiers.domain.long_horizon import HorizonSwitch, ScaledBand
 from futurmetiers.domain.outlook import project_outlook
 from futurmetiers.domain.panel import EmploymentPanel
 from futurmetiers.domain.ports import ProjectionModel
@@ -39,7 +40,14 @@ def _mean(values: Sequence[float]) -> float:
 
 
 def published_model() -> ProjectionModel:
-    return EmpiricalBand(DampedTrendShareModel(lookback=5, phi=0.8), coverage=0.8)
+    """Jusqu'à 6 ans : fourchette calibrée sur les erreurs passées au même horizon. Au-delà :
+    erreurs à 6 ans élargies en racine carrée de l'horizon (test des horizons longs, GO)."""
+    point = DampedTrendShareModel(lookback=5, phi=0.8)
+    return HorizonSwitch(
+        EmpiricalBand(point, coverage=0.8),
+        ScaledBand(point, base_horizon=6, power=0.5, coverage=0.8),
+        max_short=6,
+    )
 
 
 def _validation_entry(
@@ -67,6 +75,13 @@ def _validation_entry(
         "verdict": "GO" if decision.passed else "NO-GO",
         "reasons": decision.reasons,
     }
+
+
+def _long_horizon(old: EmploymentPanel, panel: EmploymentPanel) -> dict[str, object]:
+    from futurmetiers.long_horizon_build import long_horizon_report
+
+    report = long_horizon_report({"FAP 2009 (1983-2013)": old, "FAP 2021 (2004-2024)": panel})
+    return {h: {law: v["verdict"] for law, v in laws.items()} for h, laws in report.items()}
 
 
 def build_site_data(
@@ -126,6 +141,7 @@ def build_site_data(
             "model": "Tendance amortie 5 ans (φ = 0,8), fourchette empirique à 80 %",
             "source": "Dares, Portraits statistiques des métiers (FAP 2021 et FAP 2009)",
             "age_period": AGE_PERIOD,
+            "long_horizon": _long_horizon(old, panel),
             "fingerprints": {
                 p.name: CsvEmploymentSource(p).fingerprint() for p in (fap2021, ages, fap2009)
             },

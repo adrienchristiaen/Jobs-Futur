@@ -95,3 +95,21 @@ def horizon_verdict(rows: list[HorizonRow]) -> dict[str, Any]:
         "model_error": mean(r.model_error for r in rows) if rows else None,
         "naive_error": mean(r.naive_error for r in rows) if rows else None,
     }
+
+
+@dataclass(frozen=True)
+class HorizonSwitch:
+    """Fourchette calibrée directement jusqu'à `max_short` ans, extrapolée au-delà."""
+
+    short: ProjectionModel
+    long: ProjectionModel
+    max_short: int = 6
+
+    @property
+    def name(self) -> str:
+        return f"{self.short.name}|{self.long.name}"
+
+    def project(self, history: EmploymentPanel, target_year: int) -> dict[str, Forecast]:
+        horizon = target_year - history.years()[-1]
+        chosen = self.short if horizon <= self.max_short else self.long
+        return chosen.project(history, target_year)
