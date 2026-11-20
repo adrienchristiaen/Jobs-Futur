@@ -3,6 +3,7 @@ import { searchFamilies, searchTitles } from './search.js'
 import { fmtChange, fmtInt, fmtShare, verdict } from './format.js'
 import { chartSvg, signalSvg } from './chart.js'
 import { exposureLevel, scenarioSummary } from './scenario.js'
+import { measuresHtml, outlook2030Html, wagesHtml, regionMapSvg, regionPanelHtml, agreementWord } from './extras.js'
 import { terrain } from './curve.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
 
@@ -16,7 +17,7 @@ const $ = (id) => document.getElementById(id)
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const state = { code: 'M2X', year: LAST, terrain: null, frame: 0, manual: false, scenario: null }
+const state = { code: 'M2X', year: LAST, terrain: null, frame: 0, manual: false, scenario: null, tab: 'ia', region: '11' }
 const DEFS = DATA.meta.scenarios?.definitions || []
 const DEF = new Map(DEFS.map((d) => [d.key, d]))
 
@@ -112,17 +113,102 @@ function sheet(f) {
       <div class="fig-n"><b class="range"><span>${fmtInt(v.lower)}</span> à <span>${fmtInt(v.upper)}</span></b><span>fourchette : 8 chances sur 10 d'être dedans</span></div>
       ${ages}
     </div>
-    ${exposureBlock(f)}
-    ${whatIfBlock(f)}
-    ${postingsBlock(f)}
-    ${pathwaysBlock(f)}
     <div class="fig chart" id="chart"></div>
     <p class="legend"><i class="l-hist"></i>observé <i class="l-proj"></i>projection <i class="l-band"></i>fourchette à 80 %<span id="legend-scen"></span></p>
+    ${whatIfBlock(f)}
+    ${tabsBlock(f)}
     ${f.keywords.length ? `<details><summary>Les ${f.keywords.length} métiers regroupés ici</summary><ul class="kw">${f.keywords.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></details>` : ''}
     <p class="note">Trajectoire centrale : tendance des 5 dernières années, amortie. L'IA, les crises et les budgets n'y entrent pas : explore-les avec « Et si… ». <a href="#methode">Comment c'est calculé</a></p>`
+  bindTabs(f)
   const sage = $('sheet').querySelector('.sage')
   drawSprite(sage.getContext('2d'), SAGE, 0, 0)
   renderScenario()
+}
+
+// ---- onglets de la fiche ----
+const TABS = [
+  { key: 'ia', label: 'IA', html: (f) => exposureBlock(f) + (f.measures ? `<h3>Selon les autres mesures</h3>${measuresHtml(f.measures, esc)}${agreementNote()}` : '') + postingsBlock(f) },
+  { key: '2030', label: 'Postes 2030', html: (f) => (f.outlook_2030 ? outlook2030Html(f.outlook_2030, esc) : `<p>L'étude « Les métiers en 2030 » regroupe cette famille avec d'autres : pas de chiffre fiable à ce niveau.</p>`) },
+  { key: 'salaire', label: 'Salaire', html: (f) => (f.wages ? wagesHtml(f.wages, DATA.meta.extras?.wages_all, esc) : `<p>Pas assez de salariés observés dans cette famille (beaucoup d'indépendants).</p>`) },
+  { key: 'region', label: 'Par région', html: (f) => regionBlock(f) },
+  { key: 'passerelles', label: 'Passerelles', html: (f) => pathwaysBlock(f) || '<p>Pas de passerelle documentée.</p>' },
+]
+function tabsBlock(f) {
+  const tabs = TABS.filter((t) => t.key !== 'region' || f.regions)
+  if (!tabs.some((t) => t.key === state.tab)) state.tab = tabs[0].key
+  return `<div class="tabs" role="tablist" aria-label="Détails du métier">${tabs.map((t) => `<button type="button" role="tab" id="tab-${t.key}" aria-controls="panel" aria-selected="${t.key === state.tab}" tabindex="${t.key === state.tab ? 0 : -1}" data-tab="${t.key}">${t.label}</button>`).join('')}</div>
+    <div class="tab-panel" id="panel" role="tabpanel" aria-labelledby="tab-${state.tab}">${tabs.find((t) => t.key === state.tab).html(f)}</div>`
+}
+function bindTabs(f) {
+  const list = $('sheet').querySelector('.tabs')
+  if (!list) return
+  const buttons = [...list.querySelectorAll('[role=tab]')]
+  const show = (key, focus) => {
+    state.tab = key
+    for (const b of buttons) {
+      const on = b.dataset.tab === key
+      b.setAttribute('aria-selected', on)
+      b.tabIndex = on ? 0 : -1
+      if (on && focus) b.focus()
+    }
+    const panel = $('panel')
+    panel.setAttribute('aria-labelledby', `tab-${key}`)
+    panel.innerHTML = TABS.find((t) => t.key === key).html(f)
+    bindRegion(f)
+  }
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('[role=tab]')
+    if (b) show(b.dataset.tab)
+  })
+  list.addEventListener('keydown', (e) => {
+    const i = buttons.findIndex((b) => b.dataset.tab === state.tab)
+    const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null
+    if (next == null) return
+    e.preventDefault()
+    show(buttons[(next + buttons.length) % buttons.length].dataset.tab, true)
+  })
+  bindRegion(f)
+}
+function agreementNote() {
+  const a = DATA.meta.extras?.measures?.agreement
+  if (!a) return ''
+  const vals = Object.values(a)
+  const lo = Math.min(...vals)
+  const hi = Math.max(...vals)
+  return `<p class="small">Sur l'ensemble des 86 familles, les classements des quatre mesures sont ${agreementWord(lo)} à ${agreementWord(hi)} (corrélation de rang de ${lo.toFixed(2).replace('.', ',')} à ${hi.toFixed(2).replace('.', ',')}). Sources : OIT (2025) ; Eloundou, Manning, Mishkin et Rock, <i>Science</i> (2024) ; Felten, Raj et Seamans, <i>Strategic Management Journal</i> (2021) ; Anthropic Economic Index (2026). Les trois dernières notent des métiers américains, rapprochés des métiers français par les tables officielles BLS et Insee.</p>`
+}
+
+// ---- carte des régions ----
+function regionBlock(f) {
+  const geo = DATA.meta.extras?.regions
+  if (!geo || !f.regions) return '<p>Pas de données régionales.</p>'
+  if (!f.regions[state.region]) state.region = '11'
+  const name = geo.regions.find((r) => r.code === state.region)?.name || ''
+  return `<div class="region-grid">
+      <div class="map-box">${regionMapSvg(geo, f.regions, state.region)}
+        <p class="map-legend small"><span><i class="r-lo"></i>moins présent</span><span><i class="r-mid"></i>comme ailleurs</span><span><i class="r-hi"></i>plus présent</span></p></div>
+      <div class="region-panel" aria-live="polite">${regionPanelHtml(name, f.regions[state.region], esc)}</div>
+    </div>
+    <p class="small">Clique sur une région. Emplois : recensement 2022 (lieu de résidence). Salaires : base Tous salariés 2023 (lieu de travail). Postes à pourvoir : « Les métiers en 2030 », déclinaison régionale (2023). Métropole seulement.</p>`
+}
+function bindRegion(f) {
+  const map = $('sheet').querySelector('.map')
+  if (!map) return
+  const pick = (el) => {
+    const path = el.closest('[data-region]')
+    if (!path) return
+    state.region = path.dataset.region
+    $('panel').innerHTML = regionBlock(f)
+    bindRegion(f)
+    $('sheet').querySelector(`[data-region="${state.region}"]`)?.focus()
+  }
+  map.addEventListener('click', (e) => pick(e.target))
+  map.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      pick(e.target)
+    }
+  })
 }
 
 const pct = (x) => `${Math.round(x * 100)} %`

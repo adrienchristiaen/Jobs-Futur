@@ -101,6 +101,9 @@ def _parser() -> argparse.ArgumentParser:
     site.add_argument("--bascule", type=Path, help="Dares, matrices de bascule FAP 2009 → 2021")
     site.add_argument("--rome-fap", type=Path, help="Dares, table ROME → FAP 2021 (CSV)")
     site.add_argument("--rome-dir", type=Path, help="dossier ROME 4.0 (mobilités et codes)")
+    site.add_argument(
+        "--extras-dir", type=Path, help="dossier des sources complémentaires (voir data/README)"
+    )
     site.add_argument("--indeed", type=Path, help="Indeed Hiring Lab, fr_sector.csv")
     site.add_argument("--indeed-map", type=Path, help="correspondance catégories Indeed → FAP 86")
     site.add_argument(
@@ -167,6 +170,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"Erreur : {exc}", file=sys.stderr)
             return 2
         args.out.parent.mkdir(parents=True, exist_ok=True)
+        if args.extras_dir and args.census and args.bascule:
+            from futurmetiers.extras_build import attach_extras, default_inputs
+
+            inputs = default_inputs(args.extras_dir, census_files(args.census), args.bascule)
+            attach_extras(cast("dict[str, Any]", data), inputs)
         if args.indeed and args.indeed_map:
             from futurmetiers.postings_build import attach_postings
 
