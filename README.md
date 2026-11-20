@@ -90,12 +90,22 @@ JavaScript sans dépendance, modules testés avec `node --test`, assemblés en u
 # 1. données du site (fichiers Dares dans data/raw/)
 futurmetiers export-site --fap2021 data/raw/dynamique_emploi_2004_2024.xlsx \
   --ages data/raw/structure_age.xlsx --fap2009 data/raw/fap2009_dynamique_emploi.xls \
-  --out site/data/site-data.json
+  --out site/data/site-data.json \
+  --ilo data/raw/ilo_wp140.pdf --insee-isco data/raw/insee_pcs2020_isco08.csv \
+  --dares-pcs data/raw/pcs2020_fap2021.xlsx --bascule data/raw/bascule_fap2009_fap2021.xlsx \
+  --census chemin/vers/recensement-2022/   # scénarios IA, crises, budgets (facultatif)
 # 2. tests et assemblage
-cd site && npm test && npm run build   # → site/dist/index.html
+cd site && npm test && npm run build   # → site/dist/index.html + site-data.json
 ```
 
 Le modèle affiché est exactement celui des tests (`site_build.published_model`), et les scores
 de validation de la page sont recalculés à chaque export, jamais recopiés à la main.
 
 Voir `data/README.md` pour les sources de données à brancher.
+
+## Scénarios « et si… »
+
+Règles écrites avant calcul : `docs/preregistration/2026-11-20-scenarios-ia-crises-budgets.md`.
+Code : `domain/exposure.py`, `domain/scenarios.py`, `scenario_build.py`. Le recensement 2022 de
+l'Insee (fichiers détail « individus localisés à la région », 5 fichiers régionaux) n'est pas
+versionné : il se télécharge sur insee.fr (page 8590183).

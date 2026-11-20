@@ -16,7 +16,7 @@
 --hill:light-dark(#a6d98f,#1f3a52);--grass:light-dark(#4fae45,#3d8443);--grass-dark:light-dark(#2c7a31,#24582a);
 --grass-future:light-dark(#9ccf8b,#476b54);--dirt:light-dark(#b98249,#5e4129);--dirt-dark:light-dark(#8a5c30,#43301e);
 --fog:light-dark(#ffffff,#b7c6ff);--path:light-dark(#d93a2b,#ff6b5c);--post:light-dark(#6b4423,#8a6a4a);--board:light-dark(#f4d9a6,#c9b089);
---head:light-dark(#283878,#1a2550);--on-frame:light-dark(#ffffff,#0d1530);
+--head:light-dark(#283878,#1a2550);--scen:light-dark(#0f8a5f,#4fd6a0);--on-frame:light-dark(#ffffff,#0d1530);
 --pix:"Pixelify Sans","Courier New",monospace;--text:"Rubik",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -158,3 +158,24 @@ footer code{overflow-wrap:anywhere;font-size:12.5px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 #reg-summary{font:600 17px var(--text);color:var(--ink)}
 #reg-summary b{font-weight:700}
+.expo{border-left:6px solid var(--muted);padding:6px 0 6px 12px;display:grid;gap:6px}
+.expo p{margin:0}
+.expo strong{font:700 18px var(--pix)}
+.expo-high{border-color:var(--down)}.expo-mid{border-color:var(--unc)}.expo-low{border-color:var(--up)}
+.whatif{border:3px dashed var(--frame);padding:12px;display:grid;gap:10px}
+.whatif h3{font-size:22px}
+.scen-groups{display:grid;gap:8px}
+.scen-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.scen-group span{font:600 15px var(--pix);width:4.5em;color:var(--muted)}
+.scen-btn{background:transparent;color:var(--frame);border-width:2px;min-height:40px;padding:4px 10px;font:500 14px var(--pix)}
+.scen-btn[aria-pressed=true]{background:var(--scen);border-color:var(--scen);color:#fff}
+#scen-out p{margin:0}
+.small{font-size:14px;color:var(--muted)}
+.chart .scen{stroke:var(--scen);stroke-width:3;stroke-dasharray:2 3}
+.chart .dot-scen{fill:var(--scen)}
+.l-scen{background:repeating-linear-gradient(90deg,var(--scen) 0 3px,transparent 3px 6px)}
+.chip{font:500 12px var(--pix);font-style:normal;color:var(--down);border:1.5px solid currentColor;padding:0 4px;margin-left:6px;white-space:nowrap}
+.scen-method{margin-top:32px;display:grid;gap:10px;max-width:80ch}
+.scen-method h3{font-size:22px;margin-top:8px}
+.scen-method p,.scen-method ul{margin:0}
+#scen-defs{padding-left:20px;display:grid;gap:6px}

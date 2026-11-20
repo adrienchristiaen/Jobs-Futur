@@ -1,0 +1,232 @@
+"""Calcule les scénarios « et si… » de chaque famille, selon le pré-enregistrement
+docs/preregistration/2026-11-20-scenarios-ia-crises-budgets.md."""
+
+from __future__ import annotations
+
+import math
+from collections import defaultdict
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+from futurmetiers.adapters.census import read_census
+from futurmetiers.adapters.exposure_sources import (
+    read_dares_pcs_fap,
+    read_ilo_pdf,
+    read_insee_pcs_isco,
+)
+from futurmetiers.domain.exposure import Exposure, convert_values, family_exposure
+from futurmetiers.domain.metrics import spearman
+from futurmetiers.domain.panel import EmploymentPanel
+from futurmetiers.domain.scenarios import (
+    OECD_ANNUAL_GAP,
+    beta_from_reference,
+    crisis_deviation,
+    normal_deviation_band,
+    quartile_gap,
+)
+
+AI_SPEEDS = {"ia-passe": 1, "ia-2x": 2, "ia-rupture": 4}
+CRISIS_START = 2027
+OLD_CRISIS_YEARS = [*range(1991, 1995), *range(2007, 2011)]
+RGPP_RATE = -0.0135
+
+
+def _definition(key: str, group: str, title: str, text: str) -> dict[str, str]:
+    return {"key": key, "group": group, "title": title, "text": text}
+
+
+DEFINITIONS = [
+    _definition(
+        "ia-passe",
+        "IA",
+        "IA : comme les vagues passées",
+        "Les métiers plus exposés à l'IA perdent de la croissance, les moins exposés en "
+        "gagnent, au rythme observé par l'OCDE pour l'automatisation en 2012-2019.",
+    ),
+    _definition(
+        "ia-2x",
+        "IA",
+        "IA : deux fois plus vite",
+        "Même mécanisme, deux fois plus rapide. Hypothèse : aucune vague passée n'a été "
+        "mesurée à ce rythme.",
+    ),
+    _definition(
+        "ia-rupture",
+        "IA",
+        "IA : rupture",
+        "Quatre fois le rythme des vagues passées. Hypothèse extrême, pour donner l'ordre "
+        "de grandeur d'un choc inédit.",
+    ),
+    _definition(
+        "crise-1993",
+        "Crise",
+        "Récession comme en 1993",
+        "L'écart à la tendance observé 3 ans après la récession de 1993, appliqué à partir "
+        "de 2027.",
+    ),
+    _definition(
+        "crise-2008",
+        "Crise",
+        "Récession comme en 2008",
+        "L'écart à la tendance observé 3 ans après la crise de 2008, appliqué à partir de 2027.",
+    ),
+    _definition(
+        "crise-covid",
+        "Crise",
+        "Choc comme le COVID",
+        "L'écart à la tendance observé 2 ans après 2019, appliqué à partir de 2027. Écart "
+        "brut : le bruit habituel n'a pas pu être mesuré.",
+    ),
+    _definition(
+        "budget-gel",
+        "Budget",
+        "Gel des emplois publics",
+        "La part du métier exercée dans l'administration, l'enseignement, la santé et "
+        "l'action sociale cesse de croître.",
+    ),
+    _definition(
+        "budget-rgpp",
+        "Budget",
+        "Rigueur comme la RGPP",
+        "Cette même part baisse de 1,35 % par an, le rythme des suppressions de postes de "
+        "l'État en 2009-2012.",
+    ),
+]
+
+
+@dataclass(frozen=True)
+class ScenarioInputs:
+    ilo_pdf: Path
+    insee_matrix: Path
+    dares_pcs_fap: Path
+    census: tuple[Path, ...]
+    bascule: Path
+
+
+def _old_to_new_split(bascule: Path) -> dict[str, dict[str, float]]:
+    """FAP 2009 (87 familles) → FAP 2021 (86) : sous-familles à parts égales (pré-enregistré)."""
+    from python_calamine import CalamineWorkbook
+
+    rows = (
+        CalamineWorkbook.from_path(str(bascule)).get_sheet_by_name("FAP2009_FAP86").to_python()[1:]
+    )
+    acc: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    subs: dict[str, set[str]] = defaultdict(set)
+    for r in rows:
+        code = str(r[0]).strip()
+        fam = "T2Z" if code[:3] in ("T2A", "T2B") else code[:3]
+        acc[fam][str(r[2]).strip()] += float(str(r[4]))
+        subs[fam].add(code)
+    return {f: {n: v / len(subs[f]) for n, v in d.items()} for f, d in acc.items()}
+
+
+def _crisis(
+    old: EmploymentPanel,
+    known: int,
+    split: Mapping[str, Mapping[str, float]],
+    weights: Mapping[str, float],
+) -> tuple[dict[str, float], dict[str, bool]]:
+    d = crisis_deviation(old, known, 3)
+    band = normal_deviation_band(old, 3, exclude=OLD_CRISIS_YEARS)
+    new = convert_values(d, split, weights)
+    lo = convert_values({o: b[0] for o, b in band.items()}, split, weights)
+    hi = convert_values({o: b[1] for o, b in band.items()}, split, weights)
+    net = {c: not (lo.get(c, 0) <= v <= hi.get(c, 0)) for c, v in new.items()}
+    return new, net
+
+
+def build_scenarios(
+    panel: EmploymentPanel,
+    old: EmploymentPanel,
+    outlook_people: Mapping[str, list[list[float]]],
+    inputs: ScenarioInputs,
+) -> tuple[dict[str, dict[str, object]], dict[str, object]]:
+    pcs_fap = read_dares_pcs_fap(inputs.dares_pcs_fap)
+    counts, public_by_pcs = read_census(inputs.census)
+    exposure: dict[str, Exposure] = family_exposure(
+        counts, pcs_fap, read_insee_pcs_isco(inputs.insee_matrix), read_ilo_pdf(inputs.ilo_pdf)
+    )
+    public = convert_values(public_by_pcs, pcs_fap, counts)
+    last = max(panel.years())
+    codes = sorted(panel.occupations_in(last))
+    weights = {c: panel.employment(c, last) for c in codes}
+    index = {c: exposure[c].index for c in codes}
+    beta = beta_from_reference(index, weights)
+    mean = sum(index[c] * weights[c] for c in codes) / sum(weights.values())
+
+    split = _old_to_new_split(inputs.bascule)
+    old_weights = {o: old.employment(o, 2006) for o in old.occupations_in(2006)}
+    c1993, n1993 = _crisis(old, 1991, split, old_weights)
+    c2008, n2008 = _crisis(old, 2007, split, old_weights)
+    covid = crisis_deviation(panel, 2019, 2)
+
+    growth = {
+        c: math.log(panel.share(c, 2019) / panel.share(c, 2004))
+        for c in codes
+        if panel.share(c, 2004) > 0
+    }
+    rho = spearman([index[c] for c in growth], list(growth.values()))
+
+    per_family: dict[str, dict[str, object]] = {}
+    for c in codes:
+        now = weights[c]
+        path = outlook_people[c]
+        scen: dict[str, object] = {}
+        gap = index[c] - mean
+        for key, speed in AI_SPEEDS.items():
+            rate = -beta * speed * gap
+            scen[key] = {"path": [[y, round(v * math.exp(rate * (y - last)))] for y, v, *_ in path]}
+        for key, d, net in [
+            ("crise-1993", c1993, n1993),
+            ("crise-2008", c2008, n2008),
+            ("crise-covid", covid, None),
+        ]:
+            if c not in d:
+                continue
+            k = d[c]
+            scen[key] = {
+                "path": [[y, round(v * (1 + k) if y >= CRISIS_START else v)] for y, v, *_ in path],
+                "net": None if net is None else bool(net.get(c, False)),
+            }
+        share = public.get(c, 0.0)
+        for key, rate in [("budget-gel", 0.0), ("budget-rgpp", RGPP_RATE)]:
+            scen[key] = {
+                "path": [
+                    [y, round((1 - share) * v + share * now * (1 + rate) ** (y - last))]
+                    for y, v, *_ in path
+                ]
+            }
+        e = exposure[c]
+        per_family[c] = {
+            "exposure": {
+                "index": round(e.index, 3),
+                "share_exposed": round(e.share_exposed, 3),
+                "share_high": round(e.share_high, 3),
+                "public_share": round(share, 3),
+            },
+            "scenarios": scen,
+        }
+    meta: dict[str, object] = {
+        "definitions": DEFINITIONS,
+        "ai": {
+            "beta": round(beta, 4),
+            "oecd_annual_gap": round(OECD_ANNUAL_GAP, 4),
+            "quartile_gap": round(quartile_gap(index, weights), 3),
+            "mean_exposure": round(mean, 3),
+            "check_rank_2004_2019": None if rho is None else round(rho, 3),
+            "census_people": round(sum(counts.values())),
+        },
+        "crises": {
+            "net_1993": sum(n1993.values()),
+            "net_2008": sum(n2008.values()),
+            "families": len(codes),
+        },
+    }
+    return per_family, meta
+
+
+def census_files(folder: Path) -> tuple[Path, ...]:
+    """Fichiers de données du recensement (FD_*.csv), sans les fichiers de description."""
+    files: Iterable[Path] = sorted(folder.glob("**/FD_*.csv")) or sorted(folder.glob("*.parquet"))
+    return tuple(files)

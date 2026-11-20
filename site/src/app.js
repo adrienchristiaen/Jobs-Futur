@@ -2,10 +2,11 @@
 import { searchFamilies } from './search.js'
 import { fmtChange, fmtInt, fmtShare, verdict } from './format.js'
 import { chartSvg } from './chart.js'
+import { exposureLevel, scenarioSummary } from './scenario.js'
 import { terrain } from './curve.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
 
-const DATA = JSON.parse(document.getElementById('site-data').textContent)
+const DATA = await loadSiteData()
 const FAMILIES = DATA.families
 const BY_CODE = new Map(FAMILIES.map((f) => [f.code, f]))
 const LAST = DATA.meta.last_year
@@ -15,7 +16,9 @@ const $ = (id) => document.getElementById(id)
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const state = { code: 'M2X', year: LAST, terrain: null, frame: 0, manual: false }
+const state = { code: 'M2X', year: LAST, terrain: null, frame: 0, manual: false, scenario: null }
+const DEFS = DATA.meta.scenarios?.definitions || []
+const DEF = new Map(DEFS.map((d) => [d.key, d]))
 
 // ---- couleurs de la scène, lues depuis le CSS (thème jour / nuit) ----
 const probe = document.createElement('i')
@@ -42,7 +45,7 @@ function heroX() {
 }
 function draw() {
   if (!state.terrain) return
-  drawScene(ctx, state.terrain, colors, { x: heroX(), frame: state.frame })
+  drawScene(ctx, state.terrain, colors, { x: heroX(), frame: state.frame }, DEF.get(state.scenario)?.group === 'Crise')
   const f = BY_CODE.get(state.code)
   const value = state.terrain.valueAt(state.year)
   $('hud-year').textContent = Math.round(state.year)
@@ -108,21 +111,67 @@ function sheet(f) {
       <div class="fig-n"><b class="range"><span>${fmtInt(v.lower)}</span> à <span>${fmtInt(v.upper)}</span></b><span>fourchette : 8 chances sur 10 d'être dedans</span></div>
       ${ages}
     </div>
+    ${exposureBlock(f)}
+    ${whatIfBlock(f)}
     <div class="fig chart" id="chart"></div>
-    <p class="legend"><i class="l-hist"></i>observé <i class="l-proj"></i>projection <i class="l-band"></i>fourchette à 80 %</p>
+    <p class="legend"><i class="l-hist"></i>observé <i class="l-proj"></i>projection <i class="l-band"></i>fourchette à 80 %<span id="legend-scen"></span></p>
     ${f.keywords.length ? `<details><summary>Les ${f.keywords.length} métiers regroupés ici</summary><ul class="kw">${f.keywords.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></details>` : ''}
-    <p class="note">Projection : tendance des 5 dernières années, amortie. Elle ne tient pas encore compte de l'IA, des crises ni des décisions politiques. <a href="#methode">Comment c'est calculé</a></p>`
+    <p class="note">Trajectoire centrale : tendance des 5 dernières années, amortie. L'IA, les crises et les budgets n'y entrent pas : explore-les avec « Et si… ». <a href="#methode">Comment c'est calculé</a></p>`
   const sage = $('sheet').querySelector('.sage')
   drawSprite(sage.getContext('2d'), SAGE, 0, 0)
-  drawChart()
+  renderScenario()
 }
+
+const pct = (x) => `${Math.round(x * 100)} %`
+function exposureBlock(f) {
+  if (!f.exposure) return ''
+  const e = f.exposure
+  const level = exposureLevel(e)
+  return `<div class="expo expo-${level.kind}">
+    <p><strong>Exposition à l'IA générative : ${level.label.toLowerCase()}</strong></p>
+    <p>${pct(e.share_exposed)} des emplois de cette famille sont dans des professions que l'Organisation internationale du travail juge exposées, dont ${pct(e.share_high)} fortement. Exposé ne veut pas dire remplacé : une partie des tâches peut être automatisée ou simplement assistée.</p>
+    <p>${pct(e.public_share)} de ces emplois sont dans l'administration, l'enseignement, la santé ou l'action sociale, donc sensibles aux budgets publics.</p>
+  </div>`
+}
+function whatIfBlock(f) {
+  if (!f.scenarios || !DEFS.length) return ''
+  const groups = [...new Set(DEFS.map((d) => d.group))]
+  return `<section class="whatif" aria-labelledby="whatif-t">
+    <h3 id="whatif-t">Et si…</h3>
+    <div class="scen-groups">${groups.map((g) => `<div class="scen-group"><span>${esc(g)}</span>${DEFS.filter((d) => d.group === g && f.scenarios[d.key]).map((d) => `<button type="button" class="scen-btn" data-scen="${d.key}" aria-pressed="${state.scenario === d.key}">${esc(d.title.replace(/^(IA|Crise|Budget) : /, ''))}</button>`).join('')}</div>`).join('')}</div>
+    <div id="scen-out" aria-live="polite"></div>
+  </section>`
+}
+function renderScenario() {
+  const f = BY_CODE.get(state.code)
+  const out = $('scen-out')
+  for (const b of document.querySelectorAll('.scen-btn')) b.setAttribute('aria-pressed', b.dataset.scen === state.scenario)
+  const s = state.scenario && scenarioSummary(f, state.scenario)
+  if (out) {
+    out.innerHTML = s
+      ? `<p><b>${esc(DEF.get(state.scenario).title)} : ${fmtInt(s.value)} emplois en ${s.year}</b>, soit ${fmtChange(s.central, s.value)} par rapport à la trajectoire centrale.</p>
+         <p class="small">${esc(DEF.get(state.scenario).text)}${s.caveat ? ` ${esc(s.caveat)}` : ''}</p>`
+      : `<p class="small">Choisis un scénario : il s'affiche en vert sur le graphique, à côté de la trajectoire centrale. Ce sont des hypothèses, pas des prévisions.</p>`
+  }
+  const legend = $('legend-scen')
+  if (legend) legend.innerHTML = s ? ` <i class="l-scen"></i>scénario` : ''
+  drawChart()
+  draw()
+}
+$('sheet').addEventListener('click', (e) => {
+  const b = e.target.closest('.scen-btn')
+  if (!b) return
+  state.scenario = state.scenario === b.dataset.scen ? null : b.dataset.scen
+  renderScenario()
+})
 
 let chartObserver = null
 function drawChart() {
   const box = $('chart')
   if (!box) return
   const render = () => {
-    box.innerHTML = chartSvg(BY_CODE.get(state.code), box.clientWidth, box.clientHeight)
+    const f = BY_CODE.get(state.code)
+    box.innerHTML = chartSvg(f, box.clientWidth, box.clientHeight, state.scenario ? f.scenarios?.[state.scenario]?.path : null)
   }
   chartObserver?.disconnect()
   chartObserver = new ResizeObserver(render)
@@ -196,12 +245,13 @@ function registry() {
   if (order === 'up') rows.sort((a, b) => change(b) - change(a))
   if (order === 'down') rows.sort((a, b) => change(a) - change(b))
   if (order === 'name') rows.sort((a, b) => a.f.label.localeCompare(b.f.label, 'fr'))
+  if (order === 'ai') rows.sort((a, b) => (b.f.exposure?.index ?? 0) - (a.f.exposure?.index ?? 0))
   const max = Math.max(...FAMILIES.map((f) => Math.abs(verdict(f).central / verdict(f).now - 1)))
   $('reg-list').innerHTML = rows.map(({ f, v }) => {
     const c = change({ v })
     const w = (Math.abs(c) / max) * 50
     return `<li><button type="button" class="reg-row" data-code="${f.code}" aria-current="${f.code === state.code}">
-      <span class="reg-name">${esc(f.label)}</span>
+      <span class="reg-name">${esc(f.label)}${f.exposure && exposureLevel(f.exposure).kind === 'high' ? ' <em class="chip">IA : forte exposition</em>' : ''}</span>
       <span class="reg-now">${fmtInt(v.now)}</span>
       <span class="reg-bar"><i class="v-${v.kind}" style="${c >= 0 ? 'left:50%' : `left:${50 - w}%`};width:${w}%"></i></span>
       <span class="reg-chg v-${v.kind}">${fmtChange(v.now, v.central)}</span>
@@ -255,6 +305,16 @@ function score() {
   }).join('')
 }
 
+// ---- méthode des scénarios ----
+function scenarioMethod() {
+  const m = DATA.meta.scenarios
+  if (!m) return
+  const f2 = (x) => x.toLocaleString('fr-FR', { maximumFractionDigits: 2 })
+  $('scen-defs').innerHTML = DEFS.map((d) => `<li><b>${esc(d.title)}.</b> ${esc(d.text)}</li>`).join('')
+  $('scen-ai').textContent = `Pour chaque famille, on mesure la part de ses emplois dans des professions que l'OIT juge exposées à l'IA générative (niveaux 1 à 4 de son indice 2025), via les tables officielles de l'Insee et de la Dares. Calibrage, fixé avant le calcul : l'OCDE a observé un écart de croissance de ${f2(m.ai.oecd_annual_gap * 100)} point par an entre métiers très et peu exposés à l'automatisation (2012-2019) ; ici, l'écart d'exposition entre le quart le plus et le quart le moins exposé de l'emploi vaut ${f2(m.ai.quartile_gap)}, d'où un effet de ${f2(m.ai.beta * 100)} % par an et par point d'exposition. Contrôle : entre 2004 et 2019, la corrélation de rang entre exposition et croissance des familles vaut ${m.ai.check_rank_2004_2019 == null ? 'non calculable' : f2(m.ai.check_rank_2004_2019)}${m.ai.check_rank_2004_2019 > 0 ? " : jusqu'ici, les métiers aujourd'hui exposés à l'IA ont plutôt plus progressé que les autres. Aucun recul lié à cette exposition n'est encore visible dans les données françaises : le scénario IA reste une hypothèse." : m.ai.check_rank_2004_2019 < 0 ? ' : les métiers exposés ont déjà moins progressé que les autres.' : '.'}`
+  $('scen-crises').textContent = `Lors de la récession de 1993, ${m.crises.net_1993} familles sur ${m.crises.families} se sont écartées de leur tendance au-delà de leur bruit habituel ; ${m.crises.net_2008} lors de la crise de 2008. Les deux crises n'ont pas touché les mêmes métiers : le site les présente séparément.`
+}
+
 // ---- démarrage ----
 function fromHash() {
   const m = location.hash.match(/^#metier-([a-z0-9]{3})$/)
@@ -281,3 +341,4 @@ select(fromHash() || state.code)
 registry()
 registrySummary()
 score()
+scenarioMethod()

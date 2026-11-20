@@ -20,12 +20,12 @@ export function niceTicks(min, max, count = 5) {
 
 const short = (n) => (n >= 1e6 ? `${(n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M` : `${Math.round(n / 1000)} k`)
 
-export function chartSvg(family, W, H) {
+export function chartSvg(family, W, H, scenario = null) {
   const m = { l: W < 520 ? 44 : 58, r: W < 520 ? 14 : 92, t: 18, b: 30 }
   const hist = family.history
   const out = family.outlook
   const [now, nowVal] = hist.at(-1)
-  const values = [...hist.map((p) => p[1]), ...out.flatMap((p) => [p[2], p[3]])]
+  const values = [...hist.map((p) => p[1]), ...out.flatMap((p) => [p[2], p[3]]), ...(scenario || []).map((p) => p[1])]
   const ticks = niceTicks(Math.min(...values), Math.max(...values), H < 260 ? 3 : 4)
   const x = scaleLinear([hist[0][0], out.at(-1)[0]], [m.l, W - m.r])
   const y = scaleLinear([ticks[0], ticks.at(-1)], [H - m.b, m.t])
@@ -49,6 +49,7 @@ ${years.map((yr) => `<text x="${x(yr)}" y="${H - 8}" text-anchor="${x(yr) > W - 
 <text x="${x(now) - 6}" y="${m.t + 10}" text-anchor="end" class="now-t">aujourd’hui</text>
 <polyline points="${hist.map((p) => pt(p[0], p[1])).join(' ')}" class="hist" fill="none"/>
 <polyline points="${[pt(now, nowVal), ...out.map((p) => pt(p[0], p[1]))].join(' ')}" class="proj" fill="none"/>
+${scenario ? `<polyline points="${[pt(now, nowVal), ...scenario.map((p) => pt(p[0], p[1]))].join(' ')}" class="scen" fill="none"/><rect x="${x(scenario.at(-1)[0]) - 4}" y="${y(scenario.at(-1)[1]) - 4}" width="8" height="8" class="dot-scen"/>` : ''}
 ${hist.filter((_, i) => i % 5 === 0 || i === hist.length - 1).map((p) => `<rect x="${x(p[0]) - 3}" y="${y(p[1]) - 3}" width="6" height="6" class="dot"/>`).join('')}
 <rect x="${x(endYear) - 4}" y="${y(central) - 4}" width="8" height="8" class="dot-end"/>
 ${label(endYear, central, fmtInt(central), 'end-t')}

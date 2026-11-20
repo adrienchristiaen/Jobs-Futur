@@ -85,3 +85,31 @@ def budget_path(
         (y, (1 - public_share) * v + public_share * now * (1 + annual_rate) ** (y - start))
         for y, v in baseline
     ]
+
+
+# OCDE (Georgieff et Milanez, 2021), 21 pays, 2012-2019 : +6 % d'emploi dans les métiers à risque
+# élevé d'automatisation contre +18 % dans les métiers à risque faible.
+OECD_ANNUAL_GAP = math.log(1.18 / 1.06) / 7
+
+
+def _weighted_slice(items: list[tuple[float, float]], share: float) -> float:
+    """Moyenne pondérée des valeurs couvrant les premiers `share` de l'effectif."""
+    total = sum(w for _, w in items)
+    target, got, acc = share * total, 0.0, 0.0
+    for value, weight in items:
+        take = min(weight, target - got)
+        if take <= 0:
+            break
+        acc += value * take
+        got += take
+    return acc / got
+
+
+def quartile_gap(exposure: Mapping[str, float], weights: Mapping[str, float]) -> float:
+    """Écart d'exposition entre le quart de l'emploi le plus exposé et le quart le moins exposé."""
+    items = sorted((exposure[o], weights[o]) for o in exposure)
+    return _weighted_slice(items[::-1], 0.25) - _weighted_slice(items, 0.25)
+
+
+def beta_from_reference(exposure: Mapping[str, float], weights: Mapping[str, float]) -> float:
+    return OECD_ANNUAL_GAP / quartile_gap(exposure, weights)

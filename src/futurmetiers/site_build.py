@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
+from typing import Any, cast
 
 from futurmetiers.adapters.csv_source import CsvEmploymentSource
 from futurmetiers.adapters.dares_fap import (
@@ -26,6 +27,7 @@ from futurmetiers.domain.gate import GateCriteria, evaluate_gate
 from futurmetiers.domain.outlook import project_outlook
 from futurmetiers.domain.panel import EmploymentPanel
 from futurmetiers.domain.ports import ProjectionModel
+from futurmetiers.scenario_build import ScenarioInputs, build_scenarios
 
 AGE_PERIOD = "2023-2025"
 OLD_DATA = "Dares FAP 2009 (séries d'époque)"
@@ -67,7 +69,13 @@ def _validation_entry(
     }
 
 
-def build_site_data(fap2021: Path, ages: Path, fap2009: Path, years: int) -> dict[str, object]:
+def build_site_data(
+    fap2021: Path,
+    ages: Path,
+    fap2009: Path,
+    years: int,
+    scenario_inputs: ScenarioInputs | None = None,
+) -> dict[str, object]:
     rows = read_dares_xlsx(fap2021)
     panel = EmploymentPanel.from_records(extract_level(rows, "fap86"))
     labels = extract_labels(rows)
@@ -107,7 +115,7 @@ def build_site_data(fap2021: Path, ages: Path, fap2009: Path, years: int) -> dic
             False,
         ),
     ]
-    return build_payload(
+    payload = build_payload(
         panel=panel,
         outlook=project_outlook(published_model(), panel, years),
         families=families,
@@ -123,3 +131,14 @@ def build_site_data(fap2021: Path, ages: Path, fap2009: Path, years: int) -> dic
             },
         },
     )
+    if scenario_inputs is None:
+        return payload
+    families_out = cast(list[dict[str, Any]], payload["families"])
+    outlook_people = {str(r["code"]): r["outlook"] for r in families_out}
+    per_family, scen_meta = build_scenarios(panel, old, outlook_people, scenario_inputs)
+    for r in families_out:
+        r.update(per_family.get(str(r["code"]), {}))
+    meta = payload["meta"]
+    assert isinstance(meta, dict)
+    meta["scenarios"] = scen_meta
+    return payload

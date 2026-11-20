@@ -114,7 +114,7 @@ function sign(ctx, p, x, groundY) {
   ctx.fillRect(x - 5, groundY - 15, 12, 4)
 }
 
-export function drawScene(ctx, t, p, hero) {
+export function drawScene(ctx, t, p, hero, storm = false) {
   ctx.imageSmoothingEnabled = false
   sky(ctx, p)
   hills(ctx, p)
@@ -151,4 +151,18 @@ export function drawScene(ctx, t, p, hero) {
   ctx.fillStyle = 'rgba(0,0,0,.25)'
   ctx.fillRect(hx + 2, ground, 8, 1)
   drawSprite(ctx, rows, hx, ground - rows.length)
+  if (storm) rain(ctx)
+}
+
+// Crise : ciel assombri et pluie fine.
+function rain(ctx) {
+  ctx.fillStyle = 'rgba(20,24,44,.35)'
+  ctx.fillRect(0, 0, SCENE_W, SCENE_H)
+  ctx.fillStyle = 'rgba(200,215,255,.8)'
+  const rnd = seeded(99)
+  for (let i = 0; i < 90; i++) {
+    const x = Math.floor(rnd() * SCENE_W)
+    const y = Math.floor(rnd() * SCENE_H)
+    ctx.fillRect(x, y, 1, 3)
+  }
 }

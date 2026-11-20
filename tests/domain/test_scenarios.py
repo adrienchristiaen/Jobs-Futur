@@ -48,3 +48,21 @@ def test_budget_freeze_and_cut() -> None:
     assert frozen == [(2025, pytest.approx(100.0)), (2026, pytest.approx(100.0))]
     cut = budget_path(base, now=100.0, public_share=0.5, annual_rate=-0.0135, start=2024)
     assert cut[1][1] == pytest.approx(0.5 * 120 + 0.5 * 100 * (1 - 0.0135) ** 2)
+
+
+def test_beta_from_quartile_gap() -> None:
+    from futurmetiers.domain.scenarios import OECD_ANNUAL_GAP, beta_from_reference, quartile_gap
+
+    exposure = {"lo": 0.0, "mid1": 0.2, "mid2": 0.3, "hi": 0.6}
+    weights = {"lo": 1.0, "mid1": 1.0, "mid2": 1.0, "hi": 1.0}
+    assert quartile_gap(exposure, weights) == pytest.approx(0.6)
+    assert beta_from_reference(exposure, weights) == pytest.approx(OECD_ANNUAL_GAP / 0.6)
+    assert pytest.approx(__import__("math").log(1.18 / 1.06) / 7) == OECD_ANNUAL_GAP
+
+
+def test_quartile_gap_is_employment_weighted() -> None:
+    from futurmetiers.domain.scenarios import quartile_gap
+
+    # « hi » pèse 50 % de l'emploi : le quart le plus exposé n'est fait que de lui
+    gap = quartile_gap({"lo": 0.0, "hi": 0.8, "mid": 0.4}, {"lo": 1.0, "hi": 2.0, "mid": 1.0})
+    assert gap == pytest.approx(0.8)
