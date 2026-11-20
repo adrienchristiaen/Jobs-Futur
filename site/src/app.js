@@ -6,6 +6,7 @@ import { exposureLevel, scenarioSummary } from './scenario.js'
 import { aiRange, essentialsHtml, fmtApprox, measuresHtml, outlook2030Html, wagesHtml, regionMapSvg, regionPanelHtml, agreementWord } from './extras.js'
 import { terrain } from './curve.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
+import { segments, drawGuide } from './guide.js'
 
 const DATA = await loadSiteData()
 const FAMILIES = DATA.families
@@ -89,6 +90,22 @@ function setYear(target) {
   requestAnimationFrame(step)
 }
 
+// ---- partager et imprimer une fiche ----
+function copyLink() {
+  const url = `${location.href.split('#')[0]}#metier-${state.code.toLowerCase()}`
+  const done = (msg) => {
+    $('copied').textContent = msg
+    clearTimeout(copyLink.t)
+    copyLink.t = setTimeout(() => ($('copied').textContent = ''), 2500)
+  }
+  ;(navigator.clipboard?.writeText(url) ?? Promise.reject())
+    .then(() => done('Lien copié'))
+    .catch(() => {
+      $('copied').innerHTML = `<label>Copie ce lien : <input readonly value="${esc(url)}" size="40"></label>`
+      $('copied').querySelector('input').select()
+    })
+}
+
 // ---- horizon : 2030 testé directement, 2035 et 2040 avec une fourchette extrapolée ----
 function horizonPicker() {
   if (HORIZONS.length < 2) return ''
@@ -116,10 +133,13 @@ function sheet(f) {
   const ages = f.senior_share == null ? '' : `
     <div class="fig-n"><b>${fmtShare(f.senior_share)}</b><span>ont 55 ans ou plus</span></div>
     <div class="fig-n"><b>${fmtShare(f.young_share)}</b><span>ont moins de 30 ans</span></div>`
+  $('sheet').removeAttribute('aria-busy')
   $('sheet').innerHTML = `
-    <p class="domain">${esc(domain)}</p>
     ${state.title ? `<p class="searched">Tu cherchais <b>${esc(state.title)}</b> : ce métier fait partie de la famille ci-dessous, suivie par la Dares.</p>` : ''}
     <h2 id="sheet-title">${esc(f.label)}</h2>
+    <div class="sheet-meta"><span class="domain">${esc(domain)}</span>
+      <span class="sheet-actions"><button type="button" class="ghost" id="copy-link">Copier le lien de cette fiche</button><button type="button" class="ghost" id="print-sheet">Imprimer</button></span>
+      <span class="copied" id="copied" role="status"></span></div>
     <div class="say v-${v.kind}">
       <canvas width="12" height="12" class="sage" aria-hidden="true"></canvas>
       <div><strong>${v.kind === 'fragile' ? v.title : `${v.title} d'ici ${v.year}`}</strong><p>${sentence}</p></div>
@@ -361,6 +381,8 @@ function renderScenario() {
 $('sheet').addEventListener('click', (e) => {
   const path = e.target.closest('.path-btn')
   if (path) return select(path.dataset.code, { scroll: true })
+  if (e.target.closest('#copy-link')) return copyLink()
+  if (e.target.closest('#print-sheet')) return print()
   const h = e.target.closest('[data-horizon]')
   if (h) {
     state.horizon = +h.dataset.horizon
@@ -371,6 +393,7 @@ $('sheet').addEventListener('click', (e) => {
   if (!b) return
   state.scenario = state.scenario === b.dataset.scen ? null : b.dataset.scen
   renderScenario()
+  drawGuideNow()
 })
 
 // Zone couverte par les trois scénarios IA, année par année : affichée par défaut.
@@ -562,9 +585,8 @@ function score() {
     const max = Math.max(t.naive_error, t.model_error)
     const v = testVerdict(t)
     return `<article class="card ${v.cls}">
-      <p class="tag">${t.decisive ? 'Test décisif' : 'Contrôle indicatif'}</p>
       <h3>${esc(t.title)}</h3>
-      <p class="meta">${esc(t.when)}</p>
+      <p class="meta">${t.decisive ? 'Test décisif' : 'Contrôle indicatif'} · ${esc(t.when)}</p>
       <div class="duel">
         <span>Pari « tout reste comme aujourd'hui »</span><span class="bar"><i style="width:${(t.naive_error / max) * 100}%"></i></span><b>${num1(t.naive_error)}</b>
         <span>Notre méthode</span><span class="bar"><i class="ours" style="width:${(t.model_error / max) * 100}%"></i></span><b>${num1(t.model_error)}</b>
@@ -661,3 +683,58 @@ score()
 scenarioMethod()
 earlySignal()
 pouls()
+
+// ---- le guide : l'explorateur traverse un monde par rubrique, au fil de la lecture ----
+const guide = { canvas: $('guide-canvas'), p: 0, frame: 0, lastY: scrollY, segs: [] }
+const gctx = guide.canvas.getContext('2d')
+function measureGuide() {
+  // pixels carrés : la hauteur fixe l'échelle, la largeur suit l'écran
+  const c = guide.canvas
+  const scale = Math.max(1, Math.round(c.clientHeight / 26))
+  const w = Math.max(80, Math.round(c.clientWidth / scale))
+  if (c.width !== w) c.width = w
+  const max = Math.max(1, document.documentElement.scrollHeight - innerHeight)
+  const ids = ['explorer', 'registre', 'ia-aujourdhui', 'fiabilite']
+  guide.segs = segments(ids.map((id) => ({ id, top: $(id).getBoundingClientRect().top + scrollY - innerHeight * 0.3 })), max)
+  guide.max = max
+}
+function companion() {
+  const group = DEF.get(state.scenario)?.group
+  return group === 'Crise' ? 'pluie' : state.scenario?.startsWith('ia') ? 'robot' : null
+}
+function drawGuideNow() {
+  drawGuide(gctx, { p: guide.p, frame: guide.frame, companion: companion(), night: colors.night, segs: guide.segs })
+  $('to-top').classList.toggle('on', scrollY > innerHeight)
+}
+let guideTick = false
+addEventListener('scroll', () => {
+  if (guideTick) return
+  guideTick = true
+  requestAnimationFrame(() => {
+    guideTick = false
+    guide.p = scrollY / guide.max
+    // un pas toutes les 24 px défilés ; immobile si l'utilisateur a demandé moins d'animations
+    if (!reduceMotion) guide.frame = Math.floor(scrollY / 24)
+    drawGuideNow()
+  })
+}, { passive: true })
+addEventListener('resize', () => {
+  measureGuide()
+  drawGuideNow()
+})
+new ResizeObserver(() => {
+  measureGuide()
+  drawGuideNow()
+}).observe(document.body)
+guide.canvas.addEventListener('click', (e) => {
+  const r = guide.canvas.getBoundingClientRect()
+  scrollTo({ top: ((e.clientX - r.left) / r.width) * guide.max, behavior: reduceMotion ? 'auto' : 'smooth' })
+})
+$('to-top').addEventListener('click', () => {
+  scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
+  $('q').focus({ preventScroll: true })
+})
+measureGuide()
+guide.p = scrollY / guide.max
+drawGuideNow()
+

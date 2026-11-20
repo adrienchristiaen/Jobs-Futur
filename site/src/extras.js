@@ -104,7 +104,7 @@ const AI = {
   low: "<b>Peu exposé à l'IA</b> : l'essentiel du travail reste hors de portée des IA actuelles.",
 }
 
-const signed = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x * 100))} %`
+const signed = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x * 100))}\u202f%`
 
 // Écart des scénarios IA à aujourd'hui, à une année donnée : du plus bas au plus haut.
 export function aiRange(family, year) {

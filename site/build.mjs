@@ -1,7 +1,7 @@
 // Assemble la page en un seul fichier : CSS, modules JS (dans l'ordre des dépendances) et données.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 
-const ORDER = ['text', 'format', 'search', 'chart', 'curve', 'scene', 'scenario', 'extras', 'app']
+const ORDER = ['text', 'format', 'search', 'chart', 'curve', 'scene', 'guide', 'scenario', 'extras', 'app']
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8')
 
 const script = ORDER.map((name) =>
@@ -17,7 +17,9 @@ const LOADER = `async function loadSiteData() {
     if (!r.ok) throw new Error(r.status)
     return await r.json()
   } catch (e) {
-    document.getElementById('sheet').innerHTML = '<p>Les données n’ont pas pu être chargées. Recharge la page.</p>'
+    const sheet = document.getElementById('sheet')
+    sheet.removeAttribute('aria-busy')
+    sheet.innerHTML = '<div class="load-error" role="alert"><p><b>Les données n’ont pas pu être chargées.</b> La connexion a peut-être coupé.</p><button type="button" onclick="location.reload()">Réessayer</button></div>'
     throw e
   }
 }`

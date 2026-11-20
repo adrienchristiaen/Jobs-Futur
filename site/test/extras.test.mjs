@@ -113,8 +113,8 @@ test('AI range spans the AI scenarios only', () => {
 test('essentials show the AI range next to the trend', () => {
   const html = essentialsHtml({ v: { kind: 'up', year: 2035 }, ai: { lo: -0.24, hi: 0.08 }, trend: 0.18 }, esc)
   assert.match(html, /Avec l'IA/)
-  assert.match(html, /entre −24 % et \+8 %/)
-  assert.match(html, /\+18 %/)
+  assert.match(html, /entre −24\u202f% et \+8\u202f%/)
+  assert.match(html, /\+18\u202f%/)
 })
 
 test('fragile families say why', () => {

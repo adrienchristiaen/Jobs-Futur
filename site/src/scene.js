@@ -44,11 +44,11 @@ const SPRITE_COLORS = {
   y: '#f2c94c', g: '#5a5f73', p: '#7a4fb8', v: '#2f8f5b',
 }
 
-export function drawSprite(ctx, rows, x0, y0, scale = 1) {
+export function drawSprite(ctx, rows, x0, y0, scale = 1, extra = {}) {
   rows.forEach((row, y) => {
     ;[...row].forEach((c, x) => {
       if (c === '.') return
-      ctx.fillStyle = SPRITE_COLORS[c]
+      ctx.fillStyle = extra[c] || SPRITE_COLORS[c]
       ctx.fillRect(x0 + x * scale, y0 + y * scale, scale, scale)
     })
   })

@@ -16,6 +16,7 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#explorer">Aller au contenu</a>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#explorer"><canvas id="logo" width="12" height="17" aria-hidden="true"></canvas>Futurs des métiers</a>
@@ -26,7 +27,7 @@
   </div>
 </header>
 
-<main>
+<main id="contenu">
 <section class="band" id="explorer-band">
   <div class="wrap">
     <div class="intro">
@@ -67,7 +68,7 @@
           <p class="hint">Le sol du paysage suit le nombre d'emplois ; la brume, c'est l'incertitude.</p>
         </div>
       </div>
-      <article class="sheet" id="sheet" aria-labelledby="sheet-title"></article>
+      <article class="sheet" id="sheet" aria-labelledby="sheet-title" aria-busy="true"><p class="loading"><span class="loading-bar" aria-hidden="true"><i></i></span>Chargement des données de 86 familles de métiers…</p></article>
     </div>
   </div>
 </section>
@@ -198,6 +199,11 @@
   </div>
 </section>
 </main>
+
+<div class="guide" id="guide">
+  <canvas id="guide-canvas" width="320" height="26" aria-hidden="true" title="Ta progression dans la page : clique pour y aller"></canvas>
+  <button type="button" id="to-top" class="to-top" aria-label="Revenir en haut de la page"><svg viewBox="0 0 8 8" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 1h2v1h1v1h1v1H5v3H3V4H1V3h1V2h1z" fill="currentColor"/></svg></button>
+</div>
 
 <footer class="band">
   <div class="wrap">
