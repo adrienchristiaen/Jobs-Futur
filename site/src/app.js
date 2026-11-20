@@ -113,6 +113,7 @@ function sheet(f) {
     </div>
     ${exposureBlock(f)}
     ${whatIfBlock(f)}
+    ${pathwaysBlock(f)}
     <div class="fig chart" id="chart"></div>
     <p class="legend"><i class="l-hist"></i>observé <i class="l-proj"></i>projection <i class="l-band"></i>fourchette à 80 %<span id="legend-scen"></span></p>
     ${f.keywords.length ? `<details><summary>Les ${f.keywords.length} métiers regroupés ici</summary><ul class="kw">${f.keywords.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></details>` : ''}
@@ -133,6 +134,25 @@ function exposureBlock(f) {
     <p>${pct(e.public_share)} de ces emplois sont dans l'administration, l'enseignement, la santé ou l'action sociale, donc sensibles aux budgets publics.</p>
   </div>`
 }
+function pathwaysBlock(f) {
+  if (!f.pathways?.length) return ''
+  const rows = f.pathways.map((p) => {
+    const g = BY_CODE.get(p.code)
+    if (!g) return ''
+    const v = verdict(g)
+    const lvl = g.exposure ? exposureLevel(g.exposure) : null
+    return `<li><button type="button" class="path-btn" data-code="${g.code}">
+      <span class="path-name">${esc(g.label)}</span>
+      <span class="path-meta"><span class="v-${v.kind}">${fmtChange(v.now, v.central)} d'ici ${v.year}</span>${lvl ? ` · IA : ${lvl.label.toLowerCase()}${p.less_exposed ? ' <em class="chip ok">moins exposé</em>' : ''}` : ''}</span>
+    </button></li>`
+  }).join('')
+  return `<section class="paths" aria-labelledby="paths-t">
+    <h3 id="paths-t">Passerelles vers des métiers voisins</h3>
+    <p class="small">Les familles vers lesquelles France Travail juge les mobilités accessibles depuis ce métier, des plus fréquentes aux moins fréquentes.</p>
+    <ul>${rows}</ul>
+  </section>`
+}
+
 function whatIfBlock(f) {
   if (!f.scenarios || !DEFS.length) return ''
   const groups = [...new Set(DEFS.map((d) => d.group))]
@@ -159,6 +179,8 @@ function renderScenario() {
   draw()
 }
 $('sheet').addEventListener('click', (e) => {
+  const path = e.target.closest('.path-btn')
+  if (path) return select(path.dataset.code, { scroll: true })
   const b = e.target.closest('.scen-btn')
   if (!b) return
   state.scenario = state.scenario === b.dataset.scen ? null : b.dataset.scen
