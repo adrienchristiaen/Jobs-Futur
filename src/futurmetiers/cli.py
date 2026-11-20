@@ -14,6 +14,11 @@ from pathlib import Path
 
 from futurmetiers.adapters.csv_source import CsvEmploymentSource
 from futurmetiers.adapters.dares_fap import LEVELS, DaresFormatError, extract_level, read_dares_xlsx
+from futurmetiers.adapters.dares_fap2009 import (
+    Fap2009FormatError,
+    extract_fap2009,
+    read_fap2009_xls,
+)
 from futurmetiers.adapters.preregistration import NotPreregisteredError, check_preregistered
 from futurmetiers.domain.backtest import BacktestResult, run_backtest
 from futurmetiers.domain.baselines import (
@@ -81,11 +86,13 @@ def _parser() -> argparse.ArgumentParser:
     cv.add_argument("--xlsx", type=Path, required=True)
     cv.add_argument("--level", choices=sorted(LEVELS), default="fap86")
     cv.add_argument("--out", type=Path, required=True)
+    old = sub.add_parser("convert-dares-fap2009", help="convertir les séries FAP 2009 d'époque")
+    old.add_argument("--xls", type=Path, required=True)
+    old.add_argument("--out", type=Path, required=True)
     return parser
 
 
-def _convert_dares(xlsx: Path, level: str, out: Path) -> int:
-    records = extract_level(read_dares_xlsx(xlsx), level)
+def _write_records(records: list[tuple[str, int, float]], out: Path, label: str) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
@@ -93,8 +100,12 @@ def _convert_dares(xlsx: Path, level: str, out: Path) -> int:
         writer.writerows(records)
     years = sorted({year for _, year, _ in records})
     codes = {code for code, _, _ in records}
-    print(f"{len(codes)} familles ({level}), {years[0]}–{years[-1]}, écrit dans {out}")
+    print(f"{len(codes)} familles ({label}), {years[0]}–{years[-1]}, écrit dans {out}")
     return 0
+
+
+def _convert_dares(xlsx: Path, level: str, out: Path) -> int:
+    return _write_records(extract_level(read_dares_xlsx(xlsx), level), out, level)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -103,6 +114,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             return _convert_dares(args.xlsx, args.level, args.out)
         except (DaresFormatError, ValueError, OSError) as exc:
+            print(f"Erreur : {exc}", file=sys.stderr)
+            return 2
+    if args.command == "convert-dares-fap2009":
+        try:
+            return _write_records(extract_fap2009(read_fap2009_xls(args.xls)), args.out, "fap2009")
+        except (Fap2009FormatError, ValueError, OSError) as exc:
             print(f"Erreur : {exc}", file=sys.stderr)
             return 2
     try:
