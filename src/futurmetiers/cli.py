@@ -100,6 +100,9 @@ def _parser() -> argparse.ArgumentParser:
     site.add_argument("--rome-fap", type=Path, help="Dares, table ROME → FAP 2021 (CSV)")
     site.add_argument("--rome-dir", type=Path, help="dossier ROME 4.0 (mobilités et codes)")
     site.add_argument(
+        "--titles-out", type=Path, help="index des intitulés de métiers (ROME) pour la recherche"
+    )
+    site.add_argument(
         "--survey", type=Path, help="dossier des fichiers détail de l'enquête Emploi (yAAAA/)"
     )
     old = sub.add_parser("convert-dares-fap2009", help="convertir les séries FAP 2009 d'époque")
@@ -159,6 +162,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        if args.titles_out and args.rome_dir and args.rome_fap:
+            from futurmetiers.adapters.rome import build_title_index
+
+            titles = build_title_index(args.rome_dir / "rome_appellations_v462.csv", args.rome_fap)
+            args.titles_out.write_text(
+                json.dumps(titles, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+            )
+            print(f"{len(titles)} intitulés de métiers dans {args.titles_out}")
         print(f"{len(data['families'])} métiers exportés dans {args.out}")  # type: ignore[arg-type]
         return 0
     if args.command == "convert-dares-fap2009":

@@ -47,3 +47,35 @@ export function searchFamilies(families, query, limit = 6) {
   const size = (f) => f.history.at(-1)[1]
   return results.sort((a, b) => b.score - a.score || size(b.family) - size(a.family)).slice(0, limit)
 }
+
+// Équivalences français ↔ anglais pour les intitulés de poste (le ROME mêle les deux).
+export const SYNONYMS = {
+  ingenieur: ['engineer'], engineer: ['ingenieur'],
+  developpeur: ['developer'], developpeuse: ['developer'], developer: ['developpeur', 'developpeuse'],
+  analyste: ['analyst'], analyst: ['analyste'],
+  scientifique: ['scientist'], scientist: ['scientifique'],
+  architecte: ['architect'], architect: ['architecte'],
+  chef: ['lead', 'manager'], manager: ['chef', 'responsable'], responsable: ['manager'],
+}
+
+function variants(term) {
+  return [term, ...(SYNONYMS[term] || [])]
+}
+
+// Recherche parmi les ~14 000 intitulés de métiers du ROME (France Travail) : [libellé, famille].
+export function searchTitles(titles, query, limit = 5) {
+  const terms = tokens(query).filter((t) => !STOP_WORDS.has(t))
+  if (!terms.length) return []
+  const q = terms.join(' ')
+  const hits = []
+  for (const [label, code] of titles) {
+    const words = tokens(label)
+    if (!terms.every((t) => variants(t).some((v) => words.some((w) => wordMatches(v, w))))) continue
+    const norm = words.join(' ')
+    const exact = norm === q || norm.startsWith(q + ' ') ? 0 : 1
+    hits.push({ label, code, rank: [exact, words.length, label.length] })
+  }
+  hits.sort((a, b) => a.rank[0] - b.rank[0] || a.rank[1] - b.rank[1] || a.rank[2] - b.rank[2])
+  const seen = new Set()
+  return hits.filter((h) => !seen.has(h.label) && seen.add(h.label)).slice(0, limit)
+}

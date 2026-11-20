@@ -200,3 +200,6 @@ footer code{overflow-wrap:anywhere;font-size:12.5px}
 .path-name{font-weight:500}
 .path-meta{font-size:14px;color:var(--muted)}
 .chip.ok{color:var(--up)}
+#suggest button small{display:block;font:13px var(--text);color:var(--muted)}
+#suggest button.fam::before{content:"◆ "}
+.searched{margin:0;padding:8px 10px;background:var(--bg);border-left:4px solid var(--accent)}

@@ -42,3 +42,31 @@ test('empty or unknown queries give no result', () => {
   assert.deepEqual(searchFamilies(families, '   '), [])
   assert.deepEqual(searchFamilies(families, 'zzzz'), [])
 })
+
+import { searchTitles } from '../src/search.js'
+
+const TITLES = [
+  ['Data engineer', 'M2X'],
+  ['Big data engineer', 'M2X'],
+  ['UX - UI Designer', 'U1X'],
+  ['Designer', 'U1X'],
+  ['Infirmier / Infirmière anesthésiste', 'V1X'],
+  ['Infirmier / Infirmière', 'V1X'],
+  ['Développeur / Développeuse web', 'M1X'],
+]
+
+test('job titles are found in French or English wording', () => {
+  assert.equal(searchTitles(TITLES, 'data ingénieur')[0].label, 'Data engineer')
+  assert.equal(searchTitles(TITLES, 'data engineer')[0].label, 'Data engineer')
+  assert.equal(searchTitles(TITLES, 'ux designer')[0].label, 'UX - UI Designer')
+  assert.equal(searchTitles(TITLES, 'web developer')[0].label, 'Développeur / Développeuse web')
+})
+
+test('exact and shorter titles come first', () => {
+  assert.equal(searchTitles(TITLES, 'infirmière')[0].label, 'Infirmier / Infirmière')
+  assert.equal(searchTitles(TITLES, 'designer')[0].label, 'Designer')
+})
+
+test('titles carry their family code', () => {
+  assert.equal(searchTitles(TITLES, 'data engineer')[0].code, 'M2X')
+})

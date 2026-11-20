@@ -43,3 +43,39 @@ def read_mobilities(mobility: Path, codes: Path) -> list[tuple[str, str]]:
             if a != b:
                 seen[(a, b)]
     return list(seen)
+
+
+def _rome_by_level(path: Path) -> dict[str, dict[int, str]]:
+    levels: dict[str, dict[int, str]] = defaultdict(dict)
+    with path.open(encoding="cp1252", newline="") as handle:
+        for r in csv.DictReader(handle, delimiter=";"):
+            if r["ROME"].strip() and r["FAP341"].strip():
+                levels[r["ROME"].strip()][int(r["Qualif"])] = r["FAP341"].strip()[:3]
+    return levels
+
+
+CADRE_LEVEL = 9  # Q_9 : ingénieurs ou cadres (table Dares)
+
+
+def build_title_index(titles: Path, rome_fap: Path) -> list[list[str]]:
+    """Intitulés de métiers du ROME (sans les « peu usités ») → famille FAP 86.
+
+    Un intitulé de cadre prend la famille du niveau « ingénieurs ou cadres » de sa fiche ;
+    les autres prennent la famille la plus fréquente parmi les autres niveaux."""
+    levels = _rome_by_level(rome_fap)
+    index: dict[tuple[str, str], None] = {}
+    with titles.open(encoding="utf-8", newline="") as handle:
+        for r in csv.DictReader(handle):
+            if r["peu_usite"].strip() == "O":
+                continue
+            rome = r["code_rome_parent"].strip() or r["code_rome"].strip()
+            by_level = levels.get(rome)
+            if not by_level:
+                continue
+            if r["emploi_cadre"].strip() == "O" and CADRE_LEVEL in by_level:
+                fap = by_level[CADRE_LEVEL]
+            else:
+                others = [f for q, f in sorted(by_level.items()) if q != CADRE_LEVEL]
+                fap = max(set(others), key=others.count) if others else by_level[CADRE_LEVEL]
+            index[(r["libelle_appellation_court"].strip(), fap)] = None
+    return [[label, fap] for label, fap in index]

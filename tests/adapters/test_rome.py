@@ -32,3 +32,26 @@ def test_mobilities_are_mapped_to_parent_sheets(tmp_path: Path) -> None:
     )
     # A1102 → A1101 devient une boucle sur la même fiche parente : écartée
     assert read_mobilities(mob, codes) == [("A1101", "B1101")]
+
+
+def test_job_titles_go_to_the_family_matching_their_level(tmp_path: Path) -> None:
+    from futurmetiers.adapters.rome import build_title_index
+
+    table = tmp_path / "t.csv"
+    lines = ["ROME;Intitule_ROME;Qualif;FAP341;Intitule_FAP341"]
+    lines += [f"M1802;Expertise SI;{q};M1X81a;Techniciens" for q in range(9)]
+    lines += ["M1802;Expertise SI;9;M2X93;Ingénieurs"]
+    table.write_bytes("\r\n".join(lines).encode("cp1252"))
+    titles = tmp_path / "a.csv"
+    titles.write_text(
+        '"code_ogr","libelle_appellation_long","libelle_appellation_court","code_rome",'
+        '"transition_eco","transition_num","transition_demo","emploi_reglemente","emploi_cadre",'
+        '"classification","origine","code_rome_parent","peu_usite"\n'
+        '"1","Data engineer","Data engineer","M1811","","","","","O","","","M1802","N"\n'
+        '"2","Technicien support","Technicien support","M1802","","","","","","","","M1802","N"\n'
+        '"3","Vieux métier","Vieux métier","M1802","","","","","","","","M1802","O"\n'
+        '"4","Inconnu","Inconnu","Z9999","","","","","","","","Z9999","N"\n',
+        encoding="utf-8",
+    )
+    index = build_title_index(titles, table)
+    assert index == [["Data engineer", "M2X"], ["Technicien support", "M1X"]]

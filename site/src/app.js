@@ -1,5 +1,5 @@
 // Câblage de la page : état, rendu des sections, événements.
-import { searchFamilies } from './search.js'
+import { searchFamilies, searchTitles } from './search.js'
 import { fmtChange, fmtInt, fmtShare, verdict } from './format.js'
 import { chartSvg, signalSvg } from './chart.js'
 import { exposureLevel, scenarioSummary } from './scenario.js'
@@ -100,6 +100,7 @@ function sheet(f) {
     <div class="fig-n"><b>${fmtShare(f.young_share)}</b><span>ont moins de 30 ans</span></div>`
   $('sheet').innerHTML = `
     <p class="domain">${esc(domain)}</p>
+    ${state.title ? `<p class="searched">Tu cherchais <b>${esc(state.title)}</b> : ce métier fait partie de la famille ci-dessous, suivie par la Dares.</p>` : ''}
     <h2 id="sheet-title">${esc(f.label)}</h2>
     <div class="say v-${v.kind}">
       <canvas width="12" height="12" class="sage" aria-hidden="true"></canvas>
@@ -201,10 +202,11 @@ function drawChart() {
   render()
 }
 
-function select(code, { scroll = false } = {}) {
+function select(code, { scroll = false, title = null } = {}) {
   const f = BY_CODE.get(code)
   if (!f) return
   state.code = code
+  state.title = title
   state.terrain = terrain(f, SCENE_W, { top: 52, bottom: SCENE_H - 12 })
   $('q').value = ''
   $('suggest').innerHTML = ''
@@ -216,23 +218,49 @@ function select(code, { scroll = false } = {}) {
   if (scroll) $('explorer').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })
 }
 
-// ---- recherche ----
+// ---- recherche : intitulés de métiers (ROME, chargés à la demande) puis familles ----
+let TITLES = []
+let titlesLoading = null
+function loadTitles() {
+  titlesLoading ??= fetch('search-index.json')
+    .then((r) => (r.ok ? r.json() : []))
+    .then((t) => {
+      TITLES = t
+      suggest()
+    })
+    .catch(() => {})
+  return titlesLoading
+}
+function matches(q) {
+  const titles = searchTitles(TITLES, q, 5).filter((t) => BY_CODE.has(t.code))
+  const families = searchFamilies(FAMILIES, q, titles.length ? 3 : 6)
+  return { titles, families }
+}
 function suggest() {
   const q = $('q').value
-  const results = searchFamilies(FAMILIES, q)
-  $('suggest').innerHTML = q.trim() && !results.length
+  if (!q.trim()) return ($('suggest').innerHTML = '')
+  const { titles, families } = matches(q)
+  $('suggest').innerHTML = !titles.length && !families.length
     ? `<li class="empty">Aucun métier trouvé. Essaie un mot plus court, ou parcours le registre plus bas.</li>`
-    : results.map((r) => `<li><button type="button" data-code="${r.family.code}">${esc(r.family.label)}</button></li>`).join('')
+    : [
+        ...titles.map((t) => `<li><button type="button" data-code="${t.code}" data-title="${esc(t.label)}">${esc(t.label)}<small>${esc(BY_CODE.get(t.code).label)}</small></button></li>`),
+        ...families.map((r) => `<li><button type="button" class="fam" data-code="${r.family.code}">${esc(r.family.label)}<small>famille de métiers</small></button></li>`),
+      ].join('')
 }
-$('q').addEventListener('input', suggest)
+$('q').addEventListener('focus', loadTitles)
+$('q').addEventListener('input', () => {
+  loadTitles()
+  suggest()
+})
 $('suggest').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-code]')
-  if (b) select(b.dataset.code)
+  if (b) select(b.dataset.code, { title: b.dataset.title || null })
 })
 $('search-form').addEventListener('submit', (e) => {
   e.preventDefault()
-  const first = searchFamilies(FAMILIES, $('q').value)[0]
-  if (first) select(first.family.code)
+  const { titles, families } = matches($('q').value)
+  if (titles[0]) select(titles[0].code, { title: titles[0].label })
+  else if (families[0]) select(families[0].family.code)
 })
 for (const b of document.querySelectorAll('.presets button')) b.addEventListener('click', () => select(b.dataset.code))
 
