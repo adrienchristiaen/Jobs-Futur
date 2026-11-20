@@ -60,18 +60,18 @@ ${label(endYear, lower, 'bas', 'band-t')}
 
 // Signal précoce : écart trimestriel (jeunes exposés vs peu exposés), plage habituelle d'avant
 // ChatGPT et repère de fin 2022.
-export function signalSvg(series, range, W, H) {
+export function signalSvg(series, range, W, H, { cutAt = '2023T1', yearStart = 'T1', label = 'Écart trimestriel de la part des jeunes, métiers exposés contre peu exposés' } = {}) {
   const m = { l: 52, r: 14, t: 16, b: 30 }
   const vals = [...series.map((p) => p[1]), range.min, range.max, 0]
   const lim = Math.max(0.15, ...vals.map(Math.abs)) * 1.1
   const x = scaleLinear([0, series.length - 1], [m.l, W - m.r])
   const y = scaleLinear([-lim, lim], [H - m.b, m.t])
-  const cut = series.findIndex((p) => p[0] >= '2023T1')
+  const cut = series.findIndex((p) => p[0] >= cutAt)
   const xCut = (x(cut - 1) + x(cut)) / 2
   const pct = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v * 100))} %`
   const ticks = [-0.1, 0, 0.1].filter((t) => Math.abs(t) < lim)
-  const years = series.map((p, i) => [p[0], i]).filter(([t]) => t.endsWith('T1'))
-  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Écart trimestriel de la part des jeunes, métiers exposés contre peu exposés">
+  const years = series.map((p, i) => [p[0], i]).filter(([t]) => t.endsWith(yearStart))
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${label}">
 <rect x="${m.l}" y="${y(range.max)}" width="${W - m.l - m.r}" height="${y(range.min) - y(range.max)}" class="sig-band"/>
 ${ticks.map((t) => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" class="grid"/><text x="${m.l - 8}" y="${y(t) + 4}" text-anchor="end" class="yt">${pct(t)}</text>`).join('')}
 ${years.map(([t, i]) => `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : 'middle'}" class="xt">${t.slice(0, 4)}</text>`).join('')}

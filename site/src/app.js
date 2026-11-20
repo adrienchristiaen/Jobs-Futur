@@ -114,6 +114,7 @@ function sheet(f) {
     </div>
     ${exposureBlock(f)}
     ${whatIfBlock(f)}
+    ${postingsBlock(f)}
     ${pathwaysBlock(f)}
     <div class="fig chart" id="chart"></div>
     <p class="legend"><i class="l-hist"></i>observé <i class="l-proj"></i>projection <i class="l-band"></i>fourchette à 80 %<span id="legend-scen"></span></p>
@@ -135,6 +136,70 @@ function exposureBlock(f) {
     <p>${pct(e.public_share)} de ces emplois sont dans l'administration, l'enseignement, la santé ou l'action sociale, donc sensibles aux budgets publics.</p>
   </div>`
 }
+// ---- offres d'emploi (Indeed) ----
+const CAT_FR = {
+  Accounting: 'Comptabilité', 'Administrative Assistance': 'Assistanat administratif', 'Agriculture & Forestry': 'Agriculture et forêt',
+  'Arts & Entertainment': 'Arts et spectacles', 'Banking & Finance': 'Banque et finance', 'Beauty & Wellness': 'Beauté et bien-être',
+  Childcare: "Garde d'enfants", 'Cleaning & Sanitation': 'Nettoyage', Construction: 'Bâtiment', 'Customer Service': 'Service client',
+  'Education & Instruction': 'Enseignement', 'Food Preparation & Service': 'Restauration', 'Human Resources': 'Ressources humaines',
+  'IT Infrastructure, Operations & Support': 'Informatique : infrastructure et support', 'IT Systems & Solutions': 'Informatique : systèmes et solutions',
+  'Industrial Engineering': 'Ingénierie industrielle', 'Installation & Maintenance': 'Installation et maintenance', Insurance: 'Assurance',
+  Legal: 'Juridique', 'Loading & Stocking': 'Manutention et stockage', 'Logistic Support': 'Logistique', Management: 'Management',
+  Marketing: 'Marketing', 'Media & Communications': 'Médias et communication', Nursing: 'Soins infirmiers', Pharmacy: 'Pharmacie',
+  'Physicians & Surgeons': 'Médecins et chirurgiens', 'Production & Manufacturing': 'Production industrielle', 'Project Management': 'Gestion de projet',
+  'Real Estate': 'Immobilier', Retail: 'Commerce de détail', Sales: 'Vente', 'Security & Public Safety': 'Sécurité', 'Software Development': 'Développement logiciel',
+}
+const catFr = (c) => CAT_FR[c] || c
+const pctSigned = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v * 100))}\u202f%`
+const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+const monthFr = (m) => `${MONTHS[+m.slice(5) - 1]} ${m.slice(0, 4)}`
+
+function postingsBlock(f) {
+  const p = DATA.meta.postings
+  if (!p || !f.postings?.length) return ''
+  const rows = f.postings.map((c) => `<li>${esc(catFr(c.category))} : <b>${pctSigned(c.change)}</b></li>`).join('')
+  return `<section class="block" aria-labelledby="offres-t">
+    <h3 id="offres-t">Offres d'emploi depuis ChatGPT</h3>
+    <p>Évolution des offres en ligne entre ${monthFr(p.reference)} et ${monthFr(p.last_month)} :</p>
+    <ul>${rows}</ul>
+    <p class="small">Toutes catégories confondues : ${pctSigned(p.market_change)}. Les offres ne sont pas l'emploi : elles reculent aussi avec les taux d'intérêt et la conjoncture. Source : Indeed Hiring Lab.</p>
+  </section>`
+}
+
+function pouls() {
+  const p = DATA.meta.postings
+  if (!p) {
+    $('pouls').hidden = true
+    return
+  }
+  const r = p.reading
+  const titles = {
+    aucun: "Offres d'emploi : pas d'écart net lié à l'IA en 2026",
+    signal: "Offres d'emploi : les métiers exposés à l'IA reculent plus vite",
+    inverse: "Offres d'emploi : les métiers exposés à l'IA résistent mieux",
+  }
+  $('pouls-title').textContent = titles[r.verdict]
+  const g = p.group_change
+  const more = g.exposed < g.less_exposed ? 'un peu plus' : 'un peu moins'
+  const past = p.gaps.filter(([m, v]) => m > p.reference && m < p.gaps.at(-12)[0] && v < r.pre_low)
+  const recent = r.verdict === 'aucun'
+    ? `Sur les 12 derniers mois, l'écart reste dans la plage d'avant ChatGPT : selon la règle fixée à l'avance, ce n'est pas un signal net.`
+    : `Sur les 12 derniers mois, l'écart sort de la plage d'avant ChatGPT ${r.verdict === 'signal' ? r.months_below : r.months_above} fois : selon la règle fixée à l'avance, c'est un signal.`
+  $('pouls-lead').textContent = [
+    `Entre ${monthFr(p.reference)} et ${monthFr(p.last_month)}, les offres en ligne ont baissé de ${Math.abs(Math.round(p.market_change * 100))} % en moyenne, ${more} dans les catégories exposées à l'IA (${pctSigned(g.exposed)}) que dans les autres (${pctSigned(g.less_exposed)}).`,
+    past.length ? `Entre ${monthFr(past[0][0])} et ${monthFr(past.at(-1)[0])}, l'écart est passé ${past.length} mois sous la plage habituelle, puis y est revenu.` : '',
+    recent,
+  ].filter(Boolean).join(' ')
+  $('pouls-limits').textContent = "Limites : la plage de référence ne couvre que 2022, encore marquée par la reprise post-COVID. Les catégories d'Indeed ne recoupent qu'à peu près les familles de la Dares. Et l'IA peut changer le contenu des offres sans en changer le nombre."
+  $('pouls-map').innerHTML = p.categories.map((c) => `<li>${esc(catFr(c.category))} → ${c.families.length ? c.families.map((code) => esc(BY_CODE.get(code)?.label || code)).join(', ') : `<i>non rattachée</i>`}</li>`).join('')
+  const box = $('pouls-chart')
+  const render = () => {
+    box.innerHTML = signalSvg(p.gaps, { min: r.pre_low, max: r.pre_high }, box.clientWidth, box.clientHeight, { cutAt: '2022-12', yearStart: '-01', label: "Écart mensuel d'évolution sur un an des offres, catégories exposées contre moins exposées" })
+  }
+  new ResizeObserver(render).observe(box)
+  render()
+}
+
 function pathwaysBlock(f) {
   if (!f.pathways?.length) return ''
   const rows = f.pathways.map((p) => {
@@ -419,3 +484,4 @@ registrySummary()
 score()
 scenarioMethod()
 earlySignal()
+pouls()

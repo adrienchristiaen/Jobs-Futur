@@ -17,7 +17,7 @@
     <a class="brand" href="#explorer"><canvas id="logo" width="12" height="17" aria-hidden="true"></canvas>Futurs des métiers</a>
     <span class="status">Méthode en cours de validation</span>
     <nav aria-label="Sections">
-      <a href="#explorer">Explorer</a><a href="#registre">Registre</a><a href="#signaux">Signaux</a><a href="#score">Notre score</a><a href="#methode">Méthode</a>
+      <a href="#explorer">Explorer</a><a href="#registre">Registre</a><a href="#pouls">Offres</a><a href="#signaux">Signaux</a><a href="#score">Notre score</a><a href="#methode">Méthode</a>
     </nav>
   </div>
 </header>
@@ -87,6 +87,24 @@
     </div>
     <div class="reg-head" aria-hidden="true"><span>Métier</span><span>Emplois 2024</span><span>Baisse · hausse</span><span>2030</span></div>
     <ul id="reg-list"></ul>
+  </div>
+</section>
+
+<section class="band" id="pouls">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="pouls-title">Le pouls de 2026 : les offres d'emploi</h2>
+      <p id="pouls-lead"></p>
+    </div>
+    <div class="sig-grid">
+      <div class="fig sig-fig" id="pouls-chart"></div>
+      <div class="sig-text">
+        <p><b>Comment lire :</b> chaque point compare, mois par mois, l'évolution sur un an des offres dans les catégories les plus exposées à l'IA et dans les moins exposées. En dessous de zéro, les offres exposées reculent plus vite. La bande grise montre les écarts de 2022, avant ChatGPT.</p>
+        <p id="pouls-limits"></p>
+        <details><summary>Correspondance des catégories Indeed vers les familles de métiers</summary><ul id="pouls-map" class="small"></ul></details>
+        <p class="small">Source : <a href="https://github.com/hiring-lab/job_postings_tracker">Indeed Hiring Lab</a>, offres en ligne France (CC BY 4.0) ; exposition OIT 2025. Correspondance faite à la main et méthode écrites avant le calcul.</p>
+      </div>
+    </div>
   </div>
 </section>
 

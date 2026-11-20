@@ -26,3 +26,11 @@ Le backtest a besoin de séries **longues** (dès les années 1980) avec une nom
 - Conserver chaque fichier brut avec sa date de téléchargement et son URL.
 - La transformation brut → CSV long doit être un script versionné et testé.
 - Ne jamais utiliser une donnée publiée après l'année d'origine pour une projection.
+
+## Offres d'emploi (Indeed Hiring Lab)
+- `job_postings_by_sector_FR.csv` : https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/FR/job_postings_by_sector_FR.csv (CC BY 4.0, mise à jour chaque semaine).
+- Correspondance vers la FAP 86 : `data/mappings/indeed_categories_fap86.csv` (versionnée, faite à la main).
+- Mise à jour seule : `python -m futurmetiers.cli update-postings --data site/data/site-data.json --indeed <csv> --indeed-map data/mappings/indeed_categories_fap86.csv` ; le workflow `pouls-hebdo.yml` le fait chaque lundi.
+
+## Intitulés de métiers (ROME 4.0, France Travail)
+- `rome_appellations_v462.csv` (référentiel des appellations) : sert à la recherche par intitulé (`--titles-out`).

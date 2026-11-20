@@ -110,3 +110,26 @@ def test_backtest_accepts_data_lag(tmp_path: Path, capsys: pytest.CaptureFixture
     out = capsys.readouterr().out
     assert "délai d'information : 1 an" in out
     assert "2009 → 2015" in out
+
+
+def test_update_postings_refreshes_existing_site_data(tmp_path: Path) -> None:
+    import json
+
+    from futurmetiers.cli import main
+
+    data = tmp_path / "d.json"
+    families = [{"code": c, "exposure": {"index": e}} for c, e in [("M2X", 0.6), ("V1X", 0.0)]]
+    data.write_text(json.dumps({"meta": {}, "families": families}), encoding="utf-8")
+    mapping = tmp_path / "m.csv"
+    mapping.write_text("categorie_indeed,familles_fap86,note\nIT,M2X,\nCare,V1X,\n")
+    rows = ["date,jobcountry,indeed_job_postings_index,variable,display_name"]
+    for y in range(2021, 2027):
+        for mo in range(1, 13):
+            rows += [f"{y}-{mo:02d}-01,FR,100,total postings,{c}" for c in ("IT", "Care")]
+    indeed = tmp_path / "i.csv"
+    indeed.write_text("\n".join(rows) + "\n")
+    args = ["update-postings", "--data", str(data), "--indeed", str(indeed)]
+    assert main([*args, "--indeed-map", str(mapping)]) == 0
+    out = json.loads(data.read_text(encoding="utf-8"))
+    assert out["meta"]["postings"]["last_month"] == "2026-12"
+    assert out["families"][0]["postings"] == [{"category": "IT", "change": 0.0}]

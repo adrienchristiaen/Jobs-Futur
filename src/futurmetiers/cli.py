@@ -7,10 +7,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any, cast
 
 from futurmetiers.adapters.csv_source import CsvEmploymentSource
 from futurmetiers.adapters.dares_fap import LEVELS, DaresFormatError, extract_level, read_dares_xlsx
@@ -99,12 +101,18 @@ def _parser() -> argparse.ArgumentParser:
     site.add_argument("--bascule", type=Path, help="Dares, matrices de bascule FAP 2009 → 2021")
     site.add_argument("--rome-fap", type=Path, help="Dares, table ROME → FAP 2021 (CSV)")
     site.add_argument("--rome-dir", type=Path, help="dossier ROME 4.0 (mobilités et codes)")
+    site.add_argument("--indeed", type=Path, help="Indeed Hiring Lab, fr_sector.csv")
+    site.add_argument("--indeed-map", type=Path, help="correspondance catégories Indeed → FAP 86")
     site.add_argument(
         "--titles-out", type=Path, help="index des intitulés de métiers (ROME) pour la recherche"
     )
     site.add_argument(
         "--survey", type=Path, help="dossier des fichiers détail de l'enquête Emploi (yAAAA/)"
     )
+    up = sub.add_parser("update-postings", help="rafraîchir le pouls des offres (hebdomadaire)")
+    up.add_argument("--data", type=Path, required=True, help="site-data.json existant")
+    up.add_argument("--indeed", type=Path, required=True)
+    up.add_argument("--indeed-map", type=Path, required=True)
     old = sub.add_parser("convert-dares-fap2009", help="convertir les séries FAP 2009 d'époque")
     old.add_argument("--xls", type=Path, required=True)
     old.add_argument("--out", type=Path, required=True)
@@ -136,8 +144,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"Erreur : {exc}", file=sys.stderr)
             return 2
     if args.command == "export-site":
-        import json
-
         from futurmetiers.site_build import build_site_data
 
         try:
@@ -161,6 +167,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"Erreur : {exc}", file=sys.stderr)
             return 2
         args.out.parent.mkdir(parents=True, exist_ok=True)
+        if args.indeed and args.indeed_map:
+            from futurmetiers.postings_build import attach_postings
+
+            attach_postings(cast("dict[str, Any]", data), args.indeed, args.indeed_map)
         args.out.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         if args.titles_out and args.rome_dir and args.rome_fap:
             from futurmetiers.adapters.rome import build_title_index
@@ -171,6 +181,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             print(f"{len(titles)} intitulés de métiers dans {args.titles_out}")
         print(f"{len(data['families'])} métiers exportés dans {args.out}")  # type: ignore[arg-type]
+        return 0
+    if args.command == "update-postings":
+        from futurmetiers.postings_build import attach_postings
+
+        data = json.loads(args.data.read_text(encoding="utf-8"))
+        attach_postings(data, args.indeed, args.indeed_map)
+        args.data.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        print(f"Offres à jour jusqu'à {data['meta']['postings']['last_month']}")
         return 0
     if args.command == "convert-dares-fap2009":
         try:

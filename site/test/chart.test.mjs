@@ -53,3 +53,10 @@ test('signal chart draws the series, the normal range and the ChatGPT marker', (
   assert.match(svg, /ChatGPT/)
   assert.ok(!svg.includes('NaN'))
 })
+
+test('signal chart also draws monthly series with a custom cut', () => {
+  const series = ['2022-11', '2022-12', '2023-01'].map((m, i) => [m, i * 0.01])
+  const svg = signalSvg(series, { min: -0.05, max: 0.05 }, 400, 200, { cutAt: '2022-12', yearStart: '-01', label: 'Offres' })
+  assert.match(svg, /aria-label="Offres"/)
+  assert.match(svg, />2023</)
+})
