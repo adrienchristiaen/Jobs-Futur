@@ -99,7 +99,7 @@ function longNote(year) {
   const h = String(Math.round((year - LAST) / 5) * 5)
   const t = DATA.meta.long_horizon?.[h === '10' || h === '15' ? h : '15']?.principale
   const pctTxt = (x) => `${Math.round(x * 100)} %`
-  const test = t ? `Testée sur le passé (horizons de ${h} ans, années 1990 à 2010), cette zone a contenu le vrai chiffre ${pctTxt(t.coverage)} des fois, et la projection a battu « rien ne change » ${t.wins} fois sur ${t.runs}.` : ''
+  const test = t ? `Testée sur le passé (horizons de ${h} ans, années 1990 à 2010), cette zone a contenu le vrai chiffre ${pctTxt(t.coverage)} des fois, et la méthode a vu plus juste que le simple pari « tout reste comme aujourd'hui » ${t.wins} fois sur ${t.runs}.` : ''
   return `<p class="long-note">Au-delà de ${LAST + 6}, la zone probable s'élargit : elle est calculée à partir des erreurs passées de la méthode. ${test} Elle couvre les aléas « normaux » du passé, pas une rupture comme l'IA : pour ça, regarde « Et si… ».</p>`
 }
 
@@ -526,10 +526,10 @@ const pct1 = (x) => `${(x * 100).toLocaleString('fr-FR', { maximumFractionDigits
 function score() {
   const why = (t) => {
     const r = []
-    if (t.wins < t.runs) r.push(`moins précise que « rien ne change » sur ${t.runs - t.wins} période${t.runs - t.wins > 1 ? 's' : ''} sur ${t.runs}`)
+    if (t.wins < t.runs) r.push(`moins juste que le pari « tout reste comme aujourd'hui » sur ${t.runs - t.wins} période${t.runs - t.wins > 1 ? 's' : ''} sur ${t.runs}`)
     if (t.rank <= 0) r.push('elle ne classe pas mieux les métiers que le hasard')
-    if (t.coverage < 0.7) r.push(`fourchettes trop étroites : la réalité est tombée dedans dans ${pct1(t.coverage)} des cas, il en fallait au moins 70 %`)
-    if (t.coverage > 0.9) r.push(`fourchettes trop larges : la réalité est tombée dedans dans ${pct1(t.coverage)} des cas`)
+    if (t.coverage < 0.7) r.push(`zone probable trop étroite : le vrai chiffre est tombé dedans ${pct1(t.coverage)} des fois, il fallait au moins 70 %`)
+    if (t.coverage > 0.9) r.push(`zone probable trop large : le vrai chiffre est tombé dedans ${pct1(t.coverage)} des fois`)
     return r
   }
   $('score-cards').innerHTML = DATA.validation.map((t) => {
@@ -539,10 +539,10 @@ function score() {
       <h3>${esc(t.name)}</h3>
       <p class="meta">${esc(t.data)} · ${t.runs === 1 ? t.periods[0].replace('→', ' → ') : `${t.runs} périodes, de ${t.periods[0].split('→')[0]} à ${t.periods.at(-1).split('→')[1]}`}</p>
       <div class="duel">
-        <span>« Rien ne change »</span><span class="bar"><i style="width:${(t.naive_error / max) * 100}%"></i></span><b>${t.naive_error.toLocaleString('fr-FR')}</b>
+        <span>Pari « tout reste comme aujourd'hui »</span><span class="bar"><i style="width:${(t.naive_error / max) * 100}%"></i></span><b>${t.naive_error.toLocaleString('fr-FR')}</b>
         <span>Notre méthode</span><span class="bar"><i class="ours" style="width:${(t.model_error / max) * 100}%"></i></span><b>${t.model_error.toLocaleString('fr-FR')}</b>
       </div>
-      <p class="small">Erreur moyenne, en points de part d'emploi (plus c'est court, mieux c'est). Meilleure ${t.wins} fois sur ${t.runs}. Réalité dans la fourchette : ${pct1(t.coverage)}.</p>
+      <p class="small">Taille de l'erreur : plus la barre est courte, mieux c'est. Notre méthode a été plus juste ${t.wins} fois sur ${t.runs}. Vrai chiffre dans la zone probable : ${pct1(t.coverage)} des fois (objectif : environ 80 %).</p>
       <p class="verdict">${t.verdict === 'GO' ? 'Réussi' : 'Raté'}${why(t).length ? ` : ${why(t).join(' ; ')}` : ''}</p>
     </article>`
   }).join('')
