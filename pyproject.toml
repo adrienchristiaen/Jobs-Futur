@@ -10,7 +10,8 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5", "mypy>=1.10"]
+dares = ["python-calamine>=0.2"]
+dev = ["pytest>=8", "ruff>=0.5", "mypy>=1.10", "openpyxl>=3.1", "python-calamine>=0.2"]
 
 [project.scripts]
 futurmetiers = "futurmetiers.cli:main"
@@ -28,8 +29,14 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "N", "RUF"]
+# Textes en français : tirets et guillemets typographiques volontaires.
+ignore = ["RUF001", "RUF002", "RUF003"]
 
 [tool.mypy]
 strict = true
 mypy_path = "src"
 packages = ["futurmetiers"]
+
+[[tool.mypy.overrides]]
+module = ["python_calamine", "openpyxl"]
+ignore_missing_imports = true

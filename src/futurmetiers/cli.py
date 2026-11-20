@@ -6,12 +6,14 @@ Codes de sortie : 0 = règle go/no-go réussie, 1 = échouée, 2 = erreur d'usag
 from __future__ import annotations
 
 import argparse
+import csv
 import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 from futurmetiers.adapters.csv_source import CsvEmploymentSource
+from futurmetiers.adapters.dares_fap import LEVELS, DaresFormatError, extract_level, read_dares_xlsx
 from futurmetiers.adapters.preregistration import NotPreregisteredError, check_preregistered
 from futurmetiers.domain.backtest import BacktestResult, run_backtest
 from futurmetiers.domain.baselines import EmpiricalBand, NaiveShareModel, TrendShareModel
@@ -33,13 +35,13 @@ def _fmt(value: float | None, pattern: str) -> str:
 
 def _table(results: Sequence[BacktestResult]) -> str:
     rows = [
-        "| modèle | origine → cible | métiers | erreur (pp) | sens juste | rang (Spearman) "
+        "| modèle | données connues → cible | métiers | erreur (pp) | sens juste | rang (Spearman) "
         "| couverture |",
         "|---|---|---|---|---|---|---|",
     ]
     for r in results:
         rows.append(
-            f"| {r.model_name} | {r.origin} → {r.target_year} | {r.n_occupations} | "
+            f"| {r.model_name} | {r.known_year} → {r.target_year} | {r.n_occupations} | "
             f"{r.sum_abs_diff_pp:.2f} | {r.direction_accuracy:.0%} | "
             f"{_fmt(r.spearman, '.2f')} | {_fmt(r.coverage, '.0%')} |"
         )
@@ -59,11 +61,40 @@ def _parser() -> argparse.ArgumentParser:
         "--holdout", action="store_true", help="test final : exige un pré-enregistrement"
     )
     bt.add_argument("--repo", type=Path, default=Path("."))
+    bt.add_argument(
+        "--data-lag",
+        type=int,
+        default=0,
+        help="années de retard de l'information (1 pour des données lissées sur 3 ans)",
+    )
+    cv = sub.add_parser("convert-dares", help="convertir le fichier Dares en CSV du moteur")
+    cv.add_argument("--xlsx", type=Path, required=True)
+    cv.add_argument("--level", choices=sorted(LEVELS), default="fap86")
+    cv.add_argument("--out", type=Path, required=True)
     return parser
+
+
+def _convert_dares(xlsx: Path, level: str, out: Path) -> int:
+    records = extract_level(read_dares_xlsx(xlsx), level)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["occupation", "year", "employment"])
+        writer.writerows(records)
+    years = sorted({year for _, year, _ in records})
+    codes = {code for code, _, _ in records}
+    print(f"{len(codes)} familles ({level}), {years[0]}–{years[-1]}, écrit dans {out}")
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if args.command == "convert-dares":
+        try:
+            return _convert_dares(args.xlsx, args.level, args.out)
+        except (DaresFormatError, ValueError, OSError) as exc:
+            print(f"Erreur : {exc}", file=sys.stderr)
+            return 2
     try:
         origins = [int(o) for o in args.origins.split(",")]
         candidate = EmpiricalBand(build_model(args.candidate), coverage=args.coverage)
@@ -74,8 +105,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             mode = "MODE EXPLORATOIRE — résultat non publiable (pas de pré-enregistrement)"
         source = CsvEmploymentSource(args.data)
         panel = source.load()
-        baseline = [run_backtest(NaiveShareModel(), panel, o, args.horizon) for o in origins]
-        scored = [run_backtest(candidate, panel, o, args.horizon) for o in origins]
+        baseline = [
+            run_backtest(NaiveShareModel(), panel, o, args.horizon, args.data_lag) for o in origins
+        ]
+        scored = [run_backtest(candidate, panel, o, args.horizon, args.data_lag) for o in origins]
     except NotPreregisteredError as exc:
         print(f"Refusé : modèle non pré-enregistré. {exc}", file=sys.stderr)
         return 2
@@ -85,7 +118,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     decision = evaluate_gate(scored, baseline, GateCriteria(coverage_target=args.coverage))
     print(mode)
-    print(f"Données : {args.data} (sha256 {source.fingerprint()})\n")
+    print(f"Données : {args.data} (sha256 {source.fingerprint()})")
+    lag = args.data_lag
+    print(
+        f"Horizon : {args.horizon} ans — délai d'information : {lag} an{'s' if lag > 1 else ''}\n"
+    )
     print(_table([*baseline, *scored]))
     dropped = sorted({o for r in scored for o in r.dropped_occupations})
     if dropped:

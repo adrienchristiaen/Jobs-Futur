@@ -19,6 +19,7 @@ def _r(
         spearman=rho,
         coverage=cov,
         dropped_occupations=(),
+        known_year=origin,
     )
 
 

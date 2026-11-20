@@ -25,6 +25,19 @@ def test_model_never_sees_the_future(trending_panel: EmploymentPanel) -> None:
     assert spy.seen_max_year == 2010
 
 
+def test_data_lag_hides_years_that_were_not_yet_known(trending_panel: EmploymentPanel) -> None:
+    """Données lissées : à l'origine 2010, la valeur 2010 contient déjà 2011."""
+    spy = SpyModel()
+    r = run_backtest(spy, trending_panel, origin=2010, horizon=5, data_lag=1)
+    assert spy.seen_max_year == 2009
+    assert (r.origin, r.target_year, r.known_year) == (2010, 2015, 2009)
+
+
+def test_negative_lag_is_rejected(trending_panel: EmploymentPanel) -> None:
+    with pytest.raises(ValueError):
+        run_backtest(NaiveShareModel(), trending_panel, origin=2010, horizon=5, data_lag=-1)
+
+
 def test_trend_beats_naive_on_trending_data(trending_panel: EmploymentPanel) -> None:
     naive = run_backtest(NaiveShareModel(), trending_panel, origin=2010, horizon=10)
     trend = run_backtest(TrendShareModel(lookback=10), trending_panel, origin=2010, horizon=10)

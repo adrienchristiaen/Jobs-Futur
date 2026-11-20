@@ -66,3 +66,45 @@ def test_holdout_refused_outside_preregistered_commit(
     )
     assert code == 2
     assert "pré-enregistr" in capsys.readouterr().err
+
+
+def test_convert_dares_writes_engine_csv(tmp_path: Path) -> None:
+    import openpyxl
+
+    from futurmetiers.adapters.csv_source import CsvEmploymentSource
+
+    xlsx = tmp_path / "dares.xlsx"
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    assert ws is not None
+    ws.append(("Année", "Code FAP", "Libellé", "Effectif"))
+    for y in (2004, 2005):
+        ws.append((y, "ENS", "ENS", 100.0))
+        ws.append((y, "A0X", "Agriculteurs", 40.0))
+        ws.append((y, "B0X", "BTP", 60.0))
+    wb.save(xlsx)
+    out = tmp_path / "panel.csv"
+    assert main(["convert-dares", "--xlsx", str(xlsx), "--level", "fap86", "--out", str(out)]) == 0
+    panel = CsvEmploymentSource(out).load()
+    assert panel.share("A0X", 2005) == pytest.approx(0.4)
+
+
+def test_backtest_accepts_data_lag(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    main(
+        [
+            "backtest",
+            "--data",
+            str(_write_trending_csv(tmp_path)),
+            "--origins",
+            "2010",
+            "--horizon",
+            "5",
+            "--candidate",
+            "trend5",
+            "--data-lag",
+            "1",
+        ]
+    )
+    out = capsys.readouterr().out
+    assert "délai d'information : 1 an" in out
+    assert "2009 → 2015" in out
