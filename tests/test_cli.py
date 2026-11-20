@@ -18,6 +18,8 @@ def _write_trending_csv(tmp_path: Path) -> Path:
 def test_build_model_names() -> None:
     assert build_model("naive").name == "naive"
     assert build_model("trend7").name == "trend7"
+    assert build_model("damped5").name == "damped5"
+    assert build_model("combo").name == "combo(naive+trend5)"
     with pytest.raises(ValueError):
         build_model("magic")
 

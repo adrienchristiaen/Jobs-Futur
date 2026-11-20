@@ -16,7 +16,13 @@ from futurmetiers.adapters.csv_source import CsvEmploymentSource
 from futurmetiers.adapters.dares_fap import LEVELS, DaresFormatError, extract_level, read_dares_xlsx
 from futurmetiers.adapters.preregistration import NotPreregisteredError, check_preregistered
 from futurmetiers.domain.backtest import BacktestResult, run_backtest
-from futurmetiers.domain.baselines import EmpiricalBand, NaiveShareModel, TrendShareModel
+from futurmetiers.domain.baselines import (
+    CombinationModel,
+    DampedTrendShareModel,
+    EmpiricalBand,
+    NaiveShareModel,
+    TrendShareModel,
+)
 from futurmetiers.domain.gate import GateCriteria, evaluate_gate
 from futurmetiers.domain.ports import ProjectionModel
 
@@ -26,7 +32,11 @@ def build_model(spec: str) -> ProjectionModel:
         return NaiveShareModel()
     if match := re.fullmatch(r"trend(\d+)", spec):
         return TrendShareModel(lookback=int(match.group(1)))
-    raise ValueError(f"modèle inconnu : {spec} (attendus : naive, trendN)")
+    if match := re.fullmatch(r"damped(\d+)", spec):
+        return DampedTrendShareModel(lookback=int(match.group(1)), phi=0.8)
+    if spec == "combo":
+        return CombinationModel((NaiveShareModel(), TrendShareModel(lookback=5)))
+    raise ValueError(f"modèle inconnu : {spec} (attendus : naive, trendN, dampedN, combo)")
 
 
 def _fmt(value: float | None, pattern: str) -> str:

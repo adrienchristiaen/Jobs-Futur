@@ -69,3 +69,63 @@ def test_band_needs_past_windows(trending_panel: EmploymentPanel) -> None:
 def test_band_rejects_bad_coverage() -> None:
     with pytest.raises(ValueError):
         EmpiricalBand(NaiveShareModel(), coverage=1.0)
+
+
+# --- Tendance amortie et combinaison -------------------------------------------------
+
+from futurmetiers.domain.baselines import CombinationModel, DampedTrendShareModel  # noqa: E402
+
+
+def test_damped_with_zero_phi_is_naive(trending_panel: EmploymentPanel) -> None:
+    history = trending_panel.until(2010)
+    damped = DampedTrendShareModel(lookback=5, phi=0.0).project(history, 2015)
+    naive = NaiveShareModel().project(history, 2015)
+    for occ in "ABC":
+        assert damped[occ].share == pytest.approx(naive[occ].share)
+
+
+def test_damped_with_unit_phi_is_trend(trending_panel: EmploymentPanel) -> None:
+    history = trending_panel.until(2010)
+    damped = DampedTrendShareModel(lookback=5, phi=1.0).project(history, 2015)
+    trend = TrendShareModel(lookback=5).project(history, 2015)
+    for occ in "ABC":
+        assert damped[occ].share == pytest.approx(trend[occ].share)
+
+
+def test_damped_lies_between_naive_and_trend(trending_panel: EmploymentPanel) -> None:
+    history = trending_panel.until(2010)
+    naive = NaiveShareModel().project(history, 2020)["A"].share
+    trend = TrendShareModel(lookback=5).project(history, 2020)["A"].share
+    damped = DampedTrendShareModel(lookback=5, phi=0.8).project(history, 2020)["A"].share
+    assert naive < damped < trend
+
+
+def test_damped_rejects_bad_phi() -> None:
+    with pytest.raises(ValueError):
+        DampedTrendShareModel(lookback=5, phi=1.2)
+
+
+def test_damped_name() -> None:
+    assert DampedTrendShareModel(lookback=5, phi=0.8).name == "damped5"
+
+
+def test_combination_of_identical_models_is_the_model(trending_panel: EmploymentPanel) -> None:
+    history = trending_panel.until(2010)
+    combo = CombinationModel((TrendShareModel(5), TrendShareModel(5))).project(history, 2015)
+    trend = TrendShareModel(5).project(history, 2015)
+    for occ in "ABC":
+        assert combo[occ].share == pytest.approx(trend[occ].share)
+
+
+def test_combination_lies_between_its_members(trending_panel: EmploymentPanel) -> None:
+    history = trending_panel.until(2010)
+    combo = CombinationModel((NaiveShareModel(), TrendShareModel(5))).project(history, 2020)
+    naive = NaiveShareModel().project(history, 2020)["A"].share
+    trend = TrendShareModel(5).project(history, 2020)["A"].share
+    assert naive < combo["A"].share < trend
+    assert sum(f.share for f in combo.values()) == pytest.approx(1.0)
+
+
+def test_combination_needs_members() -> None:
+    with pytest.raises(ValueError):
+        CombinationModel(())

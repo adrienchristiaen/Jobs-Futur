@@ -28,3 +28,14 @@ Parmi les candidats qui battent le modèle naïf sur les trois origines d'explor
 retient celui dont l'erreur moyenne est la plus faible. On le fige (tag `prereg-*`), puis on
 lance le test final une seule fois. Si aucun candidat ne bat le naïf en exploration, on ne
 lance pas le test final : on le dit, et on passe à la v2.
+
+## Résultat de l'exploration et choix (ajouté avant le test final)
+
+| candidat | erreur 2016 / 2017 / 2018 (pp) | moyenne | naïf (moyenne) |
+|---|---|---|---|
+| tendance amortie `damped5` | 10,45 / 10,17 / 10,98 | **10,53** | 11,39 |
+| combinaison `combo` | 10,46 / 10,17 / 10,98 | 10,54 | 11,39 |
+
+Les deux battent le naïf sur chaque origine. Application de la règle : **`damped5` est retenu**.
+Il est figé sous le tag `prereg-2026-11-20-damped5`, puis le test final (origine 2019 → 2024)
+est lancé une seule fois.
