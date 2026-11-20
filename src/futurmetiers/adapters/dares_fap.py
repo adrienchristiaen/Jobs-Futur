@@ -50,6 +50,19 @@ def read_dares_xlsx(path: Path) -> list[Row]:
     return [tuple(row) for row in sheet[1:] if any(cell not in (None, "") for cell in row)]
 
 
+AGE_HEADER = ("Code FAP", "Libellé", "Âge", "Période", "Pourcentage", "Effectif")
+
+
+def read_age_xlsx(path: Path) -> list[Row]:
+    """Fichier « évolution de la structure par âge »."""
+    from python_calamine import CalamineWorkbook
+
+    sheet = CalamineWorkbook.from_path(str(path)).get_sheet_by_index(0).to_python()
+    if not sheet or tuple(str(c).strip() for c in sheet[0][:6]) != AGE_HEADER:
+        raise DaresFormatError(f"en-tête inattendu : {sheet[0] if sheet else None}")
+    return [tuple(row) for row in sheet[1:]]
+
+
 def _parse(row: Row) -> tuple[int, str, float]:
     year, code, _label, value = row[:4]
     if not isinstance(year, int | float) or not isinstance(value, int | float):
@@ -92,3 +105,27 @@ def _check_exhaustive(by_year: dict[int, dict[str, float]], totals: dict[int, fl
                 f"{year} : la somme des familles s'écarte du total de {gap:.0f} "
                 f"(tolérance d'arrondi {tolerance:.0f})"
             )
+
+
+def extract_labels(rows: Sequence[Row]) -> dict[str, str]:
+    """Libellé de chaque code, tous niveaux confondus (le total « ENS » est exclu)."""
+    labels: dict[str, str] = {}
+    for row in rows:
+        code, label = str(row[1]).strip(), str(row[2]).strip()
+        if code != TOTAL_CODE:
+            labels.setdefault(code, label)
+    return labels
+
+
+AgeRow = Sequence[object]
+
+
+def extract_age_shares(rows: Sequence[AgeRow], period: str) -> dict[str, dict[str, float]]:
+    """Fichier « évolution de la structure par âge » : Code FAP | Libellé | Âge | Période |
+    Pourcentage | Effectif. Renvoie, pour une période, la part de chaque tranche d'âge."""
+    shares: dict[str, dict[str, float]] = {}
+    for row in rows:
+        code, _label, age, row_period, share = row[:5]
+        if str(row_period).strip() == period and isinstance(share, int | float):
+            shares.setdefault(str(code).strip(), {})[str(age).strip()] = float(share)
+    return shares

@@ -1,0 +1,124 @@
+"""Service applicatif : assemble les données du site à partir des fichiers Dares.
+
+Le modèle publié est EXACTEMENT celui testé (tendance amortie 5 ans, φ = 0,8, fourchette
+empirique à 80 %), et les scores de validation sont recalculés ici, pas recopiés à la main.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from datetime import date
+from pathlib import Path
+
+from futurmetiers.adapters.csv_source import CsvEmploymentSource
+from futurmetiers.adapters.dares_fap import (
+    extract_age_shares,
+    extract_labels,
+    extract_level,
+    read_age_xlsx,
+    read_dares_xlsx,
+)
+from futurmetiers.adapters.dares_fap2009 import extract_fap2009, read_fap2009_xls
+from futurmetiers.adapters.site_export import FamilyInfo, build_payload
+from futurmetiers.domain.backtest import BacktestResult, run_backtest
+from futurmetiers.domain.baselines import DampedTrendShareModel, EmpiricalBand, NaiveShareModel
+from futurmetiers.domain.gate import GateCriteria, evaluate_gate
+from futurmetiers.domain.outlook import project_outlook
+from futurmetiers.domain.panel import EmploymentPanel
+from futurmetiers.domain.ports import ProjectionModel
+
+AGE_PERIOD = "2023-2025"
+OLD_DATA = "Dares FAP 2009 (séries d'époque)"
+SENIOR, YOUNG = "55 ans et plus", "Moins de 30 ans"
+
+
+def _mean(values: Sequence[float]) -> float:
+    return sum(values) / len(values)
+
+
+def published_model() -> ProjectionModel:
+    return EmpiricalBand(DampedTrendShareModel(lookback=5, phi=0.8), coverage=0.8)
+
+
+def _validation_entry(
+    name: str, data: str, panel: EmploymentPanel, origins: Sequence[int], decisive: bool
+) -> dict[str, object]:
+    def run(model: ProjectionModel) -> list[BacktestResult]:
+        return [run_backtest(model, panel, o, 5, data_lag=1) for o in origins]
+
+    naive, model = run(NaiveShareModel()), run(published_model())
+    decision = evaluate_gate(model, naive, GateCriteria())
+    return {
+        "name": name,
+        "data": data,
+        "periods": [f"{r.known_year}→{r.target_year}" for r in model],
+        "decisive": decisive,
+        "naive_error": round(_mean([r.sum_abs_diff_pp for r in naive]), 2),
+        "model_error": round(_mean([r.sum_abs_diff_pp for r in model]), 2),
+        "wins": sum(
+            m.sum_abs_diff_pp < n.sum_abs_diff_pp for m, n in zip(model, naive, strict=True)
+        ),
+        "runs": len(model),
+        "coverage": round(_mean([r.coverage or 0.0 for r in model]), 3),
+        "direction": round(_mean([r.direction_accuracy for r in model]), 3),
+        "verdict": "GO" if decision.passed else "NO-GO",
+        "reasons": decision.reasons,
+    }
+
+
+def build_site_data(fap2021: Path, ages: Path, fap2009: Path, years: int) -> dict[str, object]:
+    rows = read_dares_xlsx(fap2021)
+    panel = EmploymentPanel.from_records(extract_level(rows, "fap86"))
+    labels = extract_labels(rows)
+    age = extract_age_shares(read_age_xlsx(ages), AGE_PERIOD)
+    codes = panel.occupations_in(max(panel.years()))
+
+    families = {
+        code: FamilyInfo(
+            label=labels[code],
+            domain=code[0],
+            keywords=tuple(
+                sorted(
+                    {lab for c, lab in labels.items() if c.startswith(code) and c != code}
+                    - {labels[code]}
+                )
+            ),
+            senior_share=age.get(code, {}).get(SENIOR),
+            young_share=age.get(code, {}).get(YOUNG),
+        )
+        for code in codes
+    }
+    old = EmploymentPanel.from_records(extract_fap2009(read_fap2009_xls(fap2009)))
+    validation = [
+        _validation_entry(
+            "Test sur données jamais vues",
+            "Dares FAP 2009 (séries d'époque)",
+            old,
+            (1995, 1996, 1997),
+            True,
+        ),
+        _validation_entry("Test final", "Dares FAP 2021 (rétropolée)", panel, (2019,), True),
+        _validation_entry(
+            "Contrôle large (indicatif)",
+            "Dares FAP 2009 (séries d'époque)",
+            old,
+            tuple(range(1995, 2009)),
+            False,
+        ),
+    ]
+    return build_payload(
+        panel=panel,
+        outlook=project_outlook(published_model(), panel, years),
+        families=families,
+        domains={c: lab for c, lab in labels.items() if len(c) == 1},
+        validation=validation,
+        meta={
+            "generated": date.today().isoformat(),
+            "model": "Tendance amortie 5 ans (φ = 0,8), fourchette empirique à 80 %",
+            "source": "Dares, Portraits statistiques des métiers (FAP 2021 et FAP 2009)",
+            "age_period": AGE_PERIOD,
+            "fingerprints": {
+                p.name: CsvEmploymentSource(p).fingerprint() for p in (fap2021, ages, fap2009)
+            },
+        },
+    )

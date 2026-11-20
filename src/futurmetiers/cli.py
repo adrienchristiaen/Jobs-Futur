@@ -86,6 +86,12 @@ def _parser() -> argparse.ArgumentParser:
     cv.add_argument("--xlsx", type=Path, required=True)
     cv.add_argument("--level", choices=sorted(LEVELS), default="fap86")
     cv.add_argument("--out", type=Path, required=True)
+    site = sub.add_parser("export-site", help="préparer le fichier de données du site")
+    site.add_argument("--fap2021", type=Path, required=True)
+    site.add_argument("--ages", type=Path, required=True)
+    site.add_argument("--fap2009", type=Path, required=True)
+    site.add_argument("--years", type=int, default=6)
+    site.add_argument("--out", type=Path, required=True)
     old = sub.add_parser("convert-dares-fap2009", help="convertir les séries FAP 2009 d'époque")
     old.add_argument("--xls", type=Path, required=True)
     old.add_argument("--out", type=Path, required=True)
@@ -116,6 +122,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         except (DaresFormatError, ValueError, OSError) as exc:
             print(f"Erreur : {exc}", file=sys.stderr)
             return 2
+    if args.command == "export-site":
+        import json
+
+        from futurmetiers.site_build import build_site_data
+
+        try:
+            data = build_site_data(args.fap2021, args.ages, args.fap2009, args.years)
+        except (DaresFormatError, Fap2009FormatError, ValueError, OSError) as exc:
+            print(f"Erreur : {exc}", file=sys.stderr)
+            return 2
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        print(f"{len(data['families'])} métiers exportés dans {args.out}")  # type: ignore[arg-type]
+        return 0
     if args.command == "convert-dares-fap2009":
         try:
             return _write_records(extract_fap2009(read_fap2009_xls(args.xls)), args.out, "fap2009")
