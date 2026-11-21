@@ -1,7 +1,7 @@
 // Assemble la page en un seul fichier : CSS, modules JS (dans l'ordre des dépendances) et données.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 
-const ORDER = ['text', 'format', 'search', 'chart', 'curve', 'scene', 'intro', 'guide', 'scenario', 'extras', 'app']
+const ORDER = ['text', 'format', 'search', 'chart', 'curve', 'scene', 'intro', 'guide', 'scenario', 'extras', 'subs', 'app']
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8')
 
 const script = ORDER.map((name) =>

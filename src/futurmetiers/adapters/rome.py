@@ -45,24 +45,25 @@ def read_mobilities(mobility: Path, codes: Path) -> list[tuple[str, str]]:
     return list(seen)
 
 
-def _rome_by_level(path: Path) -> dict[str, dict[int, str]]:
+def _rome_by_level(path: Path, digits: int = 3) -> dict[str, dict[int, str]]:
     levels: dict[str, dict[int, str]] = defaultdict(dict)
     with path.open(encoding="cp1252", newline="") as handle:
         for r in csv.DictReader(handle, delimiter=";"):
             if r["ROME"].strip() and r["FAP341"].strip():
-                levels[r["ROME"].strip()][int(r["Qualif"])] = r["FAP341"].strip()[:3]
+                levels[r["ROME"].strip()][int(r["Qualif"])] = r["FAP341"].strip()[:digits]
     return levels
 
 
 CADRE_LEVEL = 9  # Q_9 : ingénieurs ou cadres (table Dares)
 
 
-def build_title_index(titles: Path, rome_fap: Path) -> list[list[str]]:
-    """Intitulés de métiers du ROME (sans les « peu usités ») → famille FAP 86.
+def build_title_index(titles: Path, rome_fap: Path, digits: int = 3) -> list[list[str]]:
+    """Intitulés de métiers du ROME (sans les « peu usités ») → famille FAP 86 (3 caractères)
+    ou sous-famille FAP 225 (5 caractères).
 
     Un intitulé de cadre prend la famille du niveau « ingénieurs ou cadres » de sa fiche ;
     les autres prennent la famille la plus fréquente parmi les autres niveaux."""
-    levels = _rome_by_level(rome_fap)
+    levels = _rome_by_level(rome_fap, digits)
     index: dict[tuple[str, str], None] = {}
     with titles.open(encoding="utf-8", newline="") as handle:
         for r in csv.DictReader(handle):

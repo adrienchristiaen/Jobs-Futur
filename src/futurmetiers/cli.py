@@ -214,7 +214,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             from futurmetiers.adapters.rome import build_title_index
 
             titles = build_title_index(
-                rome_file(args.rome_dir, "referentiel_appellation"), args.rome_fap
+                rome_file(args.rome_dir, "referentiel_appellation"), args.rome_fap, digits=5
             )
             args.titles_out.write_text(
                 json.dumps(titles, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"

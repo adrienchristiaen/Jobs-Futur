@@ -5,6 +5,7 @@ import { chartSvg, signalSvg } from './chart.js'
 import { exposureLevel, scenarioSummary } from './scenario.js'
 import { aiRange, essentialsHtml, fmtApprox, measuresHtml, outlook2030Html, wagesHtml, regionMapSvg, regionPanelHtml, agreementWord } from './extras.js'
 import { terrain } from './curve.js'
+import { subsHtml } from './subs.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
 import { segments, drawGuide } from './guide.js'
 import { CHAPTERS, chapterOpacity, drawIntro, introFacts, irisAt, yearAt } from './intro.js'
@@ -12,6 +13,9 @@ import { CHAPTERS, chapterOpacity, drawIntro, introFacts, irisAt, yearAt } from 
 const DATA = await loadSiteData()
 const FAMILIES = DATA.families
 const BY_CODE = new Map(FAMILIES.map((f) => [f.code, f]))
+// sous-familles (5 caractères) → leur fiche ; la famille est le préfixe à 3 caractères
+const SUB_BY_CODE = new Map(FAMILIES.flatMap((f) => (f.subs || []).map((s) => [s.code, s])))
+const familyOf = (code) => (BY_CODE.has(code) ? code : BY_CODE.has(code.slice(0, 3)) ? code.slice(0, 3) : null)
 const LAST = DATA.meta.last_year
 const END = FAMILIES[0].outlook.at(-1)[0]
 const REG_YEAR = 2030 // le registre compare à 2030 ; la fiche laisse choisir l'horizon
@@ -21,7 +25,7 @@ const $ = (id) => document.getElementById(id)
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const state = { code: 'M2X', year: LAST, terrain: null, frame: 0, manual: false, scenario: null, tab: 'ia', region: '11', horizon: 2030 }
+const state = { code: 'M2X', year: LAST, terrain: null, frame: 0, manual: false, scenario: null, tab: 'ia', region: '11', horizon: 2030, sub: null }
 const DEFS = DATA.meta.scenarios?.definitions || []
 const DEF = new Map(DEFS.map((d) => [d.key, d]))
 
@@ -121,6 +125,24 @@ function longNote(year) {
   return `<p class="long-note">Au-delà de ${LAST + 6}, la zone probable s'élargit : elle est calculée à partir des erreurs passées de la méthode. ${test} Elle couvre les aléas « normaux » du passé, pas une rupture comme l'IA : pour ça, regarde « Et si… ».</p>`
 }
 
+// ---- sous-familles (225 familles fines de la Dares, test v5) ----
+function searchedNote(f) {
+  const s = state.sub && SUB_BY_CODE.get(state.sub)
+  if (state.title && s) return `<p class="searched">Tu cherchais <b>${esc(state.title)}</b> : la Dares le compte dans « ${esc(s.label)} », une des ${f.subs.length} sous-familles ci-dessous.</p>`
+  if (state.title) return `<p class="searched">Tu cherchais <b>${esc(state.title)}</b> : ce métier fait partie de la famille ci-dessous, suivie par la Dares.</p>`
+  if (s) return `<p class="searched">Sous-famille <b>${esc(s.label)}</b> : elle fait partie de la famille ci-dessous.</p>`
+  return ''
+}
+function subsBlock(f, year) {
+  if (!f.subs) return ''
+  const t = DATA.meta.v5?.summary?.['b+zone']
+  const cov = t ? Math.round(t.coverage * 10) : 8
+  return `<h3 class="sub" id="sous-familles">Dans le détail : ${f.subs.length} sous-familles</h3>
+    <p class="sub-intro">Leur passé diffère, parfois beaucoup. Pour l'avenir, testé sur le passé, suivre la tendance propre de chaque sous-famille n'a pas fait mieux que partir de l'avenir de la famille et du poids actuel de la sous-famille dedans. C'est donc ce qu'on affiche, avec une zone probable qui tient compte du fait que ce poids bouge (elle a contenu le vrai chiffre ${cov} fois sur 10).</p>
+    ${subsHtml(f.subs, { target: year, highlight: state.sub, esc })}
+    <p class="note">Certains métiers restent regroupés même ici (par exemple kinés et orthophonistes dans « autres professionnels paramédicaux »). On ajoutera des chiffres propres à ces professions, tirés de leurs registres officiels.</p>`
+}
+
 // ---- fiche métier ----
 function sheet(f) {
   const v = verdict(f, state.horizon)
@@ -136,7 +158,7 @@ function sheet(f) {
     <div class="fig-n"><b>${fmtShare(f.young_share)}</b><span>ont moins de 30 ans</span></div>`
   $('sheet').removeAttribute('aria-busy')
   $('sheet').innerHTML = `
-    ${state.title ? `<p class="searched">Tu cherchais <b>${esc(state.title)}</b> : ce métier fait partie de la famille ci-dessous, suivie par la Dares.</p>` : ''}
+    ${searchedNote(f)}
     <h2 id="sheet-title">${esc(f.label)}</h2>
     <div class="sheet-meta"><span class="domain">${esc(domain)}</span>
       <span class="sheet-actions"><button type="button" class="ghost" id="copy-link">Copier le lien de cette fiche</button><button type="button" class="ghost" id="print-sheet">Imprimer</button></span>
@@ -155,12 +177,13 @@ function sheet(f) {
     </div>
     ${horizonPicker()}
     ${longNote(v.year)}
+    ${subsBlock(f, v.year)}
     <div class="fig chart" id="chart"></div>
     <p class="legend"><i class="l-hist"></i>observé <i class="l-proj"></i>si la tendance continue <i class="l-band"></i>zone probable ${f.scenarios && !f.fragile?.length ? '<i class="l-ai"></i>avec l\'IA, selon sa vitesse' : ''}<span id="legend-scen"></span></p>
     ${whatIfBlock(f)}
     <h3 class="sub">Pour aller plus loin</h3>
     ${tabsBlock(f)}
-    ${f.keywords.length ? `<details><summary>Les ${f.keywords.length} métiers regroupés ici</summary><ul class="kw">${f.keywords.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></details>` : ''}
+    ${f.keywords.length && !f.subs ? `<details><summary>Les ${f.keywords.length} métiers regroupés ici</summary><ul class="kw">${f.keywords.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></details>` : ''}
     <p class="note">La courbe prolonge la tendance des 5 dernières années, en la freinant. L'IA, les crises et les budgets n'y entrent pas : teste-les avec « Et si… ». <a href="#fiabilite">Peut-on s'y fier ?</a></p>`
   bindTabs(f)
   const sage = $('sheet').querySelector('.sage')
@@ -419,10 +442,12 @@ function drawChart() {
   render()
 }
 
-function select(code, { scroll = false, title = null } = {}) {
-  const f = BY_CODE.get(code)
+function select(target, { scroll = false, title = null } = {}) {
+  const code = familyOf(target)
+  const f = code && BY_CODE.get(code)
   if (!f) return
   state.code = code
+  state.sub = SUB_BY_CODE.has(target) && (f.subs || []).length ? target : null
   state.title = title
   state.terrain = terrain(f, SCENE_W, { top: 52, bottom: SCENE_H - 12 })
   $('q').value = ''
@@ -436,7 +461,7 @@ function select(code, { scroll = false, title = null } = {}) {
   else swap()
   state.shown = true
   for (const row of document.querySelectorAll('.reg-row')) row.setAttribute('aria-current', row.dataset.code === code)
-  const hash = `metier-${code.toLowerCase()}`
+  const hash = `metier-${(state.sub || code).toLowerCase()}`
   if (location.hash.slice(1) !== hash) history.replaceState(null, '', `#${hash}`)
   if (scroll) $('explorer').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })
 }
@@ -455,7 +480,7 @@ function loadTitles() {
   return titlesLoading
 }
 function matches(q) {
-  const titles = searchTitles(TITLES, q, 5).filter((t) => BY_CODE.has(t.code))
+  const titles = searchTitles(TITLES, q, 5).filter((t) => familyOf(t.code))
   const families = searchFamilies(FAMILIES, q, titles.length ? 3 : 6)
   return { titles, families }
 }
@@ -466,7 +491,7 @@ function suggest() {
   $('suggest').innerHTML = !titles.length && !families.length
     ? `<li class="empty">Aucun métier trouvé. Essaie un mot plus court, ou parcours le registre plus bas.</li>`
     : [
-        ...titles.map((t) => `<li><button type="button" data-code="${t.code}" data-title="${esc(t.label)}">${esc(t.label)}<small>${esc(BY_CODE.get(t.code).label)}</small></button></li>`),
+        ...titles.map((t) => `<li><button type="button" data-code="${t.code}" data-title="${esc(t.label)}">${esc(t.label)}<small>${esc((SUB_BY_CODE.get(t.code) || BY_CODE.get(familyOf(t.code))).label)}</small></button></li>`),
         ...families.map((r) => `<li><button type="button" class="fam" data-code="${r.family.code}">${esc(r.family.label)}<small>famille de métiers</small></button></li>`),
       ].join('')
 }
@@ -618,6 +643,36 @@ function allTests() {
       note: "Les métiers routiniers ont bien reculé pendant la vague informatique, mais la tendance des dernières années le capte déjà : ajouter une correction fait moins bien. Rejetée. Le rythme mesuré sert en revanche au scénario « IA comme les vagues passées ».",
     })
   }
+  const v5 = DATA.meta.v5
+  if (v5) {
+    const split = v5.summary.actuel
+    const own = v5.summary.propre
+    const fixed = v5.summary['b+zone']
+    tests.push({
+      kind: 'amelioration',
+      title: 'Sous-familles : suivre leur propre tendance',
+      when: `${own.runs} périodes, 2016 à 2024 · novembre 2026`,
+      decisive: true,
+      verdict: v5.decision.chosen === 'propre' ? 'GO' : 'NO-GO',
+      labels: ['Avenir de la famille × poids actuel', 'Tendance propre'],
+      naive_error: split.error,
+      model_error: own.error,
+      coverage: own.coverage,
+      note: "Pour une sous-famille (ex. « juristes et avocats »), prolonger sa propre tendance n'a pas fait mieux que partir de l'avenir de sa famille et de son poids actuel dedans. Seulement 4 essais : ces séries fines commencent en 2004.",
+    })
+    tests.push({
+      kind: 'amelioration',
+      title: 'Sous-familles : zone probable élargie',
+      when: `${fixed.runs} périodes, 2016 à 2024 · novembre 2026`,
+      decisive: true,
+      verdict: v5.decision_b.chosen === 'b+zone' ? 'GO' : 'NO-GO',
+      labels: ['Zone de la famille', 'Zone qui tient compte du poids qui bouge'],
+      naive_error: split.score,
+      model_error: fixed.score,
+      coverage: fixed.coverage,
+      note: `Score de la zone probable : plus il est bas, mieux c'est. La zone de départ ne contenait le vrai chiffre que ${pct1(split.coverage)} des fois, trop peu ; la nouvelle : ${pct1(fixed.coverage)} (objectif : environ 80 %).`,
+    })
+  }
   tests.push({ ...broad, kind: 'indicatif', title: 'Contrôle complémentaire', when: span(broad), decisive: false })
   return tests
 }
@@ -716,12 +771,12 @@ function sourcesList() {
 
 // ---- démarrage ----
 function fromHash() {
-  const m = location.hash.match(/^#metier-([a-z0-9]{3})$/)
-  return m && BY_CODE.has(m[1].toUpperCase()) ? m[1].toUpperCase() : null
+  const m = location.hash.match(/^#metier-([a-z0-9]{3}(?:[0-9]{2})?)$/)
+  return m && familyOf(m[1].toUpperCase()) ? m[1].toUpperCase() : null
 }
 addEventListener('hashchange', () => {
   const code = fromHash()
-  if (code && code !== state.code) select(code, { scroll: true })
+  if (code && code !== (state.sub || state.code)) select(code, { scroll: true })
 })
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   colors = palette()

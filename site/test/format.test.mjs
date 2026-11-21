@@ -9,9 +9,9 @@ test('french number formatting with narrow spaces', () => {
 })
 
 test('signed percentage change', () => {
-  assert.equal(fmtChange(100, 112.4), '+12 %')
-  assert.equal(fmtChange(100, 90), '−10 %')
-  assert.equal(fmtChange(100, 100.4), '0 %')
+  assert.equal(fmtChange(100, 112.4), '+12\u202f%')
+  assert.equal(fmtChange(100, 90), '−10\u202f%')
+  assert.equal(fmtChange(100, 100.4), '0\u202f%')
 })
 
 test('whole band above today means probable rise', () => {

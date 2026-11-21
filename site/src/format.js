@@ -8,8 +8,8 @@ export function fmtInt(n) {
 
 export function fmtChange(from, to) {
   const pct = Math.round((to / from - 1) * 100)
-  if (pct === 0) return '0 %'
-  return `${pct > 0 ? '+' : '−'}${Math.abs(pct)} %`
+  if (pct === 0) return '0\u202f%'
+  return `${pct > 0 ? '+' : '−'}${Math.abs(pct)}\u202f%`
 }
 
 export function fmtShare(x) {

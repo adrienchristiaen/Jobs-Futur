@@ -55,3 +55,5 @@ def test_job_titles_go_to_the_family_matching_their_level(tmp_path: Path) -> Non
     )
     index = build_title_index(titles, table)
     assert index == [["Data engineer", "M2X"], ["Technicien support", "M1X"]]
+    fine = build_title_index(titles, table, digits=5)
+    assert fine == [["Data engineer", "M2X93"], ["Technicien support", "M1X81"]]

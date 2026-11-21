@@ -132,6 +132,33 @@ def _v4() -> dict[str, object] | None:
     return {"q1": data["q1"], "summary": data["q2"]["summary"], "decision": data["q2"]["decision"]}
 
 
+def _attach_subfamilies(
+    payload: dict[str, object], rows: Sequence[Any], labels: dict[str, str], years: int
+) -> None:
+    """Sous-familles (v5 / v5b) : tests recalculés ici, puis projection du modèle retenu."""
+    from futurmetiers.subfamilies_build import (
+        evaluate_v5,
+        evaluate_v5b,
+        published_subfamily_model,
+        subfamily_rows,
+    )
+
+    fine = EmploymentPanel.from_records(extract_level(rows, "fap228"))
+    v5, v5b = evaluate_v5(fine, published_model()), evaluate_v5b(fine, published_model())
+    model = published_subfamily_model(published_model(), v5b)
+    subs = subfamily_rows(fine, labels, model, years)
+    for r in cast(list[dict[str, Any]], payload["families"]):
+        if str(r["code"]) in subs:
+            r["subs"] = subs[str(r["code"])]
+    meta = payload["meta"]
+    assert isinstance(meta, dict)
+    meta["v5"] = {
+        "summary": {**v5["summary"], "b+zone": v5b["summary"]["b+zone"]},
+        "decision": v5["decision"],
+        "decision_b": v5b["decision"],
+    }
+
+
 def build_site_data(
     fap2021: Path,
     ages: Path,
@@ -201,6 +228,7 @@ def build_site_data(
     families_out = cast(list[dict[str, Any]], payload["families"])
     for r in families_out:
         r["fragile"] = fragility([(int(y), float(v)) for y, v in r["history"]])
+    _attach_subfamilies(payload, rows, labels, years)
     if scenario_inputs is None:
         return payload
     outlook_people = {str(r["code"]): r["outlook"] for r in families_out}

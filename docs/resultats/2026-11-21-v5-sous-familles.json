@@ -1,0 +1,48 @@
+{
+ "v5": {
+  "summary": {
+   "actuel": {
+    "error": 14.00862342584525,
+    "coverage": 0.5880481809242871,
+    "score": 1.0913964910723273,
+    "decided": 0.0,
+    "runs": 4
+   },
+   "propre": {
+    "error": 14.196021432512719,
+    "coverage": 0.7807571288102262,
+    "score": 0.9366108682991754,
+    "decided": 0.002217305801376598,
+    "runs": 4
+   }
+  },
+  "decision": {
+   "chosen": "actuel",
+   "reasons": [
+    "projection pas plus juste"
+   ]
+  }
+ },
+ "v5b": {
+  "summary": {
+   "actuel": {
+    "error": 14.00862342584525,
+    "coverage": 0.5880481809242871,
+    "score": 1.0913964910723273,
+    "decided": 0.0,
+    "runs": 4
+   },
+   "b+zone": {
+    "error": 14.00862342584525,
+    "coverage": 0.782984267453294,
+    "score": 0.913685141173396,
+    "decided": 0.0,
+    "runs": 4
+   }
+  },
+  "decision": {
+   "chosen": "b+zone",
+   "reasons": []
+  }
+ }
+}
