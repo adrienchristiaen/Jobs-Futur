@@ -154,7 +154,7 @@ def build_site_data(
         validation=validation,
         meta={
             "generated": date.today().isoformat(),
-            "model": "Tendance amortie 5 ans (φ = 0,8), zone probable à 80 % propre à chaque métier (v2)",
+            "model": "Tendance amortie 5 ans (φ = 0,8), zone à 80 % propre à chaque métier (v2)",
             "source": "Dares, Portraits statistiques des métiers (FAP 2021 et FAP 2009)",
             "age_period": AGE_PERIOD,
             "long_horizon": _long_horizon(old, panel),
