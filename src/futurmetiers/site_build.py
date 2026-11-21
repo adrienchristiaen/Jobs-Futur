@@ -152,11 +152,33 @@ def _attach_subfamilies(
             r["subs"] = subs[str(r["code"])]
     meta = payload["meta"]
     assert isinstance(meta, dict)
+    _attach_professions(payload, fine)
     meta["v5"] = {
         "summary": {**v5["summary"], "b+zone": v5b["summary"]["b+zone"]},
         "decision": v5["decision"],
         "decision_b": v5b["decision"],
     }
+
+
+REGISTRY = Path(__file__).resolve().parents[2] / "data/professions/registre.json"
+
+
+def _attach_professions(payload: dict[str, object], fine: EmploymentPanel) -> None:
+    """Professions à registre officiel (v6) : rangées sous leur sous-famille."""
+    from futurmetiers.professions_build import profession_rows, read_registry
+
+    if not REGISTRY.exists():
+        return
+    families = cast(list[dict[str, Any]], payload["families"])
+    end = max(int(o[0]) for o in families[0]["outlook"])
+    rows, test = profession_rows(fine, read_registry(REGISTRY), published_model(), end)
+    for r in families:
+        mine = [p for sub, ps in sorted(rows.items()) if sub.startswith(str(r["code"])) for p in ps]
+        if mine:
+            r["professions"] = mine
+    meta = payload["meta"]
+    assert isinstance(meta, dict)
+    meta["v6"] = test
 
 
 def build_site_data(

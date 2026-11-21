@@ -5,7 +5,7 @@ import { chartSvg, signalSvg } from './chart.js'
 import { exposureLevel, scenarioSummary } from './scenario.js'
 import { aiRange, essentialsHtml, fmtApprox, measuresHtml, outlook2030Html, wagesHtml, regionMapSvg, regionPanelHtml, agreementWord } from './extras.js'
 import { terrain } from './curve.js'
-import { subsHtml } from './subs.js'
+import { subsHtml, professionHtml, professionFor } from './subs.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
 import { segments, drawGuide } from './guide.js'
 import { CHAPTERS, chapterOpacity, drawIntro, introFacts, irisAt, yearAt } from './intro.js'
@@ -25,7 +25,7 @@ const $ = (id) => document.getElementById(id)
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const state = { code: 'M2X', year: LAST, terrain: null, frame: 0, manual: false, scenario: null, tab: 'ia', region: '11', horizon: 2030, sub: null }
+const state = { code: 'M2X', year: LAST, terrain: null, frame: 0, manual: false, scenario: null, tab: 'ia', region: '11', horizon: 2030, sub: null, profession: null }
 const DEFS = DATA.meta.scenarios?.definitions || []
 const DEF = new Map(DEFS.map((d) => [d.key, d]))
 
@@ -143,6 +143,17 @@ function subsBlock(f, year) {
     <p class="note">Certains métiers restent regroupés même ici (par exemple kinés et orthophonistes dans « autres professionnels paramédicaux »). On ajoutera des chiffres propres à ces professions, tirés de leurs registres officiels.</p>`
 }
 
+function professionsBlock(f, year) {
+  if (!f.professions?.length) return ''
+  const t = DATA.meta.v6
+  const note = t?.decision?.chosen === 'propre'
+    ? 'Testé sur le passé, prolonger la tendance propre de la profession a fait mieux : c\'est ce qui est affiché.'
+    : `Faute d'assez d'essais sur le passé (${t?.summary?.propre?.runs ?? 0}), on suit l'avenir de sa sous-famille. Son propre passé et les études ci-dessous en disent souvent plus.`
+  return `<h3 class="sub" id="professions">Professions suivies par un registre officiel</h3>
+    <p class="sub-intro">Pour ces professions, on connaît l'effectif exact chaque année, car il faut être inscrit pour exercer.</p>
+    ${f.professions.map((p) => professionHtml(p, { target: year, esc, highlight: state.profession, testNote: p.tested ? note : '' })).join('')}`
+}
+
 // ---- fiche métier ----
 function sheet(f) {
   const v = verdict(f, state.horizon)
@@ -178,6 +189,7 @@ function sheet(f) {
     ${horizonPicker()}
     ${longNote(v.year)}
     ${subsBlock(f, v.year)}
+    ${professionsBlock(f, v.year)}
     <div class="fig chart" id="chart"></div>
     <p class="legend"><i class="l-hist"></i>observé <i class="l-proj"></i>si la tendance continue <i class="l-band"></i>zone probable ${f.scenarios && !f.fragile?.length ? '<i class="l-ai"></i>avec l\'IA, selon sa vitesse' : ''}<span id="legend-scen"></span></p>
     ${whatIfBlock(f)}
@@ -449,6 +461,7 @@ function select(target, { scroll = false, title = null } = {}) {
   state.code = code
   state.sub = SUB_BY_CODE.has(target) && (f.subs || []).length ? target : null
   state.title = title
+  state.profession = professionFor(title, f.professions || [])
   state.terrain = terrain(f, SCENE_W, { top: 52, bottom: SCENE_H - 12 })
   $('q').value = ''
   $('suggest').innerHTML = ''

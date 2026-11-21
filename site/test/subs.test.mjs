@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { pastChange, subsHtml, sparkSvg } from '../src/subs.js'
+import { pastChange, subsHtml, sparkSvg, professionHtml, professionFor } from '../src/subs.js'
 
 const esc = (s) => String(s)
 const sub = (code, label, fragile = []) => ({
@@ -32,4 +32,29 @@ test('sparkline draws past and projection', () => {
   const svg = sparkSvg(sub('A', 'a'), 2035)
   assert.match(svg, /sp-past/)
   assert.match(svg, /sp-proj/)
+})
+
+
+const prof = {
+  slug: 'avocats', label: 'Avocats', titles: ['avocat'],
+  history_jan1: [[2004, 42609], [2024, 75681]],
+  outlook: [[2030, 80700, 70600, 96000], [2035, 82000, 69000, 101000]],
+  sources: [{ label: 'Justice', url: 'https://x', accessed: '2026-11-21' }],
+  exercise: { year: 2024, parts: [['libéral', 0.975], ['salariés', 0.025]], summary: 'Presque tous libéraux.' },
+  drivers: 'Le marché.', official_projection: null,
+  studies: [{ who: 'CNB', when: '2026', url: 'https://y', what: '4 132 élèves-avocats.' }],
+}
+
+test('a profession shows registry count, exercise, projection and studies', () => {
+  const html = professionHtml(prof, { target: 2035, esc, highlight: 'avocats', testNote: 'Pas assez d’essais.' })
+  assert.match(html, /75\s681<\/b> au 1<sup>er<\/sup> janvier 2024, \+78 % depuis 2004/)
+  assert.match(html, /82\s000<\/b> en 2035/)
+  assert.match(html, /salariés 2,5\u202f%/)
+  assert.match(html, /Ce que disent les études[\s\S]*4 132 élèves-avocats/)
+  assert.match(html, /ton métier/)
+})
+
+test('job titles are matched to professions by their start', () => {
+  assert.equal(professionFor('Avocat / Avocate fiscaliste', [prof]), 'avocats')
+  assert.equal(professionFor('Juriste', [prof]), null)
 })

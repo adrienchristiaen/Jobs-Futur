@@ -17,23 +17,23 @@ from futurmetiers.domain.ports import ProjectionModel
 PARENT_LEN = 3
 
 
-def parent(code: str) -> str:
-    return code[:PARENT_LEN]
+def parent(code: str, length: int = PARENT_LEN) -> str:
+    return code[:length]
 
 
-def children_of(codes: Iterable[str]) -> dict[str, list[str]]:
+def children_of(codes: Iterable[str], length: int = PARENT_LEN) -> dict[str, list[str]]:
     out: dict[str, list[str]] = defaultdict(list)
     for code in sorted(codes):
-        out[parent(code)].append(code)
+        out[parent(code, length)].append(code)
     return dict(out)
 
 
-def aggregate(panel: EmploymentPanel) -> EmploymentPanel:
+def aggregate(panel: EmploymentPanel, length: int = PARENT_LEN) -> EmploymentPanel:
     by_year: dict[int, dict[str, float]] = {}
     for year in panel.years():
         row: dict[str, float] = defaultdict(float)
         for code in panel.occupations_in(year):
-            row[parent(code)] += panel.employment(code, year)
+            row[parent(code, length)] += panel.employment(code, year)
         by_year[year] = dict(row)
     return EmploymentPanel(by_year)
 
@@ -41,6 +41,7 @@ def aggregate(panel: EmploymentPanel) -> EmploymentPanel:
 @dataclass(frozen=True)
 class ParentSplitModel:
     inner: ProjectionModel
+    parent_len: int = PARENT_LEN
 
     @property
     def name(self) -> str:
@@ -48,9 +49,9 @@ class ParentSplitModel:
 
     def project(self, history: EmploymentPanel, target_year: int) -> dict[str, Forecast]:
         last = max(history.years())
-        families = self.inner.project(aggregate(history), target_year)
+        families = self.inner.project(aggregate(history, self.parent_len), target_year)
         out: dict[str, Forecast] = {}
-        for fam, codes in children_of(history.occupations_in(last)).items():
+        for fam, codes in children_of(history.occupations_in(last), self.parent_len).items():
             if fam not in families:
                 continue
             f = families[fam]

@@ -1,0 +1,27 @@
+from futurmetiers.domain.baselines import NaiveShareModel
+from futurmetiers.domain.panel import EmploymentPanel
+from futurmetiers.professions_build import dares_counts, profession_rows
+
+
+def entry(counts: dict[str, float]) -> dict:
+    return {
+        "slug": "avocats",
+        "label": "Avocats",
+        "sub": "L5X91",
+        "counts_jan1": counts,
+        "sources": [],
+        "studies": [],
+    }
+
+
+def test_january_count_goes_to_previous_dares_year() -> None:
+    assert dares_counts(entry({"2024": 75681})) == {2023: 75681.0}
+
+
+def test_rows_carry_history_and_flag_untested_professions() -> None:
+    fine = EmploymentPanel({y: {"L5X91": 200.0, "L5X92": 100.0} for y in range(2010, 2024)})
+    rows, meta = profession_rows(fine, [entry({"2024": 500})], NaiveShareModel(), 2030)
+    p = rows["L5X91"][0]
+    assert p["history_jan1"] == [[2024, 500]]
+    assert p["tested"] is False and p["outlook"] == []
+    assert meta == {"professions": []}

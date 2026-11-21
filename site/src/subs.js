@@ -1,5 +1,5 @@
 // Sous-familles d'une famille de métiers (Dares FAP 225), test v5 / v5b.
-import { verdict, fmtChange } from './format.js'
+import { verdict, fmtChange, fmtInt } from './format.js'
 import { fmtApprox } from './extras.js'
 
 // Évolution observée entre la première et la dernière année publiées.
@@ -44,4 +44,44 @@ export function subsHtml(subs, { target, highlight = null, esc }) {
     </li>`
   })
   return `<ul class="subfams">${rows.join('')}</ul>`
+}
+
+// Profession suivie par un registre officiel (test v6).
+const pctx = (v) => `${(v * 100).toLocaleString('fr-FR', { maximumFractionDigits: v < 0.1 ? 1 : 0 })}\u202f%`
+export function professionHtml(p, { target, esc, highlight = null, testNote = '' }) {
+  const hist = p.history_jan1
+  const [y0, v0] = hist[0]
+  const [y1, v1] = hist.at(-1)
+  const o = p.outlook.find((x) => x[0] === target) || p.outlook.at(-1)
+  const spark = p.outlook.length ? sparkSvg({ history: hist.map(([y, v]) => [y - 1, v]), outlook: p.outlook }, o[0]) : ''
+  const parts = p.exercise
+    ? `<div class="ex-bar" role="img" aria-label="${esc(p.exercise.parts.map(([k, v]) => `${k} ${pctx(v)}`).join(', '))}">${p.exercise.parts.map(([k, v], i) => `<span class="ex-${i}" style="flex:${v}" title="${esc(k)} ${pctx(v)}"></span>`).join('')}</div>
+      <p class="ex-leg">${p.exercise.parts.map(([k, v], i) => `<span><i class="ex-${i}"></i>${esc(k)} ${pctx(v)}</span>`).join('')} <small>(${p.exercise.year})</small></p>
+      <p>${esc(p.exercise.summary)}</p>`
+    : ''
+  const proj = o
+    ? `<p><b>${fmtApprox(o[1])}</b> en ${o[0]} si la tendance de sa sous-famille continue, zone probable ${fmtApprox(o[2])} à ${fmtApprox(o[3])}. ${esc(testNote)}</p>`
+    : `<p>Pas de projection : les chiffres du registre et ceux de la Dares ne se recoupent pas.</p>`
+  const official = p.official_projection
+    ? `<p class="official"><b>Projection officielle :</b> ${esc(p.official_projection.what)} <a href="${esc(p.official_projection.url)}" rel="noopener">${esc(p.official_projection.who)}, ${esc(p.official_projection.when)}</a></p>`
+    : ''
+  const studies = p.studies.length
+    ? `<h4>Ce que disent les études</h4><ul class="studies">${p.studies.map((s) => `<li>${esc(s.what)} <a href="${esc(s.url)}" rel="noopener">${esc(s.who)}, ${esc(s.when)}</a></li>`).join('')}</ul>`
+    : ''
+  return `<article class="prof${p.slug === highlight ? ' is-you' : ''}"${p.slug === highlight ? ' aria-current="true"' : ''}>
+    <header><h4>${esc(p.label)}${p.slug === highlight ? '<span class="you">ton métier</span>' : ''}</h4><span class="chip k-reg">registre officiel</span></header>
+    <div class="prof-top">${spark}<p><b>${fmtInt(v1)}</b> au 1<sup>er</sup> janvier ${y1}, ${fmtChange(v0, v1)} depuis ${y0}</p></div>
+    ${parts}
+    ${p.drivers ? `<p><b>Ce qui le fait varier :</b> ${esc(p.drivers)}</p>` : ''}
+    ${proj}
+    ${official}
+    ${studies}
+    <details><summary>Sources des effectifs</summary><ul>${p.sources.map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a> (consulté le ${esc(s.accessed)})</li>`).join('')}</ul></details>
+  </article>`
+}
+
+// Le titre cherché correspond-il à une profession suivie ? (« Avocat / Avocate » → avocats)
+export function professionFor(title, professions) {
+  const t = (title || '').toLowerCase()
+  return professions.find((p) => (p.titles || []).some((k) => t.startsWith(k)))?.slug ?? null
 }
