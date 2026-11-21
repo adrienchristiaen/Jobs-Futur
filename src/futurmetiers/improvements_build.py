@@ -61,7 +61,9 @@ def _run(model: ProjectionModel, panel: EmploymentPanel, origin: int, h: int) ->
 
 
 def evaluate(
-    panels: dict[str, EmploymentPanel], models: dict[str, ProjectionModel] | None = None
+    panels: dict[str, EmploymentPanel],
+    models: dict[str, ProjectionModel] | None = None,
+    candidate: str = "combinaison",
 ) -> dict[str, Any]:
     models = models or candidates()
     runs: dict[str, list[dict[str, Any]]] = {name: [] for name in models}
@@ -82,7 +84,7 @@ def evaluate(
         | {"runs": len(rs)}
         for n, rs in runs.items()
     }
-    decision = decide(summary) if "zone-par-metier" in summary else decide_v3(summary)
+    decision = decide(summary) if "zone-par-metier" in summary else decide_v3(summary, candidate)
     return {"summary": summary, "decision": decision, "runs": runs}
 
 
@@ -126,8 +128,11 @@ def candidates_v3() -> dict[str, ProjectionModel]:
     }
 
 
-def decide_v3(summary: dict[str, dict[str, float]]) -> dict[str, Any]:
-    base, cand = summary["actuel"], summary["combinaison"]
+def decide_v3(
+    summary: dict[str, dict[str, float]], candidate: str = "combinaison"
+) -> dict[str, Any]:
+    """Règle des v3 et v4 : un candidat contre le modèle publié."""
+    base, cand = summary["actuel"], summary[candidate]
     why = []
     if cand["error"] >= base["error"]:
         why.append("projection pas plus juste")
@@ -135,4 +140,4 @@ def decide_v3(summary: dict[str, dict[str, float]]) -> dict[str, Any]:
         why.append("zone probable moins bonne")
     if not 0.70 <= cand["coverage"] <= 0.90:
         why.append("couverture hors 70–90 %")
-    return {"chosen": "actuel" if why else "combinaison", "reasons": why}
+    return {"chosen": "actuel" if why else candidate, "reasons": why}
