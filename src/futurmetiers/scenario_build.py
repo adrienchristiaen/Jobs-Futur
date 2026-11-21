@@ -34,8 +34,12 @@ from futurmetiers.domain.scenarios import (
     normal_deviation_band,
     quartile_gap,
 )
+from futurmetiers.domain.tech import standardize
 
 AI_SPEEDS = {"ia-passe": 1, "ia-2x": 2, "ia-rupture": 4}
+# Vague informatique en France, 1983-2013 : pente de la croissance annuelle des parts sur
+# l'indice de tâches routinières centré-réduit (docs/resultats/2026-11-21-v4-vague-informatique.md).
+HISTORICAL_SLOPE = -0.0097
 CRISIS_START = 2027
 OLD_CRISIS_YEARS = [*range(1991, 1995), *range(2007, 2011)]
 RGPP_RATE = -0.0135
@@ -50,8 +54,9 @@ DEFINITIONS = [
         "ia-passe",
         "IA",
         "IA : comme les vagues passées",
-        "Les métiers plus exposés à l'IA perdent de la croissance, les moins exposés en "
-        "gagnent, au rythme observé par l'OCDE pour l'automatisation en 2012-2019.",
+        "Les métiers exposés à l'IA perdent du terrain au rythme mesuré en France pendant la "
+        "vague informatique (1983-2013) : les métiers les plus routiniers y ont perdu environ "
+        "1 % de part par an par rapport aux autres.",
     ),
     _definition(
         "ia-2x",
@@ -64,8 +69,8 @@ DEFINITIONS = [
         "ia-rupture",
         "IA",
         "IA : rupture",
-        "Quatre fois le rythme des vagues passées. Hypothèse extrême, pour donner l'ordre "
-        "de grandeur d'un choc inédit.",
+        "Quatre fois le rythme observé par l'OCDE pour l'automatisation en 2012-2019. "
+        "Hypothèse extrême, pour donner l'ordre de grandeur d'un choc inédit.",
     ),
     _definition(
         "crise-1993",
@@ -167,6 +172,7 @@ def build_scenarios(
     index = {c: exposure[c].index for c in codes}
     beta = beta_from_reference(index, weights)
     mean = sum(index[c] * weights[c] for c in codes) / sum(weights.values())
+    z_ai = standardize(index)
 
     split = _old_to_new_split(inputs.bascule)
     old_weights = {o: old.employment(o, 2006) for o in old.occupations_in(2006)}
@@ -188,7 +194,11 @@ def build_scenarios(
         scen: dict[str, object] = {}
         gap = index[c] - mean
         for key, speed in AI_SPEEDS.items():
-            rate = -beta * speed * gap
+            # « comme les vagues passées » et « deux fois plus vite » : rythme français mesuré ;
+            # « rupture » : référence OCDE × 4 (pré-enregistrement v4, Q3)
+            rate = (
+                HISTORICAL_SLOPE * speed * z_ai[c] if key != "ia-rupture" else -beta * speed * gap
+            )
             scen[key] = {"path": [[y, round(v * math.exp(rate * (y - last)))] for y, v, *_ in path]}
         for key, d, net in [
             ("crise-1993", c1993, n1993),
@@ -224,6 +234,7 @@ def build_scenarios(
         "definitions": DEFINITIONS,
         "ai": {
             "beta": round(beta, 4),
+            "historical_slope": HISTORICAL_SLOPE,
             "oecd_annual_gap": round(OECD_ANNUAL_GAP, 4),
             "quartile_gap": round(quartile_gap(index, weights), 3),
             "mean_exposure": round(mean, 3),

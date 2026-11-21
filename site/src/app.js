@@ -560,18 +560,19 @@ function allTests() {
   const [past5, recent5, broad] = DATA.validation
   const span = (t) => (t.runs === 1 ? t.periods[0].replace('→', ' → ') : `${t.runs} périodes, de ${t.periods[0].split('→')[0]} à ${t.periods.at(-1).split('→')[1]}`)
   const tests = [
-    { ...past5, title: 'Prévoir 5 ans à l\'avance', when: span(past5) },
+    { ...past5, kind: 'fiab', title: 'Prévoir 5 ans à l\'avance', when: span(past5) },
   ]
   for (const h of ['10', '15']) {
     const v = DATA.meta.long_horizon?.[h]?.principale
-    if (v) tests.push({ title: `Prévoir ${h} ans à l'avance`, when: `${v.runs} périodes, années 1990 à 2010`, decisive: true, naive_error: v.naive_error, model_error: v.model_error, wins: v.wins, runs: v.runs, coverage: v.coverage, verdict: v.show_number ? 'GO' : 'NO-GO', rank: v.mean_rank })
+    if (v) tests.push({ kind: 'fiab', title: `Prévoir ${h} ans à l'avance`, when: `${v.runs} périodes, années 1990 à 2010`, decisive: true, naive_error: v.naive_error, model_error: v.model_error, wins: v.wins, runs: v.runs, coverage: v.coverage, verdict: v.show_number ? 'GO' : 'NO-GO', rank: v.mean_rank })
   }
-  tests.push({ ...recent5, title: 'Prévoir 5 ans à l\'avance, période récente', when: `${span(recent5)}, avec le COVID` })
+  tests.push({ ...recent5, kind: 'fiab', title: 'Prévoir 5 ans à l\'avance, période récente', when: `${span(recent5)}, avec le COVID` })
   const v3 = DATA.meta.v3
   if (v3) {
     const old = v3.summary.actuel
     const neu = v3.summary.combinaison
     tests.push({
+      kind: 'amelioration',
       title: 'Moyenne de trois méthodes simples',
       when: `${neu.runs} périodes, années 1990 à 2024 · novembre 2026`,
       decisive: true,
@@ -588,6 +589,7 @@ function allTests() {
     const old = v2.summary.actuel
     const neu = v2.summary['zone-par-metier']
     tests.push({
+      kind: 'amelioration',
       title: 'Nouvelle zone probable, propre à chaque métier',
       when: `${neu.runs} périodes, années 2000 à 2010 · novembre 2026`,
       decisive: true,
@@ -599,12 +601,30 @@ function allTests() {
       note: `Score de la zone probable : plus il est bas, mieux elle est à la fois étroite et juste. Vrai chiffre dedans : ${pct1(neu.coverage)} des fois (objectif : environ 80 %). Contrepartie : le site tranche encore moins souvent, car les métiers instables, qui donnaient les verdicts, ont maintenant une zone plus large.`,
     })
   }
-  tests.push({ ...broad, title: 'Contrôle complémentaire', when: span(broad), decisive: false })
+  const v4 = DATA.meta.v4
+  if (v4) {
+    const old = v4.summary.actuel
+    const neu = v4.summary.canal
+    tests.push({
+      kind: 'amelioration',
+      title: 'Corriger avec la vague informatique',
+      when: `${neu.runs} périodes · novembre 2026`,
+      decisive: true,
+      verdict: v4.decision.chosen === 'canal' ? 'GO' : 'NO-GO',
+      labels: ['Sans correction', 'Avec correction'],
+      naive_error: old.error,
+      model_error: neu.error,
+      coverage: neu.coverage,
+      note: "Les métiers routiniers ont bien reculé pendant la vague informatique, mais la tendance des dernières années le capte déjà : ajouter une correction fait moins bien. Rejetée. Le rythme mesuré sert en revanche au scénario « IA comme les vagues passées ».",
+    })
+  }
+  tests.push({ ...broad, kind: 'indicatif', title: 'Contrôle complémentaire', when: span(broad), decisive: false })
   return tests
 }
 
 function testVerdict(t) {
   if (!t.decisive) return { cls: 'info', text: `Indicatif : notre méthode a été plus juste ${t.wins} fois sur ${t.runs}.` }
+  if (t.kind === 'amelioration') return t.verdict === 'GO' ? { cls: 'go', text: 'Adoptée' } : { cls: 'nogo', text: 'Rejetée : la méthode actuelle reste en place.' }
   if (t.verdict === 'GO') return { cls: 'go', text: 'Réussi' }
   const close = t.model_error < t.naive_error && t.coverage >= 0.65
   return {
@@ -617,15 +637,17 @@ function testVerdict(t) {
 
 function score() {
   const tests = allTests()
-  const decisive = tests.filter((t) => t.decisive)
-  const ok = decisive.filter((t) => t.verdict === 'GO').length
-  $('score-summary').textContent = `${decisive.length} tests décisifs : ${ok} réussis, ${decisive.length - ok} raté${decisive.length - ok > 1 ? 's' : ''}. Un test est réussi si la méthode fait mieux que le pari « tout reste comme aujourd'hui », classe les métiers mieux que le hasard, et si sa zone probable contient le vrai chiffre entre 7 et 9 fois sur 10.`
+  const fiab = tests.filter((t) => t.kind === 'fiab')
+  const ok = fiab.filter((t) => t.verdict === 'GO').length
+  const imp = tests.filter((t) => t.kind === 'amelioration')
+  const adopted = imp.filter((t) => t.verdict === 'GO').length
+  $('score-summary').textContent = `Fiabilité : ${fiab.length} tests, ${ok} réussis, ${fiab.length - ok} raté${fiab.length - ok > 1 ? 's' : ''} de justesse. Un test est réussi si la méthode fait mieux que le pari « tout reste comme aujourd'hui », classe les métiers mieux que le hasard, et si sa zone probable contient le vrai chiffre entre 7 et 9 fois sur 10. Améliorations essayées : ${imp.length}, dont ${adopted} adoptées et ${imp.length - adopted} rejetée${imp.length - adopted > 1 ? 's' : ''}.`
   $('score-cards').innerHTML = tests.map((t) => {
     const max = Math.max(t.naive_error, t.model_error)
     const v = testVerdict(t)
     return `<article class="card ${v.cls}">
       <h3>${esc(t.title)}</h3>
-      <p class="meta">${t.decisive ? 'Test décisif' : 'Contrôle indicatif'} · ${esc(t.when)}</p>
+      <p class="meta">${{ fiab: 'Test de fiabilité', amelioration: 'Amélioration essayée', indicatif: 'Contrôle indicatif' }[t.kind]} · ${esc(t.when)}</p>
       <div class="duel">
         <span>${t.labels?.[0] ?? "Pari « tout reste comme aujourd'hui »"}</span><span class="bar"><i style="width:${(t.naive_error / max) * 100}%"></i></span><b>${t.labels ? t.naive_error.toLocaleString('fr-FR', { maximumFractionDigits: 3 }) : num1(t.naive_error)}</b>
         <span>${t.labels?.[1] ?? 'Notre méthode'}</span><span class="bar"><i class="ours" style="width:${(t.model_error / max) * 100}%"></i></span><b>${t.labels ? t.model_error.toLocaleString('fr-FR', { maximumFractionDigits: 3 }) : num1(t.model_error)}</b>

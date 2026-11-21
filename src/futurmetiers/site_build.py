@@ -118,6 +118,20 @@ def _v3(old: EmploymentPanel, panel: EmploymentPanel) -> dict[str, object]:
     return {"summary": res["summary"], "decision": res["decision"]}
 
 
+def _v4() -> dict[str, object] | None:
+    """Résultat du test v4 (canal informatique), lu dans docs/resultats : il dépend du
+    recensement et de la table RTI, qui ne font pas partie des entrées de cette fonction."""
+    import json
+
+    path = (
+        Path(__file__).resolve().parents[2] / "docs/resultats/2026-11-21-v4-vague-informatique.json"
+    )
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {"q1": data["q1"], "summary": data["q2"]["summary"], "decision": data["q2"]["decision"]}
+
+
 def build_site_data(
     fap2021: Path,
     ages: Path,
@@ -178,6 +192,7 @@ def build_site_data(
             "long_horizon": _long_horizon(old, panel),
             "v2": _v2(old, panel),
             "v3": _v3(old, panel),
+            "v4": _v4(),
             "fingerprints": {
                 p.name: CsvEmploymentSource(p).fingerprint() for p in (fap2021, ages, fap2009)
             },
