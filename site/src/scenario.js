@@ -5,10 +5,10 @@ const CAVEATS = {
   raw: "Écart brut : les séries sont trop courtes pour mesurer le bruit habituel autour du COVID.",
 }
 
-export function scenarioSummary(family, key) {
+export function scenarioSummary(family, key, target = null) {
   const scen = family.scenarios?.[key]
   if (!scen) return null
-  const [year, value] = scen.path.at(-1)
+  const [year, value] = (target && scen.path.find((p) => p[0] === target)) || scen.path.at(-1)
   const central = family.outlook.find((p) => p[0] === year)[1]
   const caveat = scen.net === false ? CAVEATS.noise : scen.net === null ? CAVEATS.raw : null
   return { year, value, central, vsCentral: value / central - 1, caveat }

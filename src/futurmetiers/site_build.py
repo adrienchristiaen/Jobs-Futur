@@ -22,7 +22,12 @@ from futurmetiers.adapters.dares_fap import (
 from futurmetiers.adapters.dares_fap2009 import extract_fap2009, read_fap2009_xls
 from futurmetiers.adapters.site_export import FamilyInfo, build_payload
 from futurmetiers.domain.backtest import BacktestResult, run_backtest
-from futurmetiers.domain.baselines import DampedTrendShareModel, EmpiricalBand, NaiveShareModel
+from futurmetiers.domain.baselines import (
+    CombinationModel,
+    DampedTrendShareModel,
+    EmpiricalBand,
+    NaiveShareModel,
+)
 from futurmetiers.domain.fragility import fragility
 from futurmetiers.domain.gate import GateCriteria, evaluate_gate
 from futurmetiers.domain.improvements import FamilyBand
@@ -54,9 +59,15 @@ def tested_v1_model() -> ProjectionModel:
 
 
 def published_model() -> ProjectionModel:
-    """v2 (2026-11-21) : même projection, zone probable propre à chaque métier, jamais plus
-    étroite pour les métiers publics (docs/resultats/2026-11-21-ameliorations-v2.md)."""
-    return FamilyBand(DampedTrendShareModel(lookback=5, phi=0.8))
+    """v3 (2026-11-21) : projection = moyenne de trois méthodes simples (part constante,
+    tendances amorties sur 5 et 10 ans) ; zone probable propre à chaque métier, calibrée sur
+    la tendance amortie, jamais plus étroite pour les métiers publics.
+    Voir docs/resultats/2026-11-21-ameliorations-v2.md et 2026-11-21-v3-combinaison.md."""
+    damped = DampedTrendShareModel(lookback=5, phi=0.8)
+    combo = CombinationModel(
+        (NaiveShareModel(), damped, DampedTrendShareModel(lookback=10, phi=0.9))
+    )
+    return FamilyBand(combo, calibrate_with=damped)
 
 
 def _validation_entry(
@@ -97,6 +108,13 @@ def _v2(old: EmploymentPanel, panel: EmploymentPanel) -> dict[str, object]:
     from futurmetiers.improvements_build import evaluate
 
     res = evaluate({"FAP 2009 (1983-2013)": old, "FAP 2021 (2004-2024)": panel})
+    return {"summary": res["summary"], "decision": res["decision"]}
+
+
+def _v3(old: EmploymentPanel, panel: EmploymentPanel) -> dict[str, object]:
+    from futurmetiers.improvements_build import candidates_v3, evaluate
+
+    res = evaluate({"FAP 2009 (1983-2013)": old, "FAP 2021 (2004-2024)": panel}, candidates_v3())
     return {"summary": res["summary"], "decision": res["decision"]}
 
 
@@ -154,11 +172,12 @@ def build_site_data(
         validation=validation,
         meta={
             "generated": date.today().isoformat(),
-            "model": "Tendance amortie 5 ans (φ = 0,8), zone à 80 % propre à chaque métier (v2)",
+            "model": "Moyenne de trois méthodes simples, zone à 80 % propre à chaque métier (v3)",
             "source": "Dares, Portraits statistiques des métiers (FAP 2021 et FAP 2009)",
             "age_period": AGE_PERIOD,
             "long_horizon": _long_horizon(old, panel),
             "v2": _v2(old, panel),
+            "v3": _v3(old, panel),
             "fingerprints": {
                 p.name: CsvEmploymentSource(p).fingerprint() for p in (fap2021, ages, fap2009)
             },

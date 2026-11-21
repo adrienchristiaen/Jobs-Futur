@@ -196,6 +196,15 @@ def main(argv: Sequence[str] | None = None) -> int:
 
             inputs = default_inputs(args.extras_dir, census_files(args.census), args.bascule)
             attach_extras(cast("dict[str, Any]", data), inputs)
+        population = (
+            args.extras_dir / "insee_projections_population_2021_2070.xlsx"
+            if args.extras_dir
+            else None
+        )
+        if population and population.exists():
+            from futurmetiers.public_scenarios import attach_elderly_scenarios, read_population_85
+
+            attach_elderly_scenarios(cast("dict[str, Any]", data), read_population_85(population))
         if args.indeed and args.indeed_map:
             from futurmetiers.postings_build import attach_postings
 

@@ -146,6 +146,8 @@ SOURCES: tuple[Source, ...] = (
            discover=_rp, unzip=r"FD_.*\.csv$"),
     Source("Enquête Emploi en continu, fichiers détail", "Insee", "Licence ouverte", "eec",
            discover=_eec, unzip=r"(?i)^FD_(csv_)?EEC.*\.csv$"),
+    Source("Projections de population 2021-2070 (scénario central)", "Insee", "Licence ouverte", "insee_projections_population_2021_2070.xlsx",
+           url=f"{INSEE}/fr/statistiques/fichier/5894083/00_central.xlsx"),
     Source("Base Tous salariés, fichier salariés", "Insee", "Licence ouverte", "bts_salaries.parquet",
            discover=_bts),
     Source("Exposition des professions à l'IA générative (WP 140)", "OIT", "CC BY 4.0", "ilo_wp140.pdf",

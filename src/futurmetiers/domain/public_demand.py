@@ -3,6 +3,7 @@ projeter, et une part de ce besoin que l'État choisit de financer."""
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Mapping
 from itertools import pairwise
 
@@ -26,3 +27,15 @@ def staffing_path(
 ) -> list[list[float]]:
     """Emplois si l'État répercute la part `financed` (0 à 1) de la variation du besoin."""
     return [[y, round(now * (1 + financed * demand_change(points, y)))] for y in years]
+
+
+def elasticity(emp0: float, emp1: float, need0: float, need1: float) -> float:
+    """Combien l'emploi a suivi le besoin : rapport des variations en log (1 = au même rythme)."""
+    return math.log(emp1 / emp0) / math.log(need1 / need0)
+
+
+def elasticity_path(
+    now: float, need: Mapping[int, float], base_year: int, e: float, years: Iterable[int]
+) -> list[list[float]]:
+    """Emplois = emplois actuels × (besoin à l'année t ÷ besoin actuel) ^ e."""
+    return [[y, round(now * (need[y] / need[base_year]) ** e)] for y in years]

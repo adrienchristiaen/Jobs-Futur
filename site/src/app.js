@@ -367,10 +367,10 @@ function renderScenario() {
   const f = BY_CODE.get(state.code)
   const out = $('scen-out')
   for (const b of document.querySelectorAll('.scen-btn')) b.setAttribute('aria-pressed', b.dataset.scen === state.scenario)
-  const s = state.scenario && scenarioSummary(f, state.scenario)
+  const s = state.scenario && scenarioSummary(f, state.scenario, state.horizon)
   if (out) {
     out.innerHTML = s
-      ? `<p><b>${esc(DEF.get(state.scenario).title)} : ${fmtInt(s.value)} emplois en ${s.year}</b>, soit ${fmtChange(s.central, s.value)} par rapport à la trajectoire centrale.</p>
+      ? `<p><b>${esc(DEF.get(state.scenario).title)} : ${fmtApprox(s.value)} emplois en ${s.year}</b>, soit ${fmtChange(f.history.at(-1)[1], s.value)} par rapport à aujourd'hui (et ${fmtChange(s.central, s.value)} par rapport à la tendance).</p>
          <p class="small">${esc(DEF.get(state.scenario).text)}${s.caveat ? ` ${esc(s.caveat)}` : ''}</p>`
       : `<p class="small">Choisis un scénario : il s'affiche en vert sur le graphique, à côté de la trajectoire centrale. Ce sont des hypothèses, pas des prévisions.</p>`
   }
@@ -567,6 +567,22 @@ function allTests() {
     if (v) tests.push({ title: `Prévoir ${h} ans à l'avance`, when: `${v.runs} périodes, années 1990 à 2010`, decisive: true, naive_error: v.naive_error, model_error: v.model_error, wins: v.wins, runs: v.runs, coverage: v.coverage, verdict: v.show_number ? 'GO' : 'NO-GO', rank: v.mean_rank })
   }
   tests.push({ ...recent5, title: 'Prévoir 5 ans à l\'avance, période récente', when: `${span(recent5)}, avec le COVID` })
+  const v3 = DATA.meta.v3
+  if (v3) {
+    const old = v3.summary.actuel
+    const neu = v3.summary.combinaison
+    tests.push({
+      title: 'Moyenne de trois méthodes simples',
+      when: `${neu.runs} périodes, années 1990 à 2024 · novembre 2026`,
+      decisive: true,
+      verdict: v3.decision.chosen === 'combinaison' ? 'GO' : 'NO-GO',
+      labels: ['Une seule méthode', 'Moyenne de trois méthodes'],
+      naive_error: old.error,
+      model_error: neu.error,
+      coverage: neu.coverage,
+      note: `Taille de l'erreur : plus la barre est courte, mieux c'est. Le gain est modeste (environ 2 %), un peu plus net à 5 ans, nul à 15 ans. Vrai chiffre dans la zone probable : ${pct1(neu.coverage)} des fois.`,
+    })
+  }
   const v2 = DATA.meta.v2
   if (v2) {
     const old = v2.summary.actuel
