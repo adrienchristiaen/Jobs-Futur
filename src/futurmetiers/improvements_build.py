@@ -48,7 +48,10 @@ def _run(model: ProjectionModel, panel: EmploymentPanel, origin: int, h: int) ->
     actual = panel.shares(target)
     now = history.shares(known)
     forecasts = {o: f for o, f in forecasts.items() if o in actual}
-    decided = sum(f.lower > now.get(o, 0) or f.upper < now.get(o, 0) for o, f in forecasts.items())
+    decided = sum(
+        (f.lower or 0.0) > now.get(o, 0) or (f.upper or 1.0) < now.get(o, 0)
+        for o, f in forecasts.items()
+    )
     return {
         "error": sum_abs_share_diff_pp(forecasts, {o: actual[o] for o in forecasts}),
         "coverage": interval_coverage(forecasts, {o: actual[o] for o in forecasts}) or 0.0,
