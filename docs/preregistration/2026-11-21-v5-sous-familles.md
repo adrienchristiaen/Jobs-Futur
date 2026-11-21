@@ -35,3 +35,10 @@ La couverture du candidat retenu est publiée ; si elle sort de 70–90 %, le si
   sur un an dans les 10 dernières années) : pas de verdict, mention « chiffres fragiles ».
 - La recherche par intitulé de poste mène à la sous-famille quand le lien ROME → sous-famille
   existe.
+
+## Additif v5b (rédigé après le test v5, avant tout calcul de v5b) — tag `prereg-2026-11-21-v5b`
+Constat v5 : B retenu (erreur 14,01 contre 14,20, 4 essais à 5 ans), mais sa zone ne couvre
+que 59 % des cas : elle ignore que la part d'une sous-famille dans sa famille bouge aussi.
+Candidat **B+zone** : centre de B ; zone de A (rapports bas/centre et haut/centre de A appliqués
+au centre de B). Mêmes essais. Adopté seulement si : couverture entre 70 et 90 % et score
+d'intervalle plus petit que B. Sinon B reste, avec sa couverture de 59 % affichée.
