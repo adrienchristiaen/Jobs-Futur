@@ -60,8 +60,10 @@ def _run(model: ProjectionModel, panel: EmploymentPanel, origin: int, h: int) ->
     }
 
 
-def evaluate(panels: dict[str, EmploymentPanel]) -> dict[str, Any]:
-    models = candidates()
+def evaluate(
+    panels: dict[str, EmploymentPanel], models: dict[str, ProjectionModel] | None = None
+) -> dict[str, Any]:
+    models = models or candidates()
     runs: dict[str, list[dict[str, Any]]] = {name: [] for name in models}
     for series, panel in panels.items():
         years = panel.years()
@@ -80,7 +82,8 @@ def evaluate(panels: dict[str, EmploymentPanel]) -> dict[str, Any]:
         | {"runs": len(rs)}
         for n, rs in runs.items()
     }
-    return {"summary": summary, "decision": decide(summary), "runs": runs}
+    decision = decide(summary) if "zone-par-metier" in summary else decide_v3(summary)
+    return {"summary": summary, "decision": decision, "runs": runs}
 
 
 def decide(summary: dict[str, dict[str, float]]) -> dict[str, Any]:
@@ -108,3 +111,28 @@ def decide(summary: dict[str, dict[str, float]]) -> dict[str, Any]:
         close = [n for n in passing if summary[n]["score"] <= best * 1.01]
         chosen = min(close, key=order.index)
     return {"chosen": chosen, "passing": passing, "reasons": reasons}
+
+
+def candidates_v3() -> dict[str, ProjectionModel]:
+    """v3 (2026-11-21) : la combinaison projette, la zone est calibrée sur la tendance amortie
+    (plus d'origines testables qu'en v2, où la combinaison calibrait aussi sa zone)."""
+    damped = DampedTrendShareModel(lookback=5, phi=0.8)
+    combo = CombinationModel(
+        (NaiveShareModel(), damped, DampedTrendShareModel(lookback=10, phi=0.9))
+    )
+    return {
+        "actuel": FamilyBand(damped),
+        "combinaison": FamilyBand(combo, calibrate_with=damped),
+    }
+
+
+def decide_v3(summary: dict[str, dict[str, float]]) -> dict[str, Any]:
+    base, cand = summary["actuel"], summary["combinaison"]
+    why = []
+    if cand["error"] >= base["error"]:
+        why.append("projection pas plus juste")
+    if cand["score"] > base["score"]:
+        why.append("zone probable moins bonne")
+    if not 0.70 <= cand["coverage"] <= 0.90:
+        why.append("couverture hors 70–90 %")
+    return {"chosen": "actuel" if why else "combinaison", "reasons": why}

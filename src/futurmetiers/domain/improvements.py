@@ -115,6 +115,7 @@ class FamilyBand:
     coverage: float = 0.8
     scale_by_family: bool = True
     public_floor: bool = True
+    calibrate_with: ProjectionModel | None = None  # modèle dont les erreurs passées font la zone
 
     @property
     def name(self) -> str:
@@ -122,7 +123,7 @@ class FamilyBand:
 
     def project(self, history: EmploymentPanel, target_year: int) -> dict[str, Forecast]:
         last = history.years()[-1]
-        errors = EmpiricalBand(self.inner, self.coverage)._past_log_errors(
+        errors = EmpiricalBand(self.calibrate_with or self.inner, self.coverage)._past_log_errors(
             history, self.base_horizon
         )
         if not errors:
