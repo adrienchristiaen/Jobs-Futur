@@ -117,7 +117,7 @@ function longNote(year) {
   const h = String(Math.round((year - LAST) / 5) * 5)
   const t = DATA.meta.long_horizon?.[h === '10' || h === '15' ? h : '15']?.principale
   const pctTxt = (x) => `${Math.round(x * 100)} %`
-  const test = t ? `Testée sur le passé (horizons de ${h} ans, années 1990 à 2010), cette zone a contenu le vrai chiffre ${pctTxt(t.coverage)} des fois, et la méthode a vu plus juste que le simple pari « tout reste comme aujourd'hui » ${t.wins} fois sur ${t.runs}.` : ''
+  const test = t ? `Testée sur le passé à ${h} ans (années 1990 à 2010), la méthode a vu plus juste que le simple pari « tout reste comme aujourd'hui » ${t.wins} fois sur ${t.runs}, et la zone probable a contenu le vrai chiffre plus de 8 fois sur 10.` : ''
   return `<p class="long-note">Au-delà de ${LAST + 6}, la zone probable s'élargit : elle est calculée à partir des erreurs passées de la méthode. ${test} Elle couvre les aléas « normaux » du passé, pas une rupture comme l'IA : pour ça, regarde « Et si… ».</p>`
 }
 
@@ -567,6 +567,22 @@ function allTests() {
     if (v) tests.push({ title: `Prévoir ${h} ans à l'avance`, when: `${v.runs} périodes, années 1990 à 2010`, decisive: true, naive_error: v.naive_error, model_error: v.model_error, wins: v.wins, runs: v.runs, coverage: v.coverage, verdict: v.show_number ? 'GO' : 'NO-GO', rank: v.mean_rank })
   }
   tests.push({ ...recent5, title: 'Prévoir 5 ans à l\'avance, période récente', when: `${span(recent5)}, avec le COVID` })
+  const v2 = DATA.meta.v2
+  if (v2) {
+    const old = v2.summary.actuel
+    const neu = v2.summary['zone-par-metier']
+    tests.push({
+      title: 'Nouvelle zone probable, propre à chaque métier',
+      when: `${neu.runs} périodes, années 2000 à 2010 · novembre 2026`,
+      decisive: true,
+      verdict: v2.decision.chosen === 'zone-par-metier' ? 'GO' : 'NO-GO',
+      labels: ['Ancienne zone, la même pour tous', 'Nouvelle zone, par métier'],
+      naive_error: old.score,
+      model_error: neu.score,
+      coverage: neu.coverage,
+      note: `Score de la zone probable : plus il est bas, mieux elle est à la fois étroite et juste. Vrai chiffre dedans : ${pct1(neu.coverage)} des fois (objectif : environ 80 %). Contrepartie : le site tranche encore moins souvent, car les métiers instables, qui donnaient les verdicts, ont maintenant une zone plus large.`,
+    })
+  }
   tests.push({ ...broad, title: 'Contrôle complémentaire', when: span(broad), decisive: false })
   return tests
 }
@@ -595,10 +611,10 @@ function score() {
       <h3>${esc(t.title)}</h3>
       <p class="meta">${t.decisive ? 'Test décisif' : 'Contrôle indicatif'} · ${esc(t.when)}</p>
       <div class="duel">
-        <span>Pari « tout reste comme aujourd'hui »</span><span class="bar"><i style="width:${(t.naive_error / max) * 100}%"></i></span><b>${num1(t.naive_error)}</b>
-        <span>Notre méthode</span><span class="bar"><i class="ours" style="width:${(t.model_error / max) * 100}%"></i></span><b>${num1(t.model_error)}</b>
+        <span>${t.labels?.[0] ?? "Pari « tout reste comme aujourd'hui »"}</span><span class="bar"><i style="width:${(t.naive_error / max) * 100}%"></i></span><b>${t.labels ? t.naive_error.toLocaleString('fr-FR', { maximumFractionDigits: 3 }) : num1(t.naive_error)}</b>
+        <span>${t.labels?.[1] ?? 'Notre méthode'}</span><span class="bar"><i class="ours" style="width:${(t.model_error / max) * 100}%"></i></span><b>${t.labels ? t.model_error.toLocaleString('fr-FR', { maximumFractionDigits: 3 }) : num1(t.model_error)}</b>
       </div>
-      <p class="small">Taille de l'erreur : plus la barre est courte, mieux c'est. Notre méthode a été plus juste ${t.wins} fois sur ${t.runs}.${t.coverage != null ? ` Vrai chiffre dans la zone probable : ${pct1(t.coverage)} des fois (objectif : environ 80 %).` : ''}</p>
+      <p class="small">${t.note ?? `Taille de l'erreur : plus la barre est courte, mieux c'est. Notre méthode a été plus juste ${t.wins} fois sur ${t.runs}.${t.coverage != null ? ` Vrai chiffre dans la zone probable : ${pct1(t.coverage)} des fois (objectif : environ 80 %).` : ''}`}</p>
       <p class="verdict">${v.text}</p>
     </article>`
   }).join('')

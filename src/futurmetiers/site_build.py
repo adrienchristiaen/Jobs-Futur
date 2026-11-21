@@ -25,10 +25,12 @@ from futurmetiers.domain.backtest import BacktestResult, run_backtest
 from futurmetiers.domain.baselines import DampedTrendShareModel, EmpiricalBand, NaiveShareModel
 from futurmetiers.domain.fragility import fragility
 from futurmetiers.domain.gate import GateCriteria, evaluate_gate
+from futurmetiers.domain.improvements import FamilyBand
 from futurmetiers.domain.long_horizon import HorizonSwitch, ScaledBand
 from futurmetiers.domain.outlook import project_outlook
 from futurmetiers.domain.panel import EmploymentPanel
 from futurmetiers.domain.ports import ProjectionModel
+from futurmetiers.public_scenarios import attach_public_scenarios
 from futurmetiers.scenario_build import ScenarioInputs, build_scenarios
 
 AGE_PERIOD = "2023-2025"
@@ -40,9 +42,9 @@ def _mean(values: Sequence[float]) -> float:
     return sum(values) / len(values)
 
 
-def published_model() -> ProjectionModel:
-    """Jusqu'à 6 ans : fourchette calibrée sur les erreurs passées au même horizon. Au-delà :
-    erreurs à 6 ans élargies en racine carrée de l'horizon (test des horizons longs, GO)."""
+def tested_v1_model() -> ProjectionModel:
+    """Modèle des tests de novembre 2026 (v1) : tendance amortie, zone commune à tous les
+    métiers. Les cartes « tests sur le passé » le gardent tel quel."""
     point = DampedTrendShareModel(lookback=5, phi=0.8)
     return HorizonSwitch(
         EmpiricalBand(point, coverage=0.8),
@@ -51,13 +53,19 @@ def published_model() -> ProjectionModel:
     )
 
 
+def published_model() -> ProjectionModel:
+    """v2 (2026-11-21) : même projection, zone probable propre à chaque métier, jamais plus
+    étroite pour les métiers publics (docs/resultats/2026-11-21-ameliorations-v2.md)."""
+    return FamilyBand(DampedTrendShareModel(lookback=5, phi=0.8))
+
+
 def _validation_entry(
     name: str, data: str, panel: EmploymentPanel, origins: Sequence[int], decisive: bool
 ) -> dict[str, object]:
     def run(model: ProjectionModel) -> list[BacktestResult]:
         return [run_backtest(model, panel, o, 5, data_lag=1) for o in origins]
 
-    naive, model = run(NaiveShareModel()), run(published_model())
+    naive, model = run(NaiveShareModel()), run(tested_v1_model())
     decision = evaluate_gate(model, naive, GateCriteria())
     return {
         "name": name,
@@ -83,6 +91,13 @@ def _long_horizon(old: EmploymentPanel, panel: EmploymentPanel) -> dict[str, obj
 
     report = long_horizon_report({"FAP 2009 (1983-2013)": old, "FAP 2021 (2004-2024)": panel})
     return {h: {law: v["verdict"] for law, v in laws.items()} for h, laws in report.items()}
+
+
+def _v2(old: EmploymentPanel, panel: EmploymentPanel) -> dict[str, object]:
+    from futurmetiers.improvements_build import evaluate
+
+    res = evaluate({"FAP 2009 (1983-2013)": old, "FAP 2021 (2004-2024)": panel})
+    return {"summary": res["summary"], "decision": res["decision"]}
 
 
 def build_site_data(
@@ -139,10 +154,11 @@ def build_site_data(
         validation=validation,
         meta={
             "generated": date.today().isoformat(),
-            "model": "Tendance amortie 5 ans (φ = 0,8), fourchette empirique à 80 %",
+            "model": "Tendance amortie 5 ans (φ = 0,8), zone probable à 80 % propre à chaque métier (v2)",
             "source": "Dares, Portraits statistiques des métiers (FAP 2021 et FAP 2009)",
             "age_period": AGE_PERIOD,
             "long_horizon": _long_horizon(old, panel),
+            "v2": _v2(old, panel),
             "fingerprints": {
                 p.name: CsvEmploymentSource(p).fingerprint() for p in (fap2021, ages, fap2009)
             },
@@ -160,4 +176,5 @@ def build_site_data(
     meta = payload["meta"]
     assert isinstance(meta, dict)
     meta["scenarios"] = scen_meta
+    attach_public_scenarios(payload)
     return payload
