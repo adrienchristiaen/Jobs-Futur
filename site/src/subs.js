@@ -54,7 +54,7 @@ export function professionHtml(p, { target, esc, highlight = null, testNote = ''
   const [y0, v0] = hist[0]
   const [y1, v1] = hist.at(-1)
   const o = p.outlook.find((x) => x[0] === target) || p.outlook.at(-1)
-  const spark = p.outlook.length ? sparkSvg({ history: hist.map(([y, v]) => [jan ? y - 1 : y, v]), outlook: p.outlook }, o[0]) : ''
+  const spark = sparkSvg({ history: hist.map(([y, v]) => [jan ? y - 1 : y, v]), outlook: p.outlook }, o ? o[0] : 0)
   const parts = p.exercise
     ? `<div class="ex-bar" role="img" aria-label="${esc(p.exercise.parts.map(([k, v]) => `${k} ${pctx(v)}`).join(', '))}">${p.exercise.parts.map(([k, v], i) => `<span class="ex-${i}" style="flex:${v}" title="${esc(k)} ${pctx(v)}"></span>`).join('')}</div>
       <p class="ex-leg">${p.exercise.parts.map(([k, v], i) => `<span><i class="ex-${i}"></i>${esc(k)} ${pctx(v)}</span>`).join('')} <small>(${p.exercise.year})</small></p>
