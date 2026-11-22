@@ -149,7 +149,9 @@ function professionsBlock(f, year) {
   const t = DATA.meta.v6
   const note = t?.decision?.chosen === 'propre'
     ? 'Testé sur le passé, prolonger la tendance propre de la profession a fait mieux : c\'est ce qui est affiché.'
-    : `Faute d'assez d'essais sur le passé (${t?.summary?.propre?.runs ?? 0}), on suit l'avenir de sa sous-famille. Son propre passé et les sources ci-dessous en disent souvent plus.`
+    : (t?.decision?.reasons || []).some((r) => r.startsWith('moins de'))
+      ? `Faute d'assez d'essais sur le passé (${t?.summary?.propre?.runs ?? 0}), on suit l'avenir de sa sous-famille. Son propre passé et les sources ci-dessous en disent souvent plus.`
+      : `Testé sur le passé (${t.summary.propre.runs} essais, sur les professions aux séries assez longues) : suivre la tendance propre était plus juste, mais sa marge d'incertitude était trop large (elle contenait le vrai chiffre à chaque fois, au lieu d'environ 8 fois sur 10). La règle fixée avant le test l'écarte, donc on suit l'avenir de la sous-famille. Son propre passé et les sources ci-dessous en disent souvent plus.`
   return `<h3 class="sub" id="professions">Professions suivies par un registre officiel</h3>
     <p class="sub-intro">Pour ces professions, on connaît l'effectif exact chaque année, car il faut être inscrit pour exercer.</p>
     ${[...f.professions].sort((a, b) => b.history.at(-1)[1] - a.history.at(-1)[1]).map((p) => professionHtml(p, { target: year, esc, highlight: state.profession, testNote: p.tested ? note : '', open: f.professions.length <= 2 })).join('')}

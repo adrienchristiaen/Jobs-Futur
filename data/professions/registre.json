@@ -1098,6 +1098,316 @@
         },
         "note": "Autre répertoire, autre champ : ces chiffres ne se raccordent pas à la courbe."
       }
+    },
+    {
+      "slug": "notaires",
+      "label": "Notaires",
+      "sub": "P3X90",
+      "titles": [
+        "notaire"
+      ],
+      "counts_jan1": {
+        "2000": 7773,
+        "2001": 7761,
+        "2002": 7864,
+        "2003": 7946,
+        "2004": 8042,
+        "2005": 8143,
+        "2006": 8321,
+        "2007": 8525,
+        "2008": 8714,
+        "2009": 8856,
+        "2010": 9009,
+        "2019": 13252,
+        "2020": 15088,
+        "2021": 15981,
+        "2022": 16831,
+        "2023": 17117,
+        "2024": 17528,
+        "2025": 17484,
+        "2026": 17661
+      },
+      "sources": [
+        {
+          "label": "Ministère de la Justice, Infostat Justice n° 109 (2010), tableau des professions libérales du droit 2000-2010",
+          "url": "https://www.justice.gouv.fr/sites/default/files/migrations/portail/art_pix/1_stat_infostat109_avocats_20101102.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ministère de la Justice, Références statistiques Justice 2019, chapitre 17 (1er janvier 2019)",
+          "url": "https://www.justice.gouv.fr/sites/default/files/2023-05/Annuaire_ministere-justice_2018_CHAPITRE_17.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ministère de la Justice, Références statistiques Justice 2019, partie 17 (1er janvier 2020)",
+          "url": "https://www.justice.gouv.fr/sites/default/files/2023-04/18-PARTIE17_References_stastiques_justice_2019_16x24.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ministère de la Justice, Les chiffres clés de la Justice 2021 (1er janvier 2021)",
+          "url": "https://www.justice.gouv.fr/sites/default/files/migrations/portail/art_pix/chiffres_cles_2021_web.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ministère de la Justice, Les chiffres clés de la Justice 2022 (1er janvier 2022)",
+          "url": "https://www.justice.gouv.fr/sites/default/files/2023-06/CC2022_20230317-1.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ministère de la Justice, Références statistiques Justice, fiche 3.1 (1er janvier 2023)",
+          "url": "https://www.justice.gouv.fr/sites/default/files/2023-11/RSJ2022_3.1.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ministère de la Justice, Références statistiques Justice, fiche 3.1 (1er janvier 2024)",
+          "url": "https://www.justice.gouv.fr/sites/default/files/2024-10/RSJ2023_3_1.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ministère de la Justice, Références statistiques Justice, fiche 3.1 (1er janvier 2025)",
+          "url": "https://www.justice.gouv.fr/sites/default/files/2025-09/RSJ2024%203_1.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ministère de la Justice, Références statistiques Justice 2026, fiche 3.1 (1er janvier 2026)",
+          "url": "https://www.justice.gouv.fr/sites/default/files/2026-09/RSJ2026%203_1.pdf",
+          "accessed": "2026-11-22"
+        }
+      ],
+      "exercise": {
+        "year": 2026,
+        "parts": [
+          [
+            "associés",
+            0.59
+          ],
+          [
+            "à titre individuel",
+            0.115
+          ],
+          [
+            "salariés",
+            0.295
+          ]
+        ],
+        "summary": "7 sur 10 exercent en libéral (associés ou seuls), 3 sur 10 sont salariés d'un office.",
+        "source": 8
+      },
+      "drivers": "Surtout le marché immobilier (ventes, successions) et les décisions de l'État : depuis la loi Macron de 2015, l'État crée de nouveaux offices pour faciliter l'installation.",
+      "official_projection": null,
+      "studies": [
+        {
+          "who": "Ministère de la Justice, bilan de la loi « croissance et activité »",
+          "when": "septembre 2026",
+          "url": "https://www.justice.gouv.fr/sites/default/files/2026-09/synthese_rapport_loi_caece.pdf",
+          "what": "Depuis 2015 : +53 % d'offices, +76 % de professionnels, et 4 fois plus de notaires salariés. C'est la profession du droit qui a le plus changé."
+        }
+      ],
+      "gap_note": "Années 2011 à 2018 non publiées dans une source officielle que nous avons pu vérifier."
+    },
+    {
+      "slug": "huissiers",
+      "label": "Huissiers de justice (commissaires de justice depuis 2022)",
+      "sub": "P3X90",
+      "titles": [
+        "huissier",
+        "commissaire de justice"
+      ],
+      "counts_jan1": {
+        "2000": 3230,
+        "2001": 3212,
+        "2002": 3271,
+        "2003": 3258,
+        "2004": 3258,
+        "2005": 3256,
+        "2006": 3258,
+        "2007": 3272,
+        "2008": 3273,
+        "2009": 3263,
+        "2010": 3257,
+        "2021": 3368,
+        "2023": 3356
+      },
+      "sources": [
+        {
+          "label": "Ministère de la Justice, Infostat Justice n° 109 (2010), tableau des professions libérales du droit 2000-2010",
+          "url": "https://www.justice.gouv.fr/sites/default/files/migrations/portail/art_pix/1_stat_infostat109_avocats_20101102.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ministère de la Justice, Les chiffres clés de la Justice 2021 (1er janvier 2021)",
+          "url": "https://www.justice.gouv.fr/sites/default/files/migrations/portail/art_pix/chiffres_cles_2021_web.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ministère de la Justice, Références statistiques Justice, fiche 3.1 (1er janvier 2023)",
+          "url": "https://www.justice.gouv.fr/sites/default/files/2023-11/RSJ2022_3.1.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ministère de la Justice, Références statistiques Justice 2026, fiche 3.1 (1er janvier 2026)",
+          "url": "https://www.justice.gouv.fr/sites/default/files/2026-09/RSJ2026%203_1.pdf",
+          "accessed": "2026-11-22"
+        }
+      ],
+      "exercise": {
+        "year": 2023,
+        "parts": [
+          [
+            "associés",
+            0.788
+          ],
+          [
+            "à titre individuel",
+            0.11
+          ],
+          [
+            "salariés",
+            0.102
+          ]
+        ],
+        "summary": "Presque tous libéraux, surtout associés : 1 sur 10 seulement est salarié.",
+        "source": 2
+      },
+      "drivers": "Surtout l'activité des tribunaux et les impayés (recouvrement, saisies, expulsions), et les tarifs fixés par l'État.",
+      "official_projection": null,
+      "studies": [],
+      "other_count": {
+        "scope": "commissaires de justice, profession créée en 2022 par fusion des huissiers et des commissaires-priseurs",
+        "counts_jan1": {
+          "2026": 3739
+        },
+        "note": "Périmètre plus large : ce chiffre ne se raccorde pas à la courbe."
+      }
+    },
+    {
+      "slug": "architectes",
+      "label": "Architectes (inscrits à l'Ordre)",
+      "sub": "B7X90",
+      "titles": [
+        "architecte"
+      ],
+      "counts_year": {
+        "2000": 27031,
+        "2001": 26714,
+        "2002": 26696,
+        "2003": 27028,
+        "2004": 27496,
+        "2005": 28035,
+        "2006": 28633,
+        "2007": 29416,
+        "2008": 29690,
+        "2009": 30118,
+        "2010": 29876,
+        "2011": 29933,
+        "2012": 29910,
+        "2013": 29830,
+        "2014": 29863,
+        "2015": 29689,
+        "2016": 29583,
+        "2017": 28994,
+        "2018": 29030,
+        "2019": 29034,
+        "2020": 29558,
+        "2021": 29992,
+        "2022": 29512,
+        "2023": 29521
+      },
+      "sources": [
+        {
+          "label": "Conseil national de l'Ordre des architectes, Archigraphie 2024-2026, graphique 2 « Nombre d'inscrits au tableau de l'Ordre »",
+          "url": "https://prod.architectes.ows.fr/sites/cnoa/files/2024-12/ARCHIGRAPHIE-2024_13decembre_1.pdf",
+          "accessed": "2026-11-22"
+        }
+      ],
+      "exercise": null,
+      "drivers": "Surtout la construction (permis de construire, commande publique). Il faut être inscrit à l'Ordre pour porter le titre : beaucoup de diplômés travaillent sans l'être.",
+      "official_projection": null,
+      "studies": [
+        {
+          "who": "Ministère de la Culture, chiffres clés 2024",
+          "when": "2024",
+          "url": "https://www.culture.gouv.fr/fr/Media/medias-creation-rapide/chiffres-cles-2024_deps_architecture_fiche.pdf",
+          "what": "Depuis 2010, le nombre d'architectes inscrits est stable, autour de 30 000."
+        },
+        {
+          "who": "Étude présentée à la journée de l'Observatoire de l'économie de l'architecture (ministère de la Culture)",
+          "when": "novembre 2024",
+          "url": "https://www.culture.gouv.fr/fr/Media/Thematiques/Architecture/Fichiers/etude-dynamique-de-genre",
+          "what": "Environ 80 000 personnes travaillent dans le métier en 2024, inscrites ou non à l'Ordre (estimation)."
+        }
+      ]
+    },
+    {
+      "slug": "veterinaires",
+      "label": "Vétérinaires (inscrits à l'Ordre)",
+      "sub": "V2X92",
+      "titles": [
+        "vétérinaire"
+      ],
+      "counts_jan1": {
+        "2016": 18084,
+        "2017": 18149,
+        "2018": 18341,
+        "2020": 18874,
+        "2022": 20197,
+        "2023": 20844
+      },
+      "sources": [
+        {
+          "label": "Ordre national des vétérinaires, Atlas démographique 2016 (31/12/2015)",
+          "url": "https://www.veterinaire.fr/system/files/files/2021-11/Atlas_demographique_veterinaire_2016.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ordre national des vétérinaires, Atlas démographique 2017 (31/12/2016)",
+          "url": "https://www.veterinaire.fr/system/files/files/2021-11/ATLAS-natio-2017-BD.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ordre national des vétérinaires, Atlas démographique 2018 (31/12/2017)",
+          "url": "https://draaf.bourgogne-franche-comte.agriculture.gouv.fr/IMG/pdf/ATLAS-natio-2018_cle4c6b6f.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ordre national des vétérinaires, Analyse prospective des besoins de diplômés (31/12/2019)",
+          "url": "https://www.veterinaire.fr/system/files/files/2021-11/Analyse_prospective_des_besoins_de_diplomes_veterinaires_en_France_Version_Finale_1911.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ordre national des vétérinaires, Atlas démographique 2022 (31/12/2021)",
+          "url": "https://www.veterinaire.fr/system/files/files/2022-10/1127-INTERIEUR-ATLAS-REGIONAL-NATIONAL-2022_BD_24102022.pdf",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "Ordre national des vétérinaires, Atlas démographique 2023 (31/12/2022)",
+          "url": "https://www.veterinaire.fr/system/files/files/2023-12/ATLAS-NATIONAL-2023%20V07122024.pdf",
+          "accessed": "2026-11-22"
+        }
+      ],
+      "exercise": {
+        "year": 2023,
+        "parts": [
+          [
+            "libéraux",
+            0.577
+          ],
+          [
+            "salariés de cliniques",
+            0.39
+          ],
+          [
+            "autres",
+            0.033
+          ]
+        ],
+        "summary": "58 % sont libéraux ; les salariés des cliniques progressent vite (+35 % en cinq ans).",
+        "source": 5
+      },
+      "drivers": "Surtout la demande pour les animaux de compagnie, en forte hausse ; les vétérinaires pour animaux d'élevage diminuent. Le nombre de places en école et les diplômés venus d'autres pays européens comptent aussi.",
+      "official_projection": null,
+      "studies": [],
+      "gap_note": "Chiffres au 31 décembre de l'année précédente ; années manquantes non publiées dans les éditions consultées."
     }
   ]
 }

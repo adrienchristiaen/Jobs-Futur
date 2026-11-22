@@ -59,3 +59,8 @@ test('job titles are matched to professions by their start', () => {
   assert.equal(professionFor('Avocat / Avocate fiscaliste', [prof]), 'avocats')
   assert.equal(professionFor('Juriste', [prof]), null)
 })
+
+test('a series with gaps says why there is no projection', () => {
+  const html = professionHtml({ ...prof, outlook: [], no_projection: 'gaps' }, { target: 2035, esc })
+  assert.match(html, /années manquantes/)
+})

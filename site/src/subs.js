@@ -62,7 +62,7 @@ export function professionHtml(p, { target, esc, highlight = null, testNote = ''
     : ''
   const proj = o
     ? `<p><b>${fmtApprox(o[1])}</b> en ${o[0]} si la tendance de sa sous-famille continue, zone probable ${fmtApprox(o[2])} à ${fmtApprox(o[3])}. ${esc(testNote)}</p>`
-    : `<p>Pas de projection : le registre compte plus de personnes que la statistique de la Dares pour ce métier. Les deux ne mesurent pas la même chose, on ne les mélange pas.</p>`
+    : `<p>Pas de projection : ${p.no_projection === 'gaps' ? `la série officielle a des années manquantes, on ne peut pas la tester sur le passé.${p.gap_note ? ' ' + esc(p.gap_note) : ''}` : 'le registre compte plus de personnes que la statistique de la Dares pour ce métier. Les deux ne mesurent pas la même chose, on ne les mélange pas.'}</p>`
   const official = p.official_projection
     ? `<p class="official"><b>Projection officielle :</b> ${esc(p.official_projection.what)} <a href="${esc(p.official_projection.url)}" rel="noopener">${esc(p.official_projection.who)}, ${esc(p.official_projection.when)}</a></p>`
     : ''

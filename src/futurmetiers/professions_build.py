@@ -170,10 +170,17 @@ def profession_rows(
     last_fine = max(fine.years())
     sub_outlook = project_outlook(sub_model, fine, end_year - last_fine)
     tests, kept, own = [], [], {}
+    reasons: dict[str, str] = {}
     for e in registry:
+        code = f"{e['sub']}{SEP}{e['slug']}"
+        years = sorted(y for y in dares_counts(e) if y in fine.years())
+        if not years or years != list(range(years[0], years[-1] + 1)):
+            reasons[code] = "gaps"
+            continue
         one = {str(e["sub"]): {str(e["slug"]): dares_counts(e)}}
         panel, focus = split_panel(fine, one)
         if not focus:
+            reasons[code] = "incompatible"
             continue
         kept.append(focus[0])
         tests.append(evaluate_v6(panel, focus, published))
@@ -208,6 +215,9 @@ def profession_rows(
                 "drivers": e.get("drivers"),
                 "official_projection": e.get("official_projection"),
                 "studies": e.get("studies", []),
+                "other_count": e.get("other_count"),
+                "no_projection": reasons.get(code),
+                "gap_note": e.get("gap_note"),
             }
         )
     meta = {**test, "professions": kept} if test else {"professions": []}
