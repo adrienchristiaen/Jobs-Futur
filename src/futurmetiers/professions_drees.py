@@ -34,8 +34,8 @@ SPECS: list[dict[str, Any]] = [
         "titles": ["masseur-kiné", "masseur kiné", "kinésithérapeute"],
         "main": ("Kin_sith_rapeutes_RPPS_2017-2026.xlsx", RPPS + " (salariés recalés sur la SAE)"),
         "other": ("Kin_sith_rapeutes_ADELI_2012-2016.xlsx", ADELI),
-        "drivers": "Surtout les tarifs de l'Assurance maladie (activité très majoritairement libérale) "
-        "et le nombre de places en formation, plus les diplômés venus de l'étranger. "
+        "drivers": "Surtout les tarifs de l'Assurance maladie "
+        "(activité très majoritairement libérale) et le nombre de places en formation, plus les diplômés venus de l'étranger. "
         "Les besoins montent avec le vieillissement.",
         "official_projection": {
             "who": "DREES, Études et résultats n° 1075",
