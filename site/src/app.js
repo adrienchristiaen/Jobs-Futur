@@ -8,7 +8,8 @@ import { terrain } from './curve.js'
 import { subsHtml, professionHtml, professionFor } from './subs.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
 import { segments, drawGuide } from './guide.js'
-import { CHAPTERS, chapterOpacity, drawIntro, introFacts, irisAt, yearAt } from './intro.js'
+import { CHAPTERS, chapterOpacity, chapterProgress, drawIntro, introFacts, irisAt, yearAt, NOW_TO } from './intro.js'
+import { pressHtml, pressStep } from './press.js'
 
 const DATA = await loadSiteData()
 const FAMILIES = DATA.families
@@ -868,7 +869,9 @@ guide.p = scrollY / guide.max
 drawGuideNow()
 
 // ---- l'intro : un film piloté par le défilement ----
-const film = { sec: $('intro'), stage: $('stage'), canvas: $('intro-canvas'), caps: [...document.querySelectorAll('.cap')] }
+$('press-list').innerHTML = pressHtml(esc)
+const film = { sec: $('intro'), stage: $('stage'), canvas: $('intro-canvas'), caps: [...document.querySelectorAll('.cap')], pressItems: [...document.querySelectorAll('#press-list li')] }
+if (reduceMotion) film.pressItems.forEach((li) => li.classList.add('on'))
 film.ctx = film.canvas.getContext('2d')
 {
   const facts = introFacts(FAMILIES)
@@ -892,7 +895,7 @@ function drawFilm() {
   const frame = reduceMotion ? 0 : Math.floor(scrollY / 18)
   const at = drawIntro(film.ctx, { p, frame, night: colors.night })
   $('film-year').textContent = Math.round(yearAt(p, FIRST, LAST, END))
-  $('film-year').parentElement.classList.toggle('future', p > 0.5)
+  $('film-year').parentElement.classList.toggle('future', p > NOW_TO)
   if (!reduceMotion) {
     for (const [i, c] of CHAPTERS.entries()) {
       const o = chapterOpacity(c, p)
@@ -900,6 +903,11 @@ function drawFilm() {
       el.style.opacity = o
       el.style.transform = `translateY(${Math.round((1 - o) * 18)}px)`
       el.style.visibility = o > 0 ? 'visible' : 'hidden'
+      if (c.id === 'press') {
+        film.stage.classList.toggle('in-press', o > 0.1)
+        const shown = pressStep(chapterProgress(c, p), film.pressItems.length)
+        film.pressItems.forEach((li, k) => li.classList.toggle('on', k < shown))
+      }
     }
     const iris = irisAt(p)
     film.stage.style.setProperty('--iris', `${Math.round(iris * 150)}%`)

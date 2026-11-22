@@ -4,11 +4,12 @@
 import { drawSprite, HERO_FRAMES } from './scene.js'
 
 export const CHAPTERS = [
-  { id: 'start', from: 0, to: 0.16 },
-  { id: 'past', from: 0.16, to: 0.4 },
-  { id: 'now', from: 0.4, to: 0.56 },
-  { id: 'fog', from: 0.56, to: 0.74 },
-  { id: 'forces', from: 0.74, to: 0.9 },
+  { id: 'start', from: 0, to: 0.13 },
+  { id: 'past', from: 0.13, to: 0.33 },
+  { id: 'now', from: 0.33, to: 0.43 },
+  { id: 'press', from: 0.43, to: 0.62 },
+  { id: 'fog', from: 0.62, to: 0.76 },
+  { id: 'forces', from: 0.76, to: 0.9 },
   { id: 'you', from: 0.9, to: 1 },
 ]
 const FADE = 0.035
@@ -20,10 +21,19 @@ export function chapterOpacity(c, p) {
   return Math.max(0, Math.min(1, fadeIn, fadeOut))
 }
 
-// 0 → premier jour, 0.5 → aujourd'hui, 0.88 → dernière année projetée
+// 0 → premier jour ; de 0.4 à 0.6 on reste à aujourd'hui (le temps de lire la presse) ;
+// 0.88 → dernière année projetée
+export const NOW_FROM = 0.4
+export const NOW_TO = 0.6
 export function yearAt(p, first, now, last) {
-  if (p <= 0.5) return first + (p / 0.5) * (now - first)
-  return Math.min(last, now + ((p - 0.5) / 0.38) * (last - now))
+  if (p <= NOW_FROM) return first + (p / NOW_FROM) * (now - first)
+  if (p <= NOW_TO) return now
+  return Math.min(last, now + ((p - NOW_TO) / (0.88 - NOW_TO)) * (last - now))
+}
+
+// Avancement d'un chapitre : 0 au début, 1 à la fin.
+export function chapterProgress(c, p) {
+  return Math.max(0, Math.min(1, (p - c.from) / (c.to - c.from)))
 }
 
 export function irisAt(p) {
@@ -73,7 +83,7 @@ function ridge(ctx, W, H, offset, base, amp, freq, color, seed) {
 export function drawIntro(ctx, { p, frame, night }) {
   const W = ctx.canvas.width
   const H = ctx.canvas.height
-  const future = Math.max(0, Math.min(1, (p - 0.5) / 0.3)) // 0 avant aujourd'hui, 1 dans le brouillard
+  const future = Math.max(0, Math.min(1, (p - NOW_TO) / 0.2)) // 0 avant aujourd'hui, 1 dans le brouillard
   // ciel : jour → crépuscule → nuit brumeuse
   const top = night ? mix('#101a3c', '#1a1033', future) : mix('#7cc6ff', '#4a3f7a', future)
   const bottom = night ? mix('#28386e', '#3b2a5c', future) : mix('#d8f0ff', '#e0a37a', future)
@@ -124,7 +134,24 @@ export function drawIntro(ctx, { p, frame, night }) {
     }
   }
   // l'IA : des robots apparaissent dans le brouillard ; les crises : un nuage d'orage
-  const forces = Math.max(0, Math.min(1, (p - 0.68) / 0.12))
+  // la presse : des journaux s'envolent autour de l'explorateur
+  const press = p > 0.42 && p < 0.64 ? Math.min(1, (p - 0.42) / 0.04, (0.64 - p) / 0.04) : 0
+  if (press > 0) {
+    for (let i = 0; i < 9; i++) {
+      const t = (frame * (0.6 + (i % 3) * 0.25) + i * 37) % (groundY + 20)
+      const x = Math.round(((i * 0.11 + 0.05) * W + Math.sin((frame + i * 9) / 5) * 6) % W)
+      const y = Math.round(t - 20)
+      if ((i + 1) / 9 > press) continue
+      ctx.fillStyle = '#f4f1e6'
+      ctx.fillRect(x, y, 9, 7)
+      ctx.fillStyle = '#4b4f63'
+      ctx.fillRect(x + 1, y + 1, 7, 1)
+      ctx.fillRect(x + 1, y + 3, 3, 1)
+      ctx.fillRect(x + 5, y + 3, 3, 1)
+      ctx.fillRect(x + 1, y + 5, 7, 1)
+    }
+  }
+  const forces = Math.max(0, Math.min(1, (p - 0.76) / 0.1))
   if (forces > 0) {
     for (let i = 0; i < 3; i++) {
       const rx = Math.round(W * (0.55 + i * 0.13) - forces * 10 + Math.sin(frame / 3 + i) * 1)

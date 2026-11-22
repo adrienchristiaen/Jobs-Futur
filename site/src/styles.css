@@ -343,7 +343,7 @@ body{padding-bottom:52px}
 }
 
 /* ---- l'intro : film piloté par le défilement ---- */
-.intro-film{height:560vh;position:relative;background:#0f1530}
+.intro-film{height:660vh;position:relative;background:#0f1530}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;--iris:150%;--hx:35%;--hy:70%;clip-path:circle(var(--iris) at var(--hx) var(--hy))}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 .film-year{position:absolute;left:0;right:0;top:clamp(70px,13vh,140px);margin:0;text-align:center;font:400 clamp(64px,15vw,210px)/1 var(--pix);color:#fff;text-shadow:0 6px 0 #1b1b2f;letter-spacing:.02em;pointer-events:none}
@@ -358,7 +358,7 @@ body{padding-bottom:52px}
 .scroll-cue{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;color:#fff;font:600 13px var(--pix);transition:opacity 200ms var(--ease-out)}
 .scroll-cue span{display:block;width:4px;height:10px;margin:6px auto 0;background:#fff;animation:cue 1.2s var(--ease-out) infinite}
 @keyframes cue{0%{transform:translateY(-4px);opacity:0}40%{opacity:1}100%{transform:translateY(8px);opacity:0}}
-@media (max-width:600px){.intro-film{height:480vh}.cap{padding:12px 14px}.skip-intro{top:auto;bottom:auto;top:12px}}
+@media (max-width:600px){.intro-film{height:580vh}.cap{padding:12px 14px}.skip-intro{top:auto;bottom:auto;top:12px}}
 /* moins d'animations : pas de film, une image fixe et les six cartons à la suite */
 .still .intro-film{height:auto}
 .still .stage{position:relative;height:auto;min-height:70vh;clip-path:none;display:grid;align-content:end;padding:40vh 0 24px}
@@ -425,3 +425,20 @@ body{padding-bottom:52px}
 .prof details{font-size:14px;color:var(--muted)}
 .official{padding:6px 8px;border-left:4px solid var(--scen)}
 @media print{.prof{break-inside:avoid}}
+
+/* chapitre presse de l'intro */
+.cap-press{max-width:min(980px,100%)}
+.press-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;margin:4px 0 8px}
+.press-cols h3{margin:0 0 6px;font:700 14px var(--pix);letter-spacing:.04em;text-transform:uppercase}
+.press-cols ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.press-cols li{opacity:0;transform:translateY(8px) rotate(var(--r,0deg));transition:opacity 260ms var(--ease-out),transform 260ms var(--ease-out);padding:7px 10px;font-size:clamp(13px,1.15vw,15px);line-height:1.35}
+.press-cols li.on{opacity:1;transform:rotate(var(--r,0deg))}
+.press-heard li{background:#f1ece0;border:2px solid #1b1b2f;box-shadow:3px 3px 0 #1b1b2f}
+.press-heard li:nth-child(1){--r:-1.2deg}.press-heard li:nth-child(2){--r:.8deg}.press-heard li:nth-child(3){--r:-.5deg}
+.press-measured li{background:#eaf1ff;border-left:5px solid #3a64c8}
+.press-cols a{display:block;color:#1b1b2f;text-decoration:underline;text-underline-offset:2px;font-size:.92em}
+.press-cols a b{font-weight:700}
+.press-cols li span{display:block;margin-top:2px}
+.press-end{font-weight:600}
+@media (max-width:760px){.press-cols{grid-template-columns:1fr;gap:8px}.press-cols li{padding:5px 8px;font-size:12.5px}.in-press .skip-intro{opacity:0;pointer-events:none}.cap-press{max-height:calc(100svh - 76px);overflow:auto;overscroll-behavior:contain}.cap-press h2{font-size:18px;padding-right:0}.press-cols li{line-height:1.3}}
+@media (prefers-reduced-motion:reduce){.press-cols li{transition:none}}
