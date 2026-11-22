@@ -10,3 +10,11 @@ l'erreur de A (tendance propre) était plus petite (0,0034 contre 0,0063 point),
 
 Le test est recalculé à chaque construction du site ; il sera relancé avec les professions de
 santé (DREES) dès que leurs fichiers seront disponibles.
+
+## Mise à jour 2026-11-22 : infirmiers et aides-soignants (DREES Méthodes n° 15)
+Séries 2013–2021 (annuelles, BTS + SNDS) : trop courtes pour un essai (le modèle demande
+10 ans d'historique). Le test est désormais fait profession par profession (chacune sur ses
+années communes avec la Dares) puis les essais sont regroupés : toujours 3 essais (avocats),
+B par défaut. Affichage pour B : avenir de la sous-famille × poids de la profession à la
+dernière année commune, zone de la sous-famille (la zone de A n'existe pas pour ces séries
+courtes). Projection officielle infirmières : DREES ER n° 1319 (déc. 2024).

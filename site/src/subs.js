@@ -49,11 +49,12 @@ export function subsHtml(subs, { target, highlight = null, esc }) {
 // Profession suivie par un registre officiel (test v6).
 const pctx = (v) => `${(v * 100).toLocaleString('fr-FR', { maximumFractionDigits: v < 0.1 ? 1 : 0 })}\u202f%`
 export function professionHtml(p, { target, esc, highlight = null, testNote = '' }) {
-  const hist = p.history_jan1
+  const hist = p.history
+  const jan = p.basis !== 'year'
   const [y0, v0] = hist[0]
   const [y1, v1] = hist.at(-1)
   const o = p.outlook.find((x) => x[0] === target) || p.outlook.at(-1)
-  const spark = p.outlook.length ? sparkSvg({ history: hist.map(([y, v]) => [y - 1, v]), outlook: p.outlook }, o[0]) : ''
+  const spark = p.outlook.length ? sparkSvg({ history: hist.map(([y, v]) => [jan ? y - 1 : y, v]), outlook: p.outlook }, o[0]) : ''
   const parts = p.exercise
     ? `<div class="ex-bar" role="img" aria-label="${esc(p.exercise.parts.map(([k, v]) => `${k} ${pctx(v)}`).join(', '))}">${p.exercise.parts.map(([k, v], i) => `<span class="ex-${i}" style="flex:${v}" title="${esc(k)} ${pctx(v)}"></span>`).join('')}</div>
       <p class="ex-leg">${p.exercise.parts.map(([k, v], i) => `<span><i class="ex-${i}"></i>${esc(k)} ${pctx(v)}</span>`).join('')} <small>(${p.exercise.year})</small></p>
@@ -70,7 +71,7 @@ export function professionHtml(p, { target, esc, highlight = null, testNote = ''
     : ''
   return `<article class="prof${p.slug === highlight ? ' is-you' : ''}"${p.slug === highlight ? ' aria-current="true"' : ''}>
     <header><h4>${esc(p.label)}${p.slug === highlight ? '<span class="you">ton métier</span>' : ''}</h4><span class="chip k-reg">registre officiel</span></header>
-    <div class="prof-top">${spark}<p><b>${fmtInt(v1)}</b> au 1<sup>er</sup> janvier ${y1}, ${fmtChange(v0, v1)} depuis ${y0}</p></div>
+    <div class="prof-top">${spark}<p><b>${fmtInt(v1)}</b> ${jan ? `au 1<sup>er</sup> janvier ${y1}` : `en ${y1}`}, ${fmtChange(v0, v1)} depuis ${y0}</p></div>
     ${parts}
     ${p.drivers ? `<p><b>Ce qui le fait varier :</b> ${esc(p.drivers)}</p>` : ''}
     ${proj}

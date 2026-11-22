@@ -22,6 +22,11 @@ def test_rows_carry_history_and_flag_untested_professions() -> None:
     fine = EmploymentPanel({y: {"L5X91": 200.0, "L5X92": 100.0} for y in range(2010, 2024)})
     rows, meta = profession_rows(fine, [entry({"2024": 500})], NaiveShareModel(), 2030)
     p = rows["L5X91"][0]
-    assert p["history_jan1"] == [[2024, 500]]
+    assert p["history"] == [[2024, 500]] and p["basis"] == "jan1"
     assert p["tested"] is False and p["outlook"] == []
     assert meta == {"professions": []}
+
+
+def test_yearly_counts_keep_their_year() -> None:
+    e = {"counts_year": {"2021": 10}}
+    assert dares_counts(e) == {2021: 10.0}

@@ -28,8 +28,11 @@ def read_registry(path: Path) -> list[dict[str, Any]]:
 
 
 def dares_counts(entry: dict[str, Any]) -> dict[int, float]:
-    """Effectif au 1er janvier N → année N − 1 de la Dares (moyenne annuelle)."""
-    return {int(y) - 1: float(v) for y, v in entry["counts_jan1"].items()}
+    """Effectif au 1er janvier N → année N − 1 de la Dares (moyenne annuelle) ;
+    effectif annuel (« counts_year ») → même année."""
+    if "counts_jan1" in entry:
+        return {int(y) - 1: float(v) for y, v in entry["counts_jan1"].items()}
+    return {int(y): float(v) for y, v in entry["counts_year"].items()}
 
 
 def by_subfamily(registry: list[dict[str, Any]]) -> dict[str, dict[str, dict[int, float]]]:
@@ -39,10 +42,16 @@ def by_subfamily(registry: list[dict[str, Any]]) -> dict[str, dict[str, dict[int
     return out
 
 
+def subfamily_model(published: ProjectionModel) -> ProjectionModel:
+    """Modèle des sous-familles adopté en v5b."""
+    return BorrowedBand(ParentSplitModel(published), published)
+
+
 def candidates_v6(published: ProjectionModel) -> dict[str, ProjectionModel]:
-    subfamilies = BorrowedBand(ParentSplitModel(published), published)  # v5b
     return {
-        "actuel": BorrowedBand(ParentSplitModel(subfamilies, parent_len=SUB_LEN), published),
+        "actuel": BorrowedBand(
+            ParentSplitModel(subfamily_model(published), parent_len=SUB_LEN), published
+        ),
         "propre": published,
     }
 
@@ -104,41 +113,88 @@ def evaluate_v6(
     }
 
 
+def _pool(results: list[dict[str, Any]]) -> dict[str, Any]:
+    """Regroupe les essais de toutes les professions, puis applique la règle figée."""
+    runs: dict[str, list[dict[str, Any]]] = {"actuel": [], "propre": []}
+    for r in results:
+        for n in runs:
+            runs[n] += r["runs"][n]
+    summary = {
+        n: {k: mean(r[k] for r in rs) for k in ("error", "coverage", "score")} | {"runs": len(rs)}
+        if rs
+        else {"error": 0.0, "coverage": 0.0, "score": 0.0, "runs": 0}
+        for n, rs in runs.items()
+    }
+    base, cand = summary["actuel"], summary["propre"]
+    why = []
+    if cand["runs"] < MIN_RUNS:
+        why.append(f"moins de {MIN_RUNS} essais possibles")
+    else:
+        if cand["error"] >= base["error"]:
+            why.append("projection pas plus juste")
+        if cand["score"] > base["score"]:
+            why.append("zone probable moins bonne")
+        if not 0.70 <= cand["coverage"] <= 0.90:
+            why.append("couverture hors 70–90 %")
+    return {"summary": summary, "decision": {"chosen": "actuel" if why else "propre", "reasons": why}}
+
+
+def _people(points: list[Any], total: float, weight: float = 1.0) -> list[list[int]]:
+    return [
+        [p.year, round(p.share * total * weight), round(p.lower * total * weight), round(p.upper * total * weight)]
+        for p in points
+    ]
+
+
 def profession_rows(
     fine: EmploymentPanel,
     registry: list[dict[str, Any]],
     published: ProjectionModel,
     end_year: int,
 ) -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any]]:
-    """Sous-famille → professions affichées ; et le résumé du test v6."""
-    panel, focus = split_panel(fine, by_subfamily(registry))
-    test = evaluate_v6(panel, focus, published) if focus else None
-    outlook: dict[str, Any] = {}
-    if test:
-        model = candidates_v6(published)[test["decision"]["chosen"]]
-        last = max(panel.years())
-        total = panel.total(last)
-        outlook = {
-            c: [
-                [p.year, round(p.share * total), round(p.lower * total), round(p.upper * total)]
-                for p in pts
-            ]
-            for c, pts in project_outlook(model, panel, end_year - last).items()
-            if c in focus
-        }
+    """Sous-famille → professions affichées ; et le résumé du test v6.
+
+    Chaque profession est testée sur son propre panneau (ses années communes avec la Dares),
+    puis les essais sont regroupés. Affichage : modèle retenu sur ce panneau si possible ;
+    sinon avenir de la sous-famille (panneau complet) × poids de la profession à la dernière
+    année commune, avec la zone de la sous-famille."""
+    sub_model = subfamily_model(published)
+    last_fine = max(fine.years())
+    sub_outlook = project_outlook(sub_model, fine, end_year - last_fine)
+    tests, kept, own = [], [], {}
+    for e in registry:
+        one = {str(e["sub"]): {str(e["slug"]): dares_counts(e)}}
+        panel, focus = split_panel(fine, one)
+        if not focus:
+            continue
+        kept.append(focus[0])
+        tests.append(evaluate_v6(panel, focus, published))
+        own[focus[0]] = panel
+    test = _pool(tests) if tests else None
     out: dict[str, list[dict[str, Any]]] = {}
     for e in registry:
-        code = f"{e['sub']}{SEP}{e['slug']}"
-        counts = {int(y): v for y, v in e["counts_jan1"].items()}
-        out.setdefault(str(e["sub"]), []).append(
+        sub, code = str(e["sub"]), f"{e['sub']}{SEP}{e['slug']}"
+        counts = dares_counts(e)
+        outlook: list[list[int]] = []
+        if code in own and test:
+            panel = own[code]
+            last = max(panel.years())
+            if test["decision"]["chosen"] == "propre":
+                pts = project_outlook(published, panel, end_year - last).get(code, [])
+                outlook = _people(pts, panel.total(last))
+            else:
+                weight = counts[last] / fine.employment(sub, last)
+                outlook = _people(sub_outlook.get(sub, []), fine.total(last_fine), weight)
+        out.setdefault(sub, []).append(
             {
                 "slug": e["slug"],
                 "label": e["label"],
-                "sub": e["sub"],
+                "sub": sub,
                 "titles": e.get("titles", []),
-                "history_jan1": [[y, counts[y]] for y in sorted(counts)],
-                "outlook": outlook.get(code, []),
-                "tested": code in focus,
+                "basis": "jan1" if "counts_jan1" in e else "year",
+                "history": [[y, v] for y, v in sorted(_raw_counts(e).items())],
+                "outlook": outlook,
+                "tested": code in kept,
                 "sources": e["sources"],
                 "exercise": e.get("exercise"),
                 "drivers": e.get("drivers"),
@@ -147,8 +203,11 @@ def profession_rows(
             }
         )
     meta = (
-        {k: test[k] for k in ("summary", "decision", "professions")}
-        if test
-        else {"professions": []}
+        {**test, "professions": kept} if test else {"professions": []}
     )
     return out, meta
+
+
+def _raw_counts(entry: dict[str, Any]) -> dict[int, float]:
+    key = "counts_jan1" if "counts_jan1" in entry else "counts_year"
+    return {int(y): float(v) for y, v in entry[key].items()}

@@ -37,7 +37,7 @@ test('sparkline draws past and projection', () => {
 
 const prof = {
   slug: 'avocats', label: 'Avocats', titles: ['avocat'],
-  history_jan1: [[2004, 42609], [2024, 75681]],
+  history: [[2004, 42609], [2024, 75681]], basis: 'jan1',
   outlook: [[2030, 80700, 70600, 96000], [2035, 82000, 69000, 101000]],
   sources: [{ label: 'Justice', url: 'https://x', accessed: '2026-11-21' }],
   exercise: { year: 2024, parts: [['libéral', 0.975], ['salariés', 0.025]], summary: 'Presque tous libéraux.' },

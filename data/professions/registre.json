@@ -5,31 +5,199 @@
       "slug": "avocats",
       "label": "Avocats",
       "sub": "L5X91",
-      "titles": ["avocat"],
+      "titles": [
+        "avocat"
+      ],
       "counts_jan1": {
-        "2000": 36445, "2001": 38140, "2002": 39454, "2003": 40847, "2004": 42609,
-        "2005": 44054, "2006": 45818, "2007": 47765, "2008": 48461, "2009": 50314,
-        "2010": 51758, "2011": 53744, "2012": 56176, "2013": 58224, "2014": 60223,
-        "2015": 62073, "2016": 63923, "2017": 65480, "2018": 66958, "2019": 68464,
-        "2020": 70073, "2021": 70894, "2022": 72521, "2023": 73998, "2024": 75681
+        "2000": 36445,
+        "2001": 38140,
+        "2002": 39454,
+        "2003": 40847,
+        "2004": 42609,
+        "2005": 44054,
+        "2006": 45818,
+        "2007": 47765,
+        "2008": 48461,
+        "2009": 50314,
+        "2010": 51758,
+        "2011": 53744,
+        "2012": 56176,
+        "2013": 58224,
+        "2014": 60223,
+        "2015": 62073,
+        "2016": 63923,
+        "2017": 65480,
+        "2018": 66958,
+        "2019": 68464,
+        "2020": 70073,
+        "2021": 70894,
+        "2022": 72521,
+        "2023": 73998,
+        "2024": 75681
       },
       "sources": [
-        {"label": "Ministère de la Justice, Infostat Justice n° 109 (octobre 2010), tableau des professions libérales du droit 2000-2010", "url": "https://www.justice.gouv.fr/sites/default/files/migrations/portail/art_pix/1_stat_infostat109_avocats_20101102.pdf", "accessed": "2026-11-21"},
-        {"label": "Ministère de la Justice (DACS), Statistique sur la profession d'avocat au 1er janvier 2014, tableau 9", "url": "https://www.justice.gouv.fr/sites/default/files/migrations/portail/art_pix/1_1_pejc_com_stat_prof_avocat_2014.pdf", "accessed": "2026-11-21"},
-        {"label": "Ministère de la Justice (DACS), Statistique sur la profession d'avocat au 1er janvier 2024, tableau « Total France entière » 2014-2024", "url": "https://www.justice.gouv.fr/sites/default/files/2026-06/statistique_profession_avocat_2024.pdf", "accessed": "2026-11-21"}
+        {
+          "label": "Ministère de la Justice, Infostat Justice n° 109 (octobre 2010), tableau des professions libérales du droit 2000-2010",
+          "url": "https://www.justice.gouv.fr/sites/default/files/migrations/portail/art_pix/1_stat_infostat109_avocats_20101102.pdf",
+          "accessed": "2026-11-21"
+        },
+        {
+          "label": "Ministère de la Justice (DACS), Statistique sur la profession d'avocat au 1er janvier 2014, tableau 9",
+          "url": "https://www.justice.gouv.fr/sites/default/files/migrations/portail/art_pix/1_1_pejc_com_stat_prof_avocat_2014.pdf",
+          "accessed": "2026-11-21"
+        },
+        {
+          "label": "Ministère de la Justice (DACS), Statistique sur la profession d'avocat au 1er janvier 2024, tableau « Total France entière » 2014-2024",
+          "url": "https://www.justice.gouv.fr/sites/default/files/2026-06/statistique_profession_avocat_2024.pdf",
+          "accessed": "2026-11-21"
+        }
       ],
       "exercise": {
         "year": 2024,
-        "parts": [["à titre individuel", 0.361], ["associés", 0.321], ["collaborateurs", 0.293], ["salariés", 0.025]],
+        "parts": [
+          [
+            "à titre individuel",
+            0.361
+          ],
+          [
+            "associés",
+            0.321
+          ],
+          [
+            "collaborateurs",
+            0.293
+          ],
+          [
+            "salariés",
+            0.025
+          ]
+        ],
         "summary": "Presque tous exercent en libéral : 2,5 % seulement sont salariés d'un cabinet.",
         "source": 2
       },
       "drivers": "Surtout la demande des entreprises et des particuliers (marché). Une partie de l'activité dépend de l'aide juridictionnelle, payée par l'État.",
       "official_projection": null,
       "studies": [
-        {"who": "Ministère de la Justice", "when": "juin 2026", "url": "https://www.justice.gouv.fr/documentation/ressources/statistiques-2024-profession-davocat", "what": "75 681 avocats au 1er janvier 2024, +25,7 % en dix ans ; la part des salariés est passée de 5,3 % à 2,5 %."},
-        {"who": "Conseil national des barreaux", "when": "2026", "url": "https://www.cnb.avocat.fr/fr/les-chiffres-cles-de-la-profession-davocat", "what": "4 132 élèves-avocats en formation en 2026 ; 58,8 % de femmes dans la profession."}
+        {
+          "who": "Ministère de la Justice",
+          "when": "juin 2026",
+          "url": "https://www.justice.gouv.fr/documentation/ressources/statistiques-2024-profession-davocat",
+          "what": "75 681 avocats au 1er janvier 2024, +25,7 % en dix ans ; la part des salariés est passée de 5,3 % à 2,5 %."
+        },
+        {
+          "who": "Conseil national des barreaux",
+          "when": "2026",
+          "url": "https://www.cnb.avocat.fr/fr/les-chiffres-cles-de-la-profession-davocat",
+          "what": "4 132 élèves-avocats en formation en 2026 ; 58,8 % de femmes dans la profession."
+        }
       ]
+    },
+    {
+      "slug": "infirmiers",
+      "label": "Infirmiers et infirmières",
+      "sub": "V1X80",
+      "titles": [
+        "infirmier",
+        "infirmière"
+      ],
+      "counts_year": {
+        "2013": 544632,
+        "2014": 554913,
+        "2015": 563672,
+        "2016": 575180,
+        "2017": 580445,
+        "2018": 584948,
+        "2019": 590518,
+        "2020": 599381,
+        "2021": 598915
+      },
+      "sources": [
+        {
+          "label": "DREES, « Démographie des infirmières et des aides-soignantes », DREES Méthodes n° 15 (juin 2024, mise à jour août 2025), graphiques 4 et 10",
+          "url": "https://drees.solidarites-sante.gouv.fr/250619_DM14_DemographieInfirmieresAidesSoignantes",
+          "accessed": "2026-11-22"
+        }
+      ],
+      "exercise": {
+        "year": 2021,
+        "parts": [
+          [
+            "salariés",
+            0.835
+          ],
+          [
+            "libéraux",
+            0.165
+          ]
+        ],
+        "summary": "Surtout salariés : parmi eux, 57 % travaillent à l'hôpital public et 19 % à l'hôpital privé. Les libéraux sont moins nombreux mais augmentent plus vite (+28 % de 2013 à 2021).",
+        "source": 0
+      },
+      "drivers": "Surtout les budgets publics (hôpitaux, établissements pour personnes âgées) et, pour les libéraux, les tarifs de l'Assurance maladie. Les besoins montent avec le vieillissement.",
+      "official_projection": {
+        "who": "DREES, Études et résultats n° 1319",
+        "when": "décembre 2024",
+        "url": "https://www.drees.solidarites-sante.gouv.fr/sites/default/files/2024-12/ER1319_0.pdf",
+        "what": "Près de 600 000 infirmières en 2021, 821 000 en 2050 (+37 %) si rien ne change. Mais les besoins de soins augmenteraient d'environ 50 % : il en manquerait environ 80 000 en 2050."
+      },
+      "studies": []
+    },
+    {
+      "slug": "aides-soignants",
+      "label": "Aides-soignants et aides-soignantes",
+      "sub": "V0X60",
+      "titles": [
+        "aide-soignant",
+        "aide soignant"
+      ],
+      "counts_year": {
+        "2013": 397835,
+        "2014": 407699,
+        "2015": 415081,
+        "2016": 420827,
+        "2017": 419300,
+        "2018": 423295,
+        "2019": 422146,
+        "2020": 428111,
+        "2021": 423536
+      },
+      "sources": [
+        {
+          "label": "DREES, « Démographie des infirmières et des aides-soignantes », DREES Méthodes n° 15 (juin 2024, mise à jour août 2025), graphiques 4 et 10",
+          "url": "https://drees.solidarites-sante.gouv.fr/250619_DM14_DemographieInfirmieresAidesSoignantes",
+          "accessed": "2026-11-22"
+        }
+      ],
+      "exercise": {
+        "year": 2021,
+        "parts": [
+          [
+            "hôpital public",
+            0.485
+          ],
+          [
+            "médico-social public",
+            0.14
+          ],
+          [
+            "médico-social privé",
+            0.198
+          ],
+          [
+            "hôpital privé",
+            0.12
+          ],
+          [
+            "autres",
+            0.057
+          ]
+        ],
+        "summary": "Tous salariés, près des deux tiers dans le public (hôpitaux, Ehpad publics).",
+        "source": 0
+      },
+      "drivers": "Surtout les budgets publics (hôpitaux, Ehpad) et le vieillissement de la population.",
+      "official_projection": null,
+      "studies": []
     }
   ]
 }
