@@ -172,7 +172,8 @@ def build_entry(spec: dict[str, Any], raw_dir: Path) -> dict[str, Any]:
     parts = _parts(data["by"], last)
     sources = [
         {
-            "label": f"DREES, démographie des professionnels de santé, fichier « {file} » ({scope})",
+            "label": f"DREES, démographie des professionnels de santé, "
+            f"fichier « {file} » ({scope})",
             "url": DATA_PAGE,
             "accessed": ACCESSED,
         }
@@ -197,7 +198,8 @@ def build_entry(spec: dict[str, Any], raw_dir: Path) -> dict[str, Any]:
         entry["other_count"] = {
             "scope": oscope,
             "counts_jan1": {str(y): round(v) for y, v in sorted(other.items())},
-            "note": "Autre répertoire, autre champ : ces chiffres ne se raccordent pas à la courbe.",
+            "note": "Autre répertoire, autre champ : "
+            "ces chiffres ne se raccordent pas à la courbe.",
         }
         sources.append(
             {
