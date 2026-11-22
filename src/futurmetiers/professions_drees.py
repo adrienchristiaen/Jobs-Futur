@@ -157,7 +157,8 @@ SPECS: list[dict[str, Any]] = [
             "who": "DREES, Les dossiers de la DREES n° 76",
             "when": "mars 2021",
             "url": DD76,
-            "what": "Un creux vers 209 000 médecins actifs en 2024, le niveau de 2020 retrouvé vers "
+            "what": "Un creux vers 209 000 médecins actifs en 2024, "
+            "le niveau de 2020 retrouvé vers "
             "2030, puis +18 % en 2040 et 292 000 en 2050 (+36 %) si rien ne change.",
         },
     },
