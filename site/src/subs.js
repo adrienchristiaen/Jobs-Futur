@@ -48,7 +48,7 @@ export function subsHtml(subs, { target, highlight = null, esc }) {
 
 // Profession suivie par un registre officiel (test v6).
 const pctx = (v) => `${(v * 100).toLocaleString('fr-FR', { maximumFractionDigits: v < 0.1 ? 1 : 0 })}\u202f%`
-export function professionHtml(p, { target, esc, highlight = null, testNote = '' }) {
+export function professionHtml(p, { target, esc, highlight = null, testNote = '', open = false }) {
   const hist = p.history
   const jan = p.basis !== 'year'
   const [y0, v0] = hist[0]
@@ -62,23 +62,27 @@ export function professionHtml(p, { target, esc, highlight = null, testNote = ''
     : ''
   const proj = o
     ? `<p><b>${fmtApprox(o[1])}</b> en ${o[0]} si la tendance de sa sous-famille continue, zone probable ${fmtApprox(o[2])} à ${fmtApprox(o[3])}. ${esc(testNote)}</p>`
-    : `<p>Pas de projection : les chiffres du registre et ceux de la Dares ne se recoupent pas.</p>`
+    : `<p>Pas de projection : le registre compte plus de personnes que la statistique de la Dares pour ce métier. Les deux ne mesurent pas la même chose, on ne les mélange pas.</p>`
   const official = p.official_projection
     ? `<p class="official"><b>Projection officielle :</b> ${esc(p.official_projection.what)} <a href="${esc(p.official_projection.url)}" rel="noopener">${esc(p.official_projection.who)}, ${esc(p.official_projection.when)}</a></p>`
     : ''
   const studies = p.studies.length
     ? `<h4>Ce que disent les études</h4><ul class="studies">${p.studies.map((s) => `<li>${esc(s.what)} <a href="${esc(s.url)}" rel="noopener">${esc(s.who)}, ${esc(s.when)}</a></li>`).join('')}</ul>`
     : ''
-  return `<article class="prof${p.slug === highlight ? ' is-you' : ''}"${p.slug === highlight ? ' aria-current="true"' : ''}>
-    <header><h4>${esc(p.label)}${p.slug === highlight ? '<span class="you">ton métier</span>' : ''}</h4><span class="chip k-reg">registre officiel</span></header>
-    <div class="prof-top">${spark}<p><b>${fmtInt(v1)}</b> ${jan ? `au 1<sup>er</sup> janvier ${y1}` : `en ${y1}`}, ${fmtChange(v0, v1)} depuis ${y0}</p></div>
+  const other = p.other_count
+    ? `<p class="other-count"><b>Autre comptage</b> (${esc(p.other_count.scope)}) : ${Object.entries(p.other_count.counts_jan1).map(([y, v]) => `${fmtInt(v)} au 1<sup>er</sup> janvier ${y}`).join(', ')}. ${esc(p.other_count.note)}</p>`
+    : ''
+  const you = p.slug === highlight
+  return `<details class="prof${you ? ' is-you' : ''}"${you ? ' aria-current="true"' : ''}${open || you ? ' open' : ''}>
+    <summary><span class="prof-h"><b>${esc(p.label)}</b>${you ? '<span class="you">ton métier</span>' : ''}</span>${spark}<span class="prof-n"><b>${fmtInt(v1)}</b> ${jan ? `au 1<sup>er</sup> janv. ${y1}` : `en ${y1}`} · ${fmtChange(v0, v1)} depuis ${y0}</span></summary>
+    ${other}
     ${parts}
     ${p.drivers ? `<p><b>Ce qui le fait varier :</b> ${esc(p.drivers)}</p>` : ''}
     ${proj}
     ${official}
     ${studies}
-    <details><summary>Sources des effectifs</summary><ul>${p.sources.map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a> (consulté le ${esc(s.accessed)})</li>`).join('')}</ul></details>
-  </article>`
+    <details class="srcs"><summary>Sources des effectifs</summary><ul>${p.sources.map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a> (consulté le ${esc(s.accessed)})</li>`).join('')}</ul></details>
+  </details>`
 }
 
 // Le titre cherché correspond-il à une profession suivie ? (« Avocat / Avocate » → avocats)

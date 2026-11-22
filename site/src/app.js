@@ -141,7 +141,7 @@ function subsBlock(f, year) {
   return `<h3 class="sub" id="sous-familles">Dans le détail : ${f.subs.length} sous-familles</h3>
     <p class="sub-intro">Leur passé diffère, parfois beaucoup. Pour l'avenir, testé sur le passé, suivre la tendance propre de chaque sous-famille n'a pas fait mieux que partir de l'avenir de la famille et du poids actuel de la sous-famille dedans. C'est donc ce qu'on affiche, avec une zone probable qui tient compte du fait que ce poids bouge (elle a contenu le vrai chiffre ${cov} fois sur 10).</p>
     ${subsHtml(f.subs, { target: year, highlight: state.sub, esc })}
-    <p class="note">Certains métiers restent regroupés même ici (par exemple kinés et orthophonistes dans « autres professionnels paramédicaux »). On ajoutera des chiffres propres à ces professions, tirés de leurs registres officiels.</p>`
+    <p class="note">${f.professions?.length ? 'Certains métiers restent regroupés même ici. Quand une profession a un registre officiel, elle a sa propre fiche juste en dessous.' : 'Certains métiers restent regroupés même ici : leurs chiffres propres viendront de registres officiels quand il en existe.'}</p>`
 }
 
 function professionsBlock(f, year) {
@@ -152,7 +152,8 @@ function professionsBlock(f, year) {
     : `Faute d'assez d'essais sur le passé (${t?.summary?.propre?.runs ?? 0}), on suit l'avenir de sa sous-famille. Son propre passé et les sources ci-dessous en disent souvent plus.`
   return `<h3 class="sub" id="professions">Professions suivies par un registre officiel</h3>
     <p class="sub-intro">Pour ces professions, on connaît l'effectif exact chaque année, car il faut être inscrit pour exercer.</p>
-    ${f.professions.map((p) => professionHtml(p, { target: year, esc, highlight: state.profession, testNote: p.tested ? note : '' })).join('')}`
+    ${[...f.professions].sort((a, b) => b.history.at(-1)[1] - a.history.at(-1)[1]).map((p) => professionHtml(p, { target: year, esc, highlight: state.profession, testNote: p.tested ? note : '', open: f.professions.length <= 2 })).join('')}
+    ${f.professions.length > 2 ? '<p class="note">Clique sur une profession pour voir le détail.</p>' : ''}`
 }
 
 // ---- fiche métier ----

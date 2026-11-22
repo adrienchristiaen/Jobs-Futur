@@ -47,7 +47,8 @@ const prof = {
 
 test('a profession shows registry count, exercise, projection and studies', () => {
   const html = professionHtml(prof, { target: 2035, esc, highlight: 'avocats', testNote: 'Pas assez d’essais.' })
-  assert.match(html, /75\s681<\/b> au 1<sup>er<\/sup> janvier 2024, \+78 % depuis 2004/)
+  assert.match(html, /75\s681<\/b> au 1<sup>er<\/sup> janv. 2024 · \+78\u202f% depuis 2004/)
+  assert.match(html, /<details class="prof is-you" aria-current="true" open>/)
   assert.match(html, /82\s000<\/b> en 2035/)
   assert.match(html, /salariés 2,5\u202f%/)
   assert.match(html, /Ce que disent les études[\s\S]*4 132 élèves-avocats/)

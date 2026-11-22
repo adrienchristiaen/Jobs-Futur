@@ -18,3 +18,14 @@ années communes avec la Dares) puis les essais sont regroupés : toujours 3 ess
 B par défaut. Affichage pour B : avenir de la sous-famille × poids de la profession à la
 dernière année commune, zone de la sous-famille (la zone de A n'existe pas pour ces séries
 courtes). Projection officielle infirmières : DREES ER n° 1319 (déc. 2024).
+
+## Mise à jour 2026-11-22 (bis) : fichiers DREES par profession
+Ajout de kinés (RPPS 2017–2026), orthophonistes, ergothérapeutes, diététiciens, orthoptistes,
+manipulateurs radio, opticiens, audioprothésistes (ADELI 2012–2024, actifs de moins de 62 ans),
+chirurgiens-dentistes (RPPS 2012–2026) ; infirmiers prolongés à 2023 (BTS + SNDS).
+Quand le répertoire change (ADELI → RPPS en 2025), le second comptage est affiché à part,
+jamais raccordé : son champ diffère (en exercice, tous âges).
+Dentistes : le RPPS dépasse le compte Dares de la sous-famille V2X91 → écartés du test,
+affichés sans projection (règle pré-enregistrée).
+Essais : toujours 3 (avocats seuls ont assez d'historique) → B par défaut.
+Manquent encore : médecins, pharmaciens, sages-femmes, psychologues (fichiers à fournir).
