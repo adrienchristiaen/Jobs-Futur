@@ -785,6 +785,256 @@
         "what": "41 800 dentistes en activité en 2020, 53 900 en 2040 et 61 800 en 2050 (+48 %) si rien ne change."
       },
       "studies": []
+    },
+    {
+      "slug": "pharmaciens",
+      "label": "Pharmaciens",
+      "sub": "V2X93",
+      "titles": [
+        "pharmacien"
+      ],
+      "counts_jan1": {
+        "2012": 72658,
+        "2013": 73599,
+        "2014": 73799,
+        "2015": 74334,
+        "2016": 74484,
+        "2017": 74232,
+        "2018": 73756,
+        "2019": 73628,
+        "2020": 73788,
+        "2021": 73427,
+        "2022": 73574,
+        "2023": 73381,
+        "2024": 74227,
+        "2025": 74554,
+        "2026": 75335
+      },
+      "sources": [
+        {
+          "label": "DREES, démographie des professionnels de santé, fichier « Pharmaciens_RPPS_2012-2026.xlsx » (RPPS, actifs au 1er janvier)",
+          "url": "https://data.drees.solidarites-sante.gouv.fr/explore/dataset/la-demographie-des-professionnels-de-sante-depuis-2012/information/",
+          "accessed": "2026-11-22"
+        }
+      ],
+      "exercise": {
+        "year": 2026,
+        "parts": [
+          [
+            "libéral",
+            0.36
+          ],
+          [
+            "mixte",
+            0.002
+          ],
+          [
+            "salarié hospitalier",
+            0.133
+          ],
+          [
+            "autre salarié",
+            0.505
+          ]
+        ],
+        "summary": "36 % exercent en libéral (seuls ou avec une activité salariée), 64 % sont uniquement salariés.",
+        "source": 0
+      },
+      "drivers": "Surtout les règles des pharmacies (nombre d'officines, prix et remboursement des médicaments) et le nombre d'étudiants admis. Deux tiers travaillent en pharmacie.",
+      "official_projection": {
+        "who": "DREES, Les dossiers de la DREES n° 76",
+        "when": "mars 2021",
+        "url": "https://drees.solidarites-sante.gouv.fr/sites/default/files/2021-03/DD76.pdf",
+        "what": "72 600 pharmaciens actifs en 2020, un creux vers 71 000 en 2027, puis 76 600 en 2040 et 81 100 en 2050 (+12 %) si rien ne change."
+      },
+      "studies": []
+    },
+    {
+      "slug": "sages-femmes",
+      "label": "Sages-femmes",
+      "sub": "V1X80",
+      "titles": [
+        "sage-femme",
+        "sage femme",
+        "maïeuticien"
+      ],
+      "counts_jan1": {
+        "2012": 19552,
+        "2013": 20322,
+        "2014": 20960,
+        "2015": 21604,
+        "2016": 22299,
+        "2017": 22724,
+        "2018": 22824,
+        "2019": 22956,
+        "2020": 23175,
+        "2021": 23541,
+        "2022": 23764,
+        "2023": 24354,
+        "2024": 25404,
+        "2025": 25760,
+        "2026": 26428
+      },
+      "sources": [
+        {
+          "label": "DREES, démographie des professionnels de santé, fichier « Sages-femmes_RPPS_2012-2026.xlsx » (RPPS, actifs au 1er janvier)",
+          "url": "https://data.drees.solidarites-sante.gouv.fr/explore/dataset/la-demographie-des-professionnels-de-sante-depuis-2012/information/",
+          "accessed": "2026-11-22"
+        }
+      ],
+      "exercise": {
+        "year": 2026,
+        "parts": [
+          [
+            "libéral",
+            0.262
+          ],
+          [
+            "mixte",
+            0.102
+          ],
+          [
+            "salarié hospitalier",
+            0.528
+          ],
+          [
+            "autre salarié",
+            0.108
+          ]
+        ],
+        "summary": "36 % exercent en libéral (seuls ou avec une activité salariée), 64 % sont uniquement salariés.",
+        "source": 0
+      },
+      "drivers": "Surtout les budgets des hôpitaux (plus de la moitié y travaille) et, en libéral, les tarifs de l'Assurance maladie ; aussi le nombre de naissances.",
+      "official_projection": {
+        "who": "DREES, Les dossiers de la DREES n° 76",
+        "when": "mars 2021",
+        "url": "https://drees.solidarites-sante.gouv.fr/sites/default/files/2021-03/DD76.pdf",
+        "what": "23 000 sages-femmes actives en 2020, 26 200 en 2030, 28 600 en 2040 et 29 300 en 2050 (+27 %) si rien ne change."
+      },
+      "studies": []
+    },
+    {
+      "slug": "psychologues",
+      "label": "Psychologues",
+      "sub": "V3X90",
+      "titles": [
+        "psychologue"
+      ],
+      "counts_jan1": {
+        "2012": 38128,
+        "2013": 41659,
+        "2014": 45050,
+        "2015": 48131,
+        "2016": 51182,
+        "2017": 54017,
+        "2018": 57212,
+        "2019": 60139,
+        "2020": 63321,
+        "2021": 66277,
+        "2022": 70790,
+        "2023": 74195,
+        "2024": 77047
+      },
+      "sources": [
+        {
+          "label": "DREES, démographie des professionnels de santé, fichier « Psychologues_ADELI_2012-2024.xlsx » (ADELI, actifs au 1er janvier, moins de 62 ans)",
+          "url": "https://data.drees.solidarites-sante.gouv.fr/explore/dataset/la-demographie-des-professionnels-de-sante-depuis-2012/information/",
+          "accessed": "2026-11-22"
+        }
+      ],
+      "exercise": {
+        "year": 2024,
+        "parts": [
+          [
+            "libéraux ou mixtes",
+            0.368
+          ],
+          [
+            "salariés hospitaliers",
+            0.205
+          ],
+          [
+            "autres salariés",
+            0.427
+          ]
+        ],
+        "summary": "37 % exercent en libéral (seuls ou avec une activité salariée), 63 % sont uniquement salariés.",
+        "source": 0
+      },
+      "drivers": "Pour les deux tiers, des salariés d'hôpitaux et d'établissements (budgets publics) ; le libéral grandit, avec des séances en partie remboursées depuis 2022 (« Mon soutien psy »).",
+      "official_projection": null,
+      "studies": []
+    },
+    {
+      "slug": "pedicures-podologues",
+      "label": "Pédicures-podologues",
+      "sub": "V3X80",
+      "titles": [
+        "pédicure",
+        "podologue"
+      ],
+      "counts_jan1": {
+        "2018": 13296,
+        "2019": 13503,
+        "2020": 13639,
+        "2021": 13816,
+        "2022": 13897,
+        "2023": 14007,
+        "2024": 14246,
+        "2025": 14421,
+        "2026": 14638
+      },
+      "sources": [
+        {
+          "label": "DREES, démographie des professionnels de santé, fichier « P_dicures-podologues_RPPS_2018-2026.xlsx » (RPPS, actifs au 1er janvier)",
+          "url": "https://data.drees.solidarites-sante.gouv.fr/explore/dataset/la-demographie-des-professionnels-de-sante-depuis-2012/information/",
+          "accessed": "2026-11-22"
+        },
+        {
+          "label": "DREES, fichier « P_dicures_podologues_ADELI_2012-2017.xlsx » (ADELI, actifs au 1er janvier, moins de 62 ans)",
+          "url": "https://data.drees.solidarites-sante.gouv.fr/explore/dataset/la-demographie-des-professionnels-de-sante-depuis-2012/information/",
+          "accessed": "2026-11-22"
+        }
+      ],
+      "exercise": {
+        "year": 2026,
+        "parts": [
+          [
+            "libéral",
+            0.973
+          ],
+          [
+            "mixte",
+            0.017
+          ],
+          [
+            "salarié hospitalier",
+            0.004
+          ],
+          [
+            "autre salarié",
+            0.006
+          ]
+        ],
+        "summary": "99 % exercent en libéral (seuls ou avec une activité salariée), 1 % sont uniquement salariés.",
+        "source": 0
+      },
+      "drivers": "Presque tous libéraux : surtout les tarifs, avec peu de soins remboursés (sauf pour certains patients, comme les diabétiques).",
+      "official_projection": null,
+      "studies": [],
+      "other_count": {
+        "scope": "ADELI, actifs au 1er janvier, moins de 62 ans",
+        "counts_jan1": {
+          "2012": 11254,
+          "2013": 11546,
+          "2014": 11885,
+          "2015": 12222,
+          "2016": 12575,
+          "2017": 12906
+        },
+        "note": "Autre répertoire, autre champ : ces chiffres ne se raccordent pas à la courbe."
+      }
     }
   ]
 }

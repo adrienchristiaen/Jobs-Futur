@@ -28,4 +28,4 @@ jamais raccordé : son champ diffère (en exercice, tous âges).
 Dentistes : le RPPS dépasse le compte Dares de la sous-famille V2X91 → écartés du test,
 affichés sans projection (règle pré-enregistrée).
 Essais : toujours 3 (avocats seuls ont assez d'historique) → B par défaut.
-Manquent encore : médecins, pharmaciens, sages-femmes, psychologues (fichiers à fournir).
+Ajout le 2026-11-22 : pharmaciens, sages-femmes (RPPS 2012–2026), psychologues (ADELI 2012–2024), pédicures-podologues (RPPS 2018–2026, ADELI à part). Toujours 3 essais. Manquent : médecins.

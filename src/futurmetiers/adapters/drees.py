@@ -32,7 +32,8 @@ def _number(value: Any) -> float | None:
 
 def read_drees_national(path: Path) -> dict[str, Any]:
     wb = openpyxl.load_workbook(path, read_only=True)
-    rows = wb["Effectifs"].iter_rows(values_only=True)
+    sheet = next(n for n in wb.sheetnames if n.strip().lower() in ("effectifs", "effectif"))
+    rows = wb[sheet].iter_rows(values_only=True)
     header = [str(h) if h is not None else "" for h in next(rows)]
     years = {i: int(m.group(1)) for i, h in enumerate(header) if (m := YEAR.match(h))}
     dims = [i for i, h in enumerate(header) if h and i not in years]

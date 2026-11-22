@@ -144,6 +144,58 @@ SPECS: list[dict[str, Any]] = [
             "(+48 %) si rien ne change.",
         },
     },
+    {
+        "slug": "pharmaciens",
+        "label": "Pharmaciens",
+        "sub": "V2X93",
+        "titles": ["pharmacien"],
+        "main": ("Pharmaciens_RPPS_2012-2026.xlsx", RPPS),
+        "drivers": "Surtout les règles des pharmacies (nombre d'officines, prix et remboursement "
+        "des médicaments) et le nombre d'étudiants admis. Deux tiers travaillent en pharmacie.",
+        "official_projection": {
+            "who": "DREES, Les dossiers de la DREES n° 76",
+            "when": "mars 2021",
+            "url": DD76,
+            "what": "72 600 pharmaciens actifs en 2020, un creux vers 71 000 en 2027, puis "
+            "76 600 en 2040 et 81 100 en 2050 (+12 %) si rien ne change.",
+        },
+    },
+    {
+        "slug": "sages-femmes",
+        "label": "Sages-femmes",
+        "sub": "V1X80",
+        "titles": ["sage-femme", "sage femme", "maïeuticien"],
+        "main": ("Sages-femmes_RPPS_2012-2026.xlsx", RPPS),
+        "drivers": "Surtout les budgets des hôpitaux (plus de la moitié y travaille) et, en "
+        "libéral, les tarifs de l'Assurance maladie ; aussi le nombre de naissances.",
+        "official_projection": {
+            "who": "DREES, Les dossiers de la DREES n° 76",
+            "when": "mars 2021",
+            "url": DD76,
+            "what": "23 000 sages-femmes actives en 2020, 26 200 en 2030, 28 600 en 2040 et "
+            "29 300 en 2050 (+27 %) si rien ne change.",
+        },
+    },
+    {
+        "slug": "psychologues",
+        "label": "Psychologues",
+        "sub": "V3X90",
+        "titles": ["psychologue"],
+        "main": ("Psychologues_ADELI_2012-2024.xlsx", ADELI),
+        "drivers": "Pour les deux tiers, des salariés d'hôpitaux et d'établissements "
+        "(budgets publics) ; le libéral grandit, avec des séances en partie remboursées "
+        "depuis 2022 (« Mon soutien psy »).",
+    },
+    {
+        "slug": "pedicures-podologues",
+        "label": "Pédicures-podologues",
+        "sub": "V3X80",
+        "titles": ["pédicure", "podologue"],
+        "main": ("P_dicures-podologues_RPPS_2018-2026.xlsx", RPPS),
+        "other": ("P_dicures_podologues_ADELI_2012-2017.xlsx", ADELI),
+        "drivers": "Presque tous libéraux : surtout les tarifs, avec peu de soins remboursés "
+        "(sauf pour certains patients, comme les diabétiques).",
+    },
 ]
 
 EXERCICE_DIMS = ("exercice",)
