@@ -136,12 +136,20 @@ def _pool(results: list[dict[str, Any]]) -> dict[str, Any]:
             why.append("zone probable moins bonne")
         if not 0.70 <= cand["coverage"] <= 0.90:
             why.append("couverture hors 70–90 %")
-    return {"summary": summary, "decision": {"chosen": "actuel" if why else "propre", "reasons": why}}
+    return {
+        "summary": summary,
+        "decision": {"chosen": "actuel" if why else "propre", "reasons": why},
+    }
 
 
 def _people(points: list[Any], total: float, weight: float = 1.0) -> list[list[int]]:
     return [
-        [p.year, round(p.share * total * weight), round(p.lower * total * weight), round(p.upper * total * weight)]
+        [
+            p.year,
+            round(p.share * total * weight),
+            round(p.lower * total * weight),
+            round(p.upper * total * weight),
+        ]
         for p in points
     ]
 
@@ -202,9 +210,7 @@ def profession_rows(
                 "studies": e.get("studies", []),
             }
         )
-    meta = (
-        {**test, "professions": kept} if test else {"professions": []}
-    )
+    meta = {**test, "professions": kept} if test else {"professions": []}
     return out, meta
 
 
