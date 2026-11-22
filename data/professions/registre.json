@@ -787,6 +787,69 @@
       "studies": []
     },
     {
+      "slug": "medecins",
+      "label": "Médecins",
+      "sub": "V2X90",
+      "titles": [
+        "médecin"
+      ],
+      "counts_jan1": {
+        "2012": 215930,
+        "2013": 217598,
+        "2014": 219566,
+        "2015": 221001,
+        "2016": 222453,
+        "2017": 223739,
+        "2018": 225046,
+        "2019": 225064,
+        "2020": 227298,
+        "2021": 227946,
+        "2022": 228858,
+        "2023": 230143,
+        "2024": 233416,
+        "2025": 237214,
+        "2026": 242185
+      },
+      "sources": [
+        {
+          "label": "DREES, démographie des professionnels de santé, fichier « M_decins_RPPS_2012-2026.xlsx » (RPPS, actifs au 1er janvier)",
+          "url": "https://data.drees.solidarites-sante.gouv.fr/explore/dataset/la-demographie-des-professionnels-de-sante-depuis-2012/information/",
+          "accessed": "2026-11-22"
+        }
+      ],
+      "exercise": {
+        "year": 2026,
+        "parts": [
+          [
+            "libéral",
+            0.417
+          ],
+          [
+            "mixte",
+            0.132
+          ],
+          [
+            "salarié hospitalier",
+            0.305
+          ],
+          [
+            "autre salarié",
+            0.145
+          ]
+        ],
+        "summary": "55 % exercent en libéral (seuls ou avec une activité salariée), 45 % sont uniquement salariés.",
+        "source": 0
+      },
+      "drivers": "Surtout le nombre d'étudiants admis (fixé par l'État, il faut une dizaine d'années pour former un médecin), les tarifs de l'Assurance maladie et les budgets des hôpitaux. Les besoins montent avec le vieillissement.",
+      "official_projection": {
+        "who": "DREES, Les dossiers de la DREES n° 76",
+        "when": "mars 2021",
+        "url": "https://drees.solidarites-sante.gouv.fr/sites/default/files/2021-03/DD76.pdf",
+        "what": "Un creux vers 209 000 médecins actifs en 2024, le niveau de 2020 retrouvé vers 2030, puis +18 % en 2040 et 292 000 en 2050 (+36 %) si rien ne change."
+      },
+      "studies": []
+    },
+    {
       "slug": "pharmaciens",
       "label": "Pharmaciens",
       "sub": "V2X93",

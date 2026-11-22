@@ -145,6 +145,23 @@ SPECS: list[dict[str, Any]] = [
         },
     },
     {
+        "slug": "medecins",
+        "label": "Médecins",
+        "sub": "V2X90",
+        "titles": ["médecin"],
+        "main": ("M_decins_RPPS_2012-2026.xlsx", RPPS),
+        "drivers": "Surtout le nombre d'étudiants admis (fixé par l'État, il faut une dizaine "
+        "d'années pour former un médecin), les tarifs de l'Assurance maladie et les budgets "
+        "des hôpitaux. Les besoins montent avec le vieillissement.",
+        "official_projection": {
+            "who": "DREES, Les dossiers de la DREES n° 76",
+            "when": "mars 2021",
+            "url": DD76,
+            "what": "Un creux vers 209 000 médecins actifs en 2024, le niveau de 2020 retrouvé vers "
+            "2030, puis +18 % en 2040 et 292 000 en 2050 (+36 %) si rien ne change.",
+        },
+    },
+    {
         "slug": "pharmaciens",
         "label": "Pharmaciens",
         "sub": "V2X93",
