@@ -395,7 +395,7 @@ function pathwaysBlock(f) {
 
 function whatIfBlock(f) {
   if (!f.scenarios || !DEFS.length) return ''
-  const groups = [...new Set(DEFS.map((d) => d.group))]
+  const groups = [...new Set(DEFS.filter((d) => f.scenarios[d.key]).map((d) => d.group))]
   return `<section class="whatif" aria-labelledby="whatif-t">
     <h3 id="whatif-t">Et si…</h3>
     <div class="scen-groups">${groups.map((g) => `<div class="scen-group"><span>${esc(g)}</span>${DEFS.filter((d) => d.group === g && f.scenarios[d.key]).map((d) => `<button type="button" class="scen-btn" data-scen="${d.key}" aria-pressed="${state.scenario === d.key}">${esc(d.title.replace(/^(IA|Crise|Budget) : /, ''))}</button>`).join('')}</div>`).join('')}</div>
@@ -436,7 +436,7 @@ $('sheet').addEventListener('click', (e) => {
   drawGuideNow()
 })
 
-// Zone couverte par les trois scénarios IA, année par année : affichée par défaut.
+// Zone couverte par les scénarios IA, année par année : affichée par défaut.
 function aiBandOf(f) {
   if (f.fragile?.length) return null
   const paths = Object.entries(f.scenarios || {}).filter(([k]) => k.startsWith('ia')).map(([, s]) => new Map(s.path))

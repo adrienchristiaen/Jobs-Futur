@@ -17,6 +17,7 @@ from futurmetiers.adapters.exposure_sources import (
 )
 from futurmetiers.adapters.labour_survey import read_survey
 from futurmetiers.adapters.rome import read_dares_rome_fap, read_mobilities
+from futurmetiers.domain.ai_pace import AiPace, diffusion_effect
 from futurmetiers.domain.early_signal import (
     did_series,
     group_exposure,
@@ -40,6 +41,18 @@ AI_SPEEDS = {"ia-passe": 1, "ia-2x": 2, "ia-rupture": 4}
 # Vague informatique en France, 1983-2013 : pente de la croissance annuelle des parts sur
 # l'indice de tâches routinières centré-réduit (docs/resultats/2026-11-21-v4-vague-informatique.md).
 HISTORICAL_SLOPE = -0.0097
+# « IA au rythme actuel » (docs/scenarios/ia-rythme-actuel.md) :
+# informatique : 50,9 % des salariés l'utilisent en 1998, 71,1 % en 2013 (Dares, Conditions
+# de travail) ; IA générative au travail en France : 18,4 % des 16-74 ans en 2025 (Eurostat),
+# +68 % entre 2024 et 2025 dans l'UE (OCDE) → 10,95 % en 2024.
+AI_2025 = 18.4
+AI_GROWTH_2025 = 0.68
+AI_PACE = AiPace(
+    computer_pp_per_year=(71.1 - 50.9) / 15,
+    ai_level_base=AI_2025 / (1 + AI_GROWTH_2025),
+    ai_pp_per_year=AI_2025 - AI_2025 / (1 + AI_GROWTH_2025),
+    cap=71.1,
+)
 CRISIS_START = 2027
 OLD_CRISIS_YEARS = [*range(1991, 1995), *range(2007, 2011)]
 RGPP_RATE = -0.0135
@@ -57,6 +70,15 @@ DEFINITIONS = [
         "Les métiers exposés à l'IA perdent du terrain au rythme mesuré en France pendant la "
         "vague informatique (1983-2013) : les métiers les plus routiniers y ont perdu environ "
         "1 % de part par an par rapport aux autres.",
+    ),
+    _definition(
+        "ia-rythme",
+        "IA",
+        "IA : au rythme actuel",
+        "L'IA se diffuse au travail au rythme mesuré aujourd'hui en France (environ 7 points "
+        "de plus par an), et chaque point de diffusion pèse sur les métiers exposés autant "
+        "qu'un point de diffusion de l'informatique entre 1983 et 2013. L'effet s'arrête "
+        "quand l'IA atteint le niveau de l'informatique en 2013 (71 % des salariés).",
     ),
     _definition(
         "ia-2x",
@@ -200,6 +222,17 @@ def build_scenarios(
                 HISTORICAL_SLOPE * speed * z_ai[c] if key != "ia-rupture" else -beta * speed * gap
             )
             scen[key] = {"path": [[y, round(v * math.exp(rate * (y - last)))] for y, v, *_ in path]}
+        scen["ia-rythme"] = {
+            "path": [
+                [
+                    y,
+                    round(
+                        v * math.exp(diffusion_effect(AI_PACE, HISTORICAL_SLOPE, z_ai[c], y, last))
+                    ),
+                ]
+                for y, v, *_ in path
+            ]
+        }
         for key, d, net in [
             ("crise-1993", c1993, n1993),
             ("crise-2008", c2008, n2008),
@@ -235,6 +268,15 @@ def build_scenarios(
         "ai": {
             "beta": round(beta, 4),
             "historical_slope": HISTORICAL_SLOPE,
+            "pace": {
+                "computer_pp_per_year": round(AI_PACE.computer_pp_per_year, 3),
+                "ai_level_base": round(AI_PACE.ai_level_base, 2),
+                "ai_pp_per_year": round(AI_PACE.ai_pp_per_year, 2),
+                "cap": AI_PACE.cap,
+                "cap_year": next(
+                    y for y in range(last, last + 100) if AI_PACE.level(y, last) >= AI_PACE.cap
+                ),
+            },
             "oecd_annual_gap": round(OECD_ANNUAL_GAP, 4),
             "quartile_gap": round(quartile_gap(index, weights), 3),
             "mean_exposure": round(mean, 3),
