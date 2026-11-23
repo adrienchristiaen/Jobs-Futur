@@ -21,6 +21,13 @@ export const HEARD = [
   },
 ]
 
+HEARD.push({
+  who: 'Fortune',
+  when: 'novembre 2026',
+  what: 'Krach des valeurs de l’IA : la pire chute de la tech depuis le COVID, les investisseurs doutent de la rentabilité des centres de données.',
+  url: 'https://fortune.com/2026/11/05/tech-stocks-are-suffering-the-biggest-selloff-since-covid-as-investors-see-premature-end-to-ai-datacenter-boom/',
+})
+
 export const MEASURED = [
   {
     who: 'Budget Lab de Yale et Brookings',

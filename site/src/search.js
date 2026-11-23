@@ -68,12 +68,12 @@ export function searchTitles(titles, query, limit = 5) {
   if (!terms.length) return []
   const q = terms.join(' ')
   const hits = []
-  for (const [label, code] of titles) {
+  for (const [label, code, rome] of titles) {
     const words = tokens(label)
     if (!terms.every((t) => variants(t).some((v) => words.some((w) => wordMatches(v, w))))) continue
     const norm = words.join(' ')
     const exact = norm === q || norm.startsWith(q + ' ') ? 0 : 1
-    hits.push({ label, code, rank: [exact, words.length, label.length] })
+    hits.push({ label, code, rome, rank: [exact, words.length, label.length] })
   }
   hits.sort((a, b) => a.rank[0] - b.rank[0] || a.rank[1] - b.rank[1] || a.rank[2] - b.rank[2])
   const seen = new Set()

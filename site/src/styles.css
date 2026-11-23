@@ -456,3 +456,20 @@ body{padding-bottom:52px}
 .prof{margin:8px 0}
 .prof>summary .prof-h b{font-weight:700}
 details.prof,.sheet details.prof{margin:6px 0}
+/* fiche d'un métier précis (ROME) */
+.metier .kicker{margin:0;font:700 12px var(--pix);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.metier h2{margin-top:2px}
+.metier p{max-width:68ch}
+.metier .tags{display:flex;flex-wrap:wrap;gap:6px}
+.metier .tags .chip{color:var(--ink)}
+.skills{padding-left:20px;max-width:68ch}
+.skills li{margin:3px 0}
+.skills li.core{font-weight:600}
+.skills small{font-weight:400;color:var(--accent);margin-left:4px}
+ul.chips{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+ul.chips li{padding:2px 8px;border:2px solid color-mix(in srgb,var(--frame) 35%,transparent);font-size:14px}
+.group-note{padding:8px 10px;border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.group-figs{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:6px 14px;align-items:start;padding:10px 12px;background:var(--panel);border:2px solid color-mix(in srgb,var(--frame) 35%,transparent)}
+.group-figs p{margin:2px 0}
+@media (max-width:520px){.group-figs{grid-template-columns:96px 1fr}.group-figs>div{grid-column:1/-1}}
+#to-family{white-space:normal;text-align:left}

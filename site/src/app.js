@@ -6,6 +6,7 @@ import { exposureLevel, scenarioSummary } from './scenario.js'
 import { aiRange, essentialsHtml, fmtApprox, measuresHtml, outlook2030Html, wagesHtml, regionMapSvg, regionPanelHtml, agreementWord } from './extras.js'
 import { terrain } from './curve.js'
 import { subsHtml, professionHtml, professionFor } from './subs.js'
+import { metierHtml, groupFiguresHtml } from './metier.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
 import { segments, drawGuide } from './guide.js'
 import { CHAPTERS, chapterOpacity, chapterProgress, drawIntro, introFacts, irisAt, yearAt, NOW_TO } from './intro.js'
@@ -26,7 +27,7 @@ const $ = (id) => document.getElementById(id)
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const state = { code: 'M2X', year: LAST, terrain: null, frame: 0, manual: false, scenario: null, tab: 'ia', region: '11', horizon: 2030, sub: null, profession: null }
+const state = { code: 'M2X', year: LAST, terrain: null, frame: 0, manual: false, scenario: null, tab: 'ia', region: '11', horizon: 2030, sub: null, profession: null, rome: null, fiche: null }
 const DEFS = DATA.meta.scenarios?.definitions || []
 const DEF = new Map(DEFS.map((d) => [d.key, d]))
 
@@ -156,6 +157,39 @@ function professionsBlock(f, year) {
     <p class="sub-intro">Pour ces professions, on connaît l'effectif exact chaque année, car il faut être inscrit pour exercer.</p>
     ${[...f.professions].sort((a, b) => b.history.at(-1)[1] - a.history.at(-1)[1]).map((p) => professionHtml(p, { target: year, esc, highlight: state.profession, testNote: p.tested ? note : '', open: f.professions.length <= 2 })).join('')}
     ${f.professions.length > 2 ? '<p class="note">Clique sur une profession pour voir le détail.</p>' : ''}`
+}
+
+// ---- fiche d'un métier précis (ROME), chargée à la demande par grand domaine ----
+const FICHES = {}
+async function loadFiche(rome) {
+  const letter = rome[0]
+  FICHES[letter] ??= fetch(`metiers/${letter}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
+  return (await FICHES[letter])[rome] || null
+}
+async function openMetier(rome, title, opts = {}) {
+  const fiche = await loadFiche(rome)
+  if (!fiche || !familyOf(fiche.sub)) return false
+  select(fiche.sub, { ...opts, title, fiche, rome })
+  return true
+}
+function render() {
+  const f = BY_CODE.get(state.code)
+  return state.fiche ? metierSheet(f) : sheet(f)
+}
+function metierSheet(f) {
+  const fiche = state.fiche
+  const group = SUB_BY_CODE.get(state.sub) || f
+  const prof = (f.professions || []).find((p) => p.slug === state.profession)
+  const t = DATA.meta.v6
+  const figures = prof
+    ? `<p class="group-note">Ce métier a un registre officiel : les chiffres ci-dessous sont les siens.</p>${professionHtml(prof, { target: state.horizon, esc, highlight: prof.slug, open: true, testNote: prof.tested && t ? 'La projection suit sa catégorie statistique (voir « Peut-on s\'y fier ? »).' : '' })}`
+    : groupFiguresHtml({ label: fiche.label, group, groupLabel: group.label, target: state.horizon, ai: f.fragile?.length ? null : aiRange(f, verdict(f, state.horizon).year), aiFamily: f.label, esc })
+  $('sheet').removeAttribute('aria-busy')
+  $('sheet').innerHTML = `
+    ${metierHtml(fiche, { code: state.rome, title: state.title, figures: horizonPicker() + figures, esc })}
+    <p><button type="button" class="ghost" id="to-family">Voir la catégorie statistique complète « ${esc(f.label)} » : graphique, scénarios, salaires, régions</button></p>
+    <span class="sheet-actions"><button type="button" class="ghost" id="copy-link">Copier le lien de cette fiche</button><button type="button" class="ghost" id="print-sheet">Imprimer</button></span>
+    <span class="copied" id="copied" role="status"></span>`
 }
 
 // ---- fiche métier ----
@@ -422,11 +456,15 @@ $('sheet').addEventListener('click', (e) => {
   const path = e.target.closest('.path-btn')
   if (path) return select(path.dataset.code, { scroll: true })
   if (e.target.closest('#copy-link')) return copyLink()
+  if (e.target.closest('#to-family')) {
+    select(state.code, {})
+    return $('sheet-title')?.focus()
+  }
   if (e.target.closest('#print-sheet')) return print()
   const h = e.target.closest('[data-horizon]')
   if (h) {
     state.horizon = +h.dataset.horizon
-    sheet(BY_CODE.get(state.code))
+    render()
     return $('sheet').querySelector(`[data-horizon="${state.horizon}"]`)?.focus()
   }
   const b = e.target.closest('.scen-btn')
@@ -458,27 +496,29 @@ function drawChart() {
   render()
 }
 
-function select(target, { scroll = false, title = null } = {}) {
+function select(target, { scroll = false, title = null, fiche = null, rome = null } = {}) {
   const code = familyOf(target)
   const f = code && BY_CODE.get(code)
   if (!f) return
   state.code = code
   state.sub = SUB_BY_CODE.has(target) && (f.subs || []).length ? target : null
   state.title = title
-  state.profession = professionFor(title, f.professions || [])
-  state.terrain = terrain(f, SCENE_W, { top: 52, bottom: SCENE_H - 12 })
+  state.rome = fiche ? rome : null
+  state.fiche = fiche
+  state.profession = professionFor(title, f.professions || []) || (fiche && professionFor(fiche.label, f.professions || []))
+  state.terrain = terrain((fiche && SUB_BY_CODE.get(state.sub)) || f, SCENE_W, { top: 52, bottom: SCENE_H - 12 })
   $('q').value = ''
   $('suggest').innerHTML = ''
   // changement de métier : la fiche s'efface en mosaïque et la nouvelle arrive (View Transitions)
   const swap = () => {
-    sheet(f)
+    render()
     draw()
   }
   if (!reduceMotion && state.shown && document.startViewTransition) document.startViewTransition(swap)
   else swap()
   state.shown = true
   for (const row of document.querySelectorAll('.reg-row')) row.setAttribute('aria-current', row.dataset.code === code)
-  const hash = `metier-${(state.sub || code).toLowerCase()}`
+  const hash = state.rome ? `metier-rome-${state.rome.toLowerCase()}` : `metier-${(state.sub || code).toLowerCase()}`
   if (location.hash.slice(1) !== hash) history.replaceState(null, '', `#${hash}`)
   if (scroll) $('explorer').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })
 }
@@ -508,7 +548,7 @@ function suggest() {
   $('suggest').innerHTML = !titles.length && !families.length
     ? `<li class="empty">Aucun métier trouvé. Essaie un mot plus court, ou parcours le registre plus bas.</li>`
     : [
-        ...titles.map((t) => `<li><button type="button" data-code="${t.code}" data-title="${esc(t.label)}">${esc(t.label)}<small>${esc((SUB_BY_CODE.get(t.code) || BY_CODE.get(familyOf(t.code))).label)}</small></button></li>`),
+        ...titles.map((t) => `<li><button type="button" data-code="${t.code}" data-rome="${t.rome || ''}" data-title="${esc(t.label)}">${esc(t.label)}<small>fiche métier</small></button></li>`),
         ...families.map((r) => `<li><button type="button" class="fam" data-code="${r.family.code}">${esc(r.family.label)}<small>famille de métiers</small></button></li>`),
       ].join('')
 }
@@ -519,12 +559,16 @@ $('q').addEventListener('input', () => {
 })
 $('suggest').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-code]')
-  if (b) select(b.dataset.code, { title: b.dataset.title || null })
+  if (!b) return
+  if (b.dataset.rome) openMetier(b.dataset.rome, b.dataset.title).then((ok) => ok || select(b.dataset.code, { title: b.dataset.title }))
+  else select(b.dataset.code, { title: b.dataset.title || null })
 })
 $('search-form').addEventListener('submit', (e) => {
   e.preventDefault()
   const { titles, families } = matches($('q').value)
-  if (titles[0]) select(titles[0].code, { title: titles[0].label })
+  const t = titles[0]
+  if (t?.rome) openMetier(t.rome, t.label).then((ok) => ok || select(t.code, { title: t.label }))
+  else if (t) select(t.code, { title: t.label })
   else if (families[0]) select(families[0].family.code)
 })
 for (const b of document.querySelectorAll('.presets button')) b.addEventListener('click', () => select(b.dataset.code))
@@ -791,9 +835,12 @@ function fromHash() {
   const m = location.hash.match(/^#metier-([a-z0-9]{3}(?:[0-9]{2})?)$/)
   return m && familyOf(m[1].toUpperCase()) ? m[1].toUpperCase() : null
 }
+const romeFromHash = () => location.hash.match(/^#metier-rome-([a-z][0-9]{4})$/)?.[1].toUpperCase() ?? null
 addEventListener('hashchange', () => {
+  const rome = romeFromHash()
+  if (rome && rome !== state.rome) return openMetier(rome, null, { scroll: true })
   const code = fromHash()
-  if (code && code !== (state.sub || state.code)) select(code, { scroll: true })
+  if (code && (state.rome || code !== (state.sub || state.code))) select(code, { scroll: true })
 })
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   colors = palette()
@@ -809,7 +856,9 @@ $('total').textContent = fmtInt(DATA.meta.total_last_year)
 sourcesList()
 $('generated').textContent = new Date(DATA.meta.generated).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 $('fingerprints').innerHTML = Object.entries(DATA.meta.fingerprints).map(([n, h]) => `<li><code>${esc(n)}</code> <code>${h}</code></li>`).join('')
+const romeAtStart = romeFromHash()
 select(fromHash() || state.code)
+if (romeAtStart) openMetier(romeAtStart, null)
 registry()
 registrySummary()
 score()

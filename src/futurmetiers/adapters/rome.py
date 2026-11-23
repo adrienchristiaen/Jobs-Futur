@@ -58,13 +58,13 @@ CADRE_LEVEL = 9  # Q_9 : ingénieurs ou cadres (table Dares)
 
 
 def build_title_index(titles: Path, rome_fap: Path, digits: int = 3) -> list[list[str]]:
-    """Intitulés de métiers du ROME (sans les « peu usités ») → famille FAP 86 (3 caractères)
-    ou sous-famille FAP 225 (5 caractères).
+    """Intitulés de métiers du ROME (sans les « peu usités ») → [intitulé, famille FAP 86
+    (3 caractères) ou sous-famille FAP 225 (5 caractères), fiche métier ROME].
 
     Un intitulé de cadre prend la famille du niveau « ingénieurs ou cadres » de sa fiche ;
     les autres prennent la famille la plus fréquente parmi les autres niveaux."""
     levels = _rome_by_level(rome_fap, digits)
-    index: dict[tuple[str, str], None] = {}
+    index: dict[tuple[str, str, str], None] = {}
     with titles.open(encoding="utf-8", newline="") as handle:
         for r in csv.DictReader(handle):
             if r["peu_usite"].strip() == "O":
@@ -78,5 +78,5 @@ def build_title_index(titles: Path, rome_fap: Path, digits: int = 3) -> list[lis
             else:
                 others = [f for q, f in sorted(by_level.items()) if q != CADRE_LEVEL]
                 fap = max(set(others), key=others.count) if others else by_level[CADRE_LEVEL]
-            index[(r["libelle_appellation_court"].strip(), fap)] = None
-    return [[label, fap] for label, fap in index]
+            index[(r["libelle_appellation_court"].strip(), fap, r["code_rome"].strip())] = None
+    return [[label, fap, code] for label, fap, code in index]

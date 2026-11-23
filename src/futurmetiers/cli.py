@@ -220,6 +220,19 @@ def main(argv: Sequence[str] | None = None) -> int:
                 json.dumps(titles, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
             )
             print(f"{len(titles)} intitulés de métiers dans {args.titles_out}")
+            full = args.rome_dir.parent / "rome_full"
+            if full.exists():
+                from futurmetiers.adapters.rome_fiches import build_fiches, split_by_domain
+
+                folder = args.titles_out.parent / "metiers"
+                folder.mkdir(exist_ok=True)
+                parts = split_by_domain(build_fiches(full), titles)
+                for letter, fiches in parts.items():
+                    (folder / f"{letter}.json").write_text(
+                        json.dumps(fiches, ensure_ascii=False, separators=(",", ":")),
+                        encoding="utf-8",
+                    )
+                print(f"{sum(map(len, parts.values()))} fiches métiers dans {folder}")
         print(f"{len(data['families'])} métiers exportés dans {args.out}")  # type: ignore[arg-type]
         return 0
     if args.command == "fetch-data":
