@@ -25,7 +25,8 @@ def test_fiche_has_texts_core_skills_first_and_contexts(tmp_path: Path) -> None:
     write(
         tmp_path,
         "unix_item_v462_utf8.csv",
-        '"code_ogr","libelle","code_rubrique"\n"10","Modéliser une base","1"\n"11","Rédiger","1"\n"12","Python","3"\n"13","Télétravail possible",""\n',
+        '"code_ogr","libelle","code_rubrique"\n"10","Modéliser une base","1"\n'
+        '"11","Rédiger","1"\n"12","Python","3"\n"13","Télétravail possible",""\n',
     )
     write(
         tmp_path,
