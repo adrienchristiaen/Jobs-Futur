@@ -24,6 +24,6 @@ const html = read('src/index.html')
 
 mkdirSync(here('dist/'), { recursive: true })
 writeFileSync(here('dist/index.html'), html)
-for (const f of ['site-data.json', 'search-index.json']) cpSync(here(`data/${f}`), here(`dist/${f}`))
+for (const f of ['site-data.json', 'search-index.json', 'orientation.json']) cpSync(here(`data/${f}`), here(`dist/${f}`))
 if (existsSync(here('data/metiers/'))) cpSync(here('data/metiers/'), here('dist/metiers/'), { recursive: true })
 console.log(`dist/index.html : ${(html.length / 1024).toFixed(0)} Ko`)

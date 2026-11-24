@@ -22,6 +22,7 @@ from futurmetiers.metier_counts import (
     market_series,
     read_pcs_fap341,
 )
+from futurmetiers.orientation_build import orientation_data
 
 
 @dataclass(frozen=True)
@@ -88,6 +89,10 @@ def build(inp: Inputs, titles: list[list[str]], out_dir: Path) -> dict[str, Any]
             json.dumps(fiches, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
         )
     print(f"{sum(map(len, parts.values()))} fiches métiers dans {out_dir}")
+    orientation = orientation_data(inp.rome_full, parts)
+    (out_dir.parent / "orientation.json").write_text(
+        json.dumps(orientation, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
     meta: dict[str, Any] = {}
     if quality:
         meta["quality"] = {"period": quality["period"], "all": quality["all"]}

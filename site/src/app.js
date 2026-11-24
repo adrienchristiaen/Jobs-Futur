@@ -12,6 +12,7 @@ import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
 import { segments, drawGuide } from './guide.js'
 import { CHAPTERS, chapterOpacity, chapterProgress, drawIntro, introFacts, irisAt, yearAt, NOW_TO } from './intro.js'
 import { pressHtml, pressStep } from './press.js'
+import { mountVoie } from './voie.js'
 
 const DATA = await loadSiteData()
 const FAMILIES = DATA.families
@@ -856,6 +857,15 @@ $('total').textContent = fmtInt(DATA.meta.total_last_year)
 sourcesList()
 $('generated').textContent = new Date(DATA.meta.generated).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 $('fingerprints').innerHTML = Object.entries(DATA.meta.fingerprints).map(([n, h]) => `<li><code>${esc(n)}</code> <code>${h}</code></li>`).join('')
+mountVoie($('voie-app'), {
+  load: () => fetch('orientation.json').then((r) => r.json()),
+  trend: (job) => {
+    const code = familyOf(job.sub || '')
+    if (!code) return null
+    const v = verdict(BY_CODE.get(code), REG_YEAR)
+    return v.kind === 'fragile' ? null : v.central / v.now - 1
+  },
+})
 const romeAtStart = romeFromHash()
 select(fromHash() || state.code)
 if (romeAtStart) openMetier(romeAtStart, null)

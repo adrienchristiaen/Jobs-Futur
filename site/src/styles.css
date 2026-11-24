@@ -505,3 +505,24 @@ details.method ul{margin:6px 0;padding-left:18px;font-size:14px;color:var(--mute
 .gauge b{font:700 16px var(--pix);min-width:3.2em;text-align:right}
 .gauge small{grid-column:2/4;font-size:12px;color:var(--muted);margin-top:-2px}
 .g-salary{margin:8px 0 2px}
+
+/* Trouver ma voie */
+.door{margin-top:10px}.door-btn{font-weight:700}
+.wrap.narrow{max-width:720px}
+.voie .v-card{background:var(--panel);border:2px solid var(--frame);padding:16px;margin:10px 0}
+.voie h3{margin:4px 0 12px;font:700 22px/1.25 var(--pix)}
+.v-step{font-size:13px;color:var(--muted);margin:0}
+.v-progress{height:8px;border:1px solid var(--frame);background:color-mix(in srgb,var(--frame) 12%,transparent)}
+.v-progress i{display:block;height:100%;background:var(--accent)}
+.v-options{display:grid;gap:8px;margin-bottom:10px}
+.v-options button{text-align:left;padding:10px 12px;display:flex;gap:10px;align-items:baseline;white-space:normal}
+.v-options kbd{font:700 12px var(--pix);opacity:.6}
+.v-prio{border:0;margin:0 0 12px;padding:0}.v-prio legend{font-weight:700;margin-bottom:4px}
+.v-prio label{display:inline-flex;gap:4px;margin:2px 14px 2px 0;font-size:15px}
+.v-house{font-size:30px!important;color:var(--accent)}
+.v-jobs{padding-left:22px}.v-jobs li{margin:6px 0}.v-jobs a{font-weight:700}
+.v-jobs span{display:block;font-size:13px;color:var(--muted)}
+.v-actions{display:flex;flex-wrap:wrap;gap:8px}
+.v-swipe{text-align:center;touch-action:pan-y}
+.v-statement{font-size:26px!important;margin:24px 0!important}
+.v-swipe-btns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
