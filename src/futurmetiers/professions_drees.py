@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from futurmetiers.adapters.drees import read_drees_national
+from futurmetiers.manual_files import find_latest
 
 DATA_PAGE = (
     "https://data.drees.solidarites-sante.gouv.fr/explore/dataset/"
@@ -238,7 +239,7 @@ def _summary(parts: list[list[Any]]) -> str:
 
 def build_entry(spec: dict[str, Any], raw_dir: Path) -> dict[str, Any]:
     file, scope = spec["main"]
-    data = read_drees_national(raw_dir / file)
+    data = read_drees_national(_file(raw_dir, file))
     last = max(data["total"])
     parts = _parts(data["by"], last)
     sources = [
@@ -265,7 +266,7 @@ def build_entry(spec: dict[str, Any], raw_dir: Path) -> dict[str, Any]:
     }
     if "other" in spec:
         ofile, oscope = spec["other"]
-        other = read_drees_national(raw_dir / ofile)["total"]
+        other = read_drees_national(_file(raw_dir, ofile))["total"]
         entry["other_count"] = {
             "scope": oscope,
             "counts_jan1": {str(y): round(v) for y, v in sorted(other.items())},
@@ -282,11 +283,64 @@ def build_entry(spec: dict[str, Any], raw_dir: Path) -> dict[str, Any]:
     return entry
 
 
+def _file(raw_dir: Path, name: str) -> Path:
+    found = find_latest(raw_dir, name)
+    if found is None:
+        raise FileNotFoundError(name)
+    return found
+
+
 def update_registry(registry: Path, raw_dir: Path) -> list[str]:
     """Remplace dans le registre les professions décrites ici ; renvoie leurs identifiants."""
     data = json.loads(registry.read_text(encoding="utf-8"))
-    new = [build_entry(s, raw_dir) for s in SPECS if (raw_dir / s["main"][0]).exists()]
-    slugs = {e["slug"] for e in new}
-    data["professions"] = [p for p in data["professions"] if p["slug"] not in slugs] + new
+    new = [build_entry(s, raw_dir) for s in SPECS if find_latest(raw_dir, s["main"][0])]
+    by_slug = {e["slug"]: e for e in new}
+    known = {p["slug"] for p in data["professions"]}
+    data["professions"] = [by_slug.get(p["slug"], p) for p in data["professions"]] + [
+        e for e in new if e["slug"] not in known
+    ]
+    slugs = set(by_slug)
     registry.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return sorted(slugs)
+
+
+DATAGOUV_DATASET = "https://www.data.gouv.fr/api/1/datasets/la-demographie-des-professionnels-de-sante-depuis-2012/"
+
+
+def fetch_latest(dest: Path) -> list[str]:
+    """Télécharge, d'après le catalogue data.gouv, la dernière version de chaque fichier utile.
+    Ne lève pas d'erreur si le site de la DREES refuse : renvoie ce qui a pu être téléchargé."""
+    import shutil
+    import time
+    import urllib.parse
+    import urllib.request
+
+    from futurmetiers.manual_files import pick_latest
+    from futurmetiers.sources import http_get
+
+    resources = json.loads(http_get(DATAGOUV_DATASET))["resources"]
+    url_of = {r["title"]: r["url"] for r in resources}
+    wanted = [spec[k][0] for spec in SPECS for k in ("main", "other") if k in spec]
+    dest.mkdir(parents=True, exist_ok=True)
+    got = []
+    for ref in wanted:
+        title = pick_latest(list(url_of), ref)
+        if not title or (dest / title).exists():
+            continue
+        url = urllib.parse.quote(url_of[title], safe=":/?&=%")  # espaces dans certains noms
+        req = urllib.request.Request(url, headers={"User-Agent": "futur-metiers"})
+        for attempt in range(3):
+            try:
+                with (
+                    urllib.request.urlopen(req, timeout=300) as r,
+                    (dest / title).open("wb") as out,
+                ):
+                    shutil.copyfileobj(r, out, 1 << 20)
+                got.append(title)
+                break
+            except OSError as err:
+                (dest / title).unlink(missing_ok=True)
+                if attempt == 2:
+                    print(f"DREES : {title} non téléchargé ({err})")
+                time.sleep(5 * (attempt + 1))
+    return got

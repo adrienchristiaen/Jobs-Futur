@@ -50,6 +50,11 @@ jobs:
       # publié une nouvelle mise à jour. Sans identifiants, on garde les données du dépôt.
       # Effectifs par profession : chaque nouveau recensement est agrégé une seule fois, puis
       # seuls les totaux (quelques Ko) sont gardés dans le dépôt.
+      # Registres DREES : téléchargés via data.gouv si le site de la DREES l'accepte ;
+      # sinon le registre du dépôt reste tel quel (procédure manuelle : data/manuel/README.md).
+      - name: Registres des professions de santé (DREES)
+        run: python -m futurmetiers.cli update-registry --download
+
       - name: Nouveaux recensements
         run: python -m futurmetiers.cli update-census-history
 

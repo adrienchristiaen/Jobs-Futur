@@ -131,6 +131,9 @@ def _parser() -> argparse.ArgumentParser:
     up.add_argument("--indeed-map", type=Path, required=True)
     cv7 = sub.add_parser("calibrate-v7", help="tester l'estimation métier sur les registres")
     cv7.add_argument("--out", type=Path, default=Path("docs/resultats/2026-11-23-v7.json"))
+    ur = sub.add_parser("update-registry", help="registres DREES (fichiers téléchargés à la main)")
+    ur.add_argument("--dir", type=Path, default=Path("data/raw/drees"), help="fichiers DREES")
+    ur.add_argument("--download", action="store_true", help="les chercher d'abord sur data.gouv")
     ch = sub.add_parser(
         "update-census-history", help="effectifs par profession, chaque recensement"
     )
@@ -251,7 +254,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                         pcs_fap=args.dares_pcs,
                         pcs2003_2020=args.dares_pcs.parent / "insee_pcs2003_pcs2020.csv",
                         census=CENSUS_HISTORY,
-                        dares=Path("data/cache/dares_portraits"),
+                        dares=Path("data/manuel/dares"),
                         market=HISTORY_FILE,
                         registry=REGISTRY_FILE,
                     ),
@@ -298,6 +301,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         args.out.write_text(json.dumps(cal, ensure_ascii=False, indent=1), encoding="utf-8")
         print(json.dumps({k: v for k, v in cal.items() if k != "cases"}, ensure_ascii=False))
+        return 0
+    if args.command == "update-registry":
+        from futurmetiers.professions_drees import fetch_latest, update_registry
+
+        if args.download:
+            try:
+                print(f"DREES : {len(fetch_latest(args.dir))} fichier(s) téléchargé(s).")
+            except OSError as err:
+                print(f"DREES : catalogue injoignable ({err}), registre inchangé.")
+        done = update_registry(REGISTRY_FILE, args.dir)
+        print(f"Registre mis à jour : {len(done)} professions ({', '.join(done)}).")
         return 0
     if args.command == "update-census-history":
         from futurmetiers.census_history import update

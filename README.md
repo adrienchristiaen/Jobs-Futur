@@ -14,7 +14,9 @@ Chaque lundi, `.github/workflows/mise-a-jour.yml` :
 
 Données gardées dans le dépôt : seulement des agrégats légers (`data/cache/`), jamais les
 fichiers bruts. Secrets facultatifs : `FT_CLIENT_ID`, `FT_CLIENT_SECRET` (francetravail.io).
-Seul point manuel : les registres DREES (sites fermés aux robots), une fois par an.
+Seul point manuel : les fichiers de la Dares (site fermé aux robots), une fois par an.
+**Mode d'emploi : [`data/manuel/README.md`](data/manuel/README.md)** (quoi télécharger, où, comment
+le déposer).
 
 ## Moteur de backtest
 

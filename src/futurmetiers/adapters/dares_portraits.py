@@ -1,6 +1,7 @@
 """Dares, « Portraits statistiques des métiers » (FAP 2021, 341 métiers), fichiers open data.
 Le site de la Dares est fermé aux robots : les fichiers sont déposés à la main dans
-data/cache/dares_portraits (une fois par an) et le site continue de fonctionner sans eux."""
+data/manuel/dares (une fois par an, voir data/manuel/README.md) ; sans eux, le site
+fonctionne quand même."""
 
 from __future__ import annotations
 
@@ -84,19 +85,28 @@ def quality_from_rows(
     return {"period": period, "groups": dict(groups), "all": ref}
 
 
+KEYWORDS = {
+    "effectifs": "Dynamique_de_lemploi",
+    "souhait": "souhait_de_changement",
+    "statut": "structure_par_statut",
+    "horaires": "horaires_de_travail_atypiques",
+    "salaire_median": "salaire_mensuel_net_m",
+}
+
+
 def load(folder: Path) -> tuple[dict[str, dict[int, float]], dict[str, Any] | None]:
     """(effectifs par groupe, indicateurs de qualité) ; vides si les fichiers manquent."""
-    f = {
-        n: folder / f"{n}.xlsx"
-        for n in ("effectifs", "souhait", "statut", "horaires", "salaire_median")
-    }
-    series = series_from_rows(read_rows(f["effectifs"])) if f["effectifs"].exists() else {}
-    if not all(f[n].exists() for n in ("souhait", "statut", "horaires", "salaire_median")):
+    from futurmetiers.manual_files import find_named
+
+    f = {k: find_named(folder, kw) for k, kw in KEYWORDS.items()} if folder.exists() else {}
+    eff = f.get("effectifs")
+    series = series_from_rows(read_rows(eff)) if eff else {}
+    if not all(f.get(k) for k in ("souhait", "statut", "horaires", "salaire_median")):
         return series, None
     q = quality_from_rows(
-        wish=read_rows(f["souhait"]),
-        status=read_rows(f["statut"]),
-        hours=read_rows(f["horaires"]),
-        salary=read_rows(f["salaire_median"]),
+        wish=read_rows(f["souhait"]),  # type: ignore[arg-type]
+        status=read_rows(f["statut"]),  # type: ignore[arg-type]
+        hours=read_rows(f["horaires"]),  # type: ignore[arg-type]
+        salary=read_rows(f["salaire_median"]),  # type: ignore[arg-type]
     )
     return series, q
