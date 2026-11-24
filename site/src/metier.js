@@ -1,115 +1,117 @@
-// Fiche d'un métier précis (ROME 4.0, France Travail), centrée sur ce métier.
-// Les chiffres d'emploi n'existent pas métier par métier : on dit clairement de quel groupe
-// statistique ils viennent, sans parler des autres métiers du groupe.
-import { verdict, fmtChange } from './format.js'
+// Fiche d'un métier précis (ROME 4.0) : trois chiffres, un graphique, le reste replié.
+// Du plus fin au plus large : le métier seul (registre, ou estimation), son groupe du
+// recensement, sa sous-famille et sa famille (Dares). Chaque niveau garde son étiquette.
 import { fmtApprox } from './extras.js'
-import { sparkSvg } from './subs.js'
 
 export const ROME_SOURCE = 'https://www.data.gouv.fr/datasets/repertoire-operationnel-des-metiers-et-des-emplois-rome/'
 
-const METIER_KIND = { up: 'hausse probable', down: 'baisse probable', uncertain: 'impossible de trancher', fragile: 'chiffres fragiles' }
-
-const list = (items, esc, cls = '') => (items.length ? `<ul class="${cls}">${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '')
-
-// Bloc « chiffres » quand la statistique publique ne compte pas ce métier seul.
-export function groupFiguresHtml({ label, group, groupLabel, target, ai, aiFamily, esc }) {
-  const v = verdict(group, target)
-  const [y0, n0] = group.history[0]
-  const figures = v.kind === 'fragile'
-    ? `<p>Pas de projection fiable pour ce groupe (${esc((group.fragile || []).join(' ; ') || 'chiffres instables')}).</p>`
-    : `<p><b>${fmtApprox(v.central)}</b> en ${v.year} si la tendance continue, zone probable ${fmtApprox(v.lower)} à ${fmtApprox(v.upper)}.</p>`
-  const aiLine = ai && v.kind !== 'fragile'
-    ? `<p>Avec l'IA, selon sa vitesse (scénarios calculés pour la famille « ${esc(aiFamily)} ») : de ${metierPct(ai.lo)} à ${metierPct(ai.hi)} par rapport à aujourd'hui en ${v.year}.</p>`
-    : ''
-  return `<p class="group-note">La statistique publique ne compte pas les « ${esc(label)} » à part. Elle les range dans <b>« ${esc(groupLabel)} »</b>, avec des métiers proches. Les chiffres ci-dessous sont ceux de ce groupe, pas ceux du métier seul.</p>
-    <div class="group-figs">${sparkSvg(group, v.year)}
-      <div><p><b>${fmtApprox(v.now)}</b> personnes dans ce groupe en ${group.history.at(-1)[0]}, ${fmtChange(n0, v.now)} depuis ${y0}.</p>${figures}${aiLine}</div>
-      <span class="chip k-${v.kind}">${METIER_KIND[v.kind]}</span></div>`
-}
-
-const metierPct = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x * 100))} %`
+const list = (items, esc, cls = '') => (items?.length ? `<ul class="${cls}">${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '')
+const signed = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x * 100))} %`
+const times = (a, b) => `×${(b / a).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`
 
 export function metierHtml(fiche, { code, title, figures, esc }) {
   const other = title && title.toLowerCase() !== fiche.label.toLowerCase()
-  const tags = [fiche.cadre && 'emploi de cadre', fiche.reglemente && 'métier réglementé', fiche.numerique && 'touché par la transition numérique'].filter(Boolean)
+  const tags = [fiche.cadre && 'cadre', fiche.reglemente && 'réglementé', fiche.numerique && 'numérique'].filter(Boolean)
   const core = new Set(fiche.coeur || [])
   return `<article class="metier">
-    <p class="kicker">Fiche métier</p>
     <h2 id="sheet-title">${esc(fiche.label)}</h2>
-    ${other ? `<p class="searched">Tu cherchais <b>${esc(title)}</b> : c'est un des intitulés de ce métier.</p>` : ''}
+    ${other ? `<p class="searched">Intitulé cherché : <b>${esc(title)}</b></p>` : ''}
     ${tags.length ? `<p class="tags">${tags.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</p>` : ''}
-    <h3 class="sub">Ce que fait ce métier</h3>
-    ${fiche.definition.map((t) => `<p>${esc(t)}</p>`).join('')}
-    ${fiche.acces.length ? `<h3 class="sub">Comment y accéder</h3>${fiche.acces.map((t) => `<p>${esc(t)}</p>`).join('')}` : ''}
-    ${fiche.savoir_faire.length ? `<h3 class="sub">Ce qu'il faut savoir faire</h3><ul class="skills">${fiche.savoir_faire.map((t) => `<li${core.has(t) ? ' class="core"' : ''}>${esc(t)}${core.has(t) ? ' <small>cœur de métier</small>' : ''}</li>`).join('')}</ul>` : ''}
-    ${fiche.savoirs.length ? `<h3 class="sub">Connaissances</h3>${list(fiche.savoirs, esc, 'chips')}` : ''}
-    ${fiche.contextes.length ? `<h3 class="sub">Conditions de travail</h3>${list(fiche.contextes, esc, 'chips')}` : ''}
-    <h3 class="sub">Les chiffres</h3>
     ${figures}
-    <p class="note">Description : <a href="${ROME_SOURCE}" rel="noopener">France Travail, répertoire des métiers ROME 4.0</a>, fiche ${esc(code)}. Chiffres d'emploi : Dares.</p>
+    <details class="about"><summary>Le métier en bref</summary>
+      ${(fiche.definition || []).map((t) => `<p>${esc(t)}</p>`).join('')}
+      ${fiche.acces?.length ? `<h4>Accès</h4>${fiche.acces.map((t) => `<p>${esc(t)}</p>`).join('')}` : ''}
+      ${fiche.savoir_faire?.length ? `<h4>Savoir-faire</h4><ul class="skills">${fiche.savoir_faire.map((t) => `<li${core.has(t) ? ' class="core"' : ''}>${esc(t)}</li>`).join('')}</ul>` : ''}
+      ${fiche.savoirs?.length ? `<h4>Connaissances</h4>${list(fiche.savoirs, esc, 'chips')}` : ''}
+      ${fiche.contextes?.length ? `<h4>Conditions</h4>${list(fiche.contextes, esc, 'chips')}` : ''}
+      <p class="note"><a href="${ROME_SOURCE}" rel="noopener">France Travail, ROME 4.0</a>, fiche ${esc(code)}</p>
+    </details>
   </article>`
 }
 
-// « Combien sont-ils ? » : du chiffre officiel le plus fin au métier seul (estimé, avec marge).
-// `check` : résultat du test sur les métiers à registre (meta.v7).
-export function countHtml(fiche, esc, check) {
-  const g = fiche.group
-  if (!g) return ''
+// ---- trois chiffres -----------------------------------------------------------------------
+// prof : profession à registre (chiffre officiel) ; trend : tendance de la famille (verdict).
+export function keyFigures({ fiche, prof, trend }, esc) {
+  const tiles = []
   const e = fiche.estimate
-  const s = check?.offers_shared
-  const tested = check
-    ? `<p class="note">Méthode testée sur ${check.offers.n} métiers qui ont un registre officiel : ${check.offers.inside} tombent dans la fourchette. Sur les ${s.n} cas les plus parlants (métier qui partage son groupe), ${s.inside} sur ${s.n}. ${check.worst ? `Plus gros écart : ${esc(check.worst.label.toLowerCase())} (estimation égale à ${Math.round(check.worst.ratio * 100)} % du vrai chiffre).` : ''}</p>`
-    : ''
-  const alone = e
-    ? `<p>Le métier seul : <b>entre ${fmtApprox(e.low)} et ${fmtApprox(e.high)}</b> (estimation centrale ${fmtApprox(e.mid)}). Calcul : il représente ${Math.round(e.share * 100)} % des offres d'emploi de son groupe (${fmtApprox(e.offers)} sur ${fmtApprox(e.group_offers)}, toutes offres diffusées par France Travail et ses partenaires sur les 12 mois finissant au ${esc(quarter(e.date))}${check?.source ? `, <a href="${esc(check.source)}" rel="noopener">données</a>` : ''}), part appliquée à l'effectif du groupe. Fourchette large : un métier qui recrute beaucoup pèse plus dans les offres que dans l'emploi.</p>${tested}`
-    : `<p>Aucune source publique ne compte les « ${esc(fiche.label)} » seuls, et trop peu d'offres d'emploi pour l'estimer. LinkedIn ne publie pas de données ouvertes.</p>`
-  return `<div class="count-box"><h3 class="sub">Combien sont-ils ?</h3>
-    <p>Chiffre officiel le plus fin : <b>environ ${fmtApprox(g.people)}</b> personnes dans « ${esc(g.label)} » (recensement 2022 de l'Insee, réparti avec la table de passage de la Dares). Ce groupe contient ce métier et des métiers proches.</p>
-    ${alone}</div>`
+  if (prof?.history?.length) {
+    const [y, n] = prof.history.at(-1)
+    tiles.push(tile(fmtApprox(n), `personnes en ${y}, registre officiel`))
+  } else if (e) {
+    tiles.push(tile(`≈ ${fmtApprox(e.mid)}`, `personnes, entre ${fmtApprox(e.low)} et ${fmtApprox(e.high)}`))
+  } else if (fiche.group) {
+    tiles.push(tile(fmtApprox(fiche.group.people), `personnes dans son groupe « ${esc(fiche.group.label)} »`))
+  }
+  const m = fiche.market
+  if (m?.offers?.length > 1 && m.offers[0] > 0) {
+    tiles.push(tile(times(m.offers[0], m.offers.at(-1)), `offres d'emploi depuis ${m.periods[0].slice(0, 4)} (${fmtApprox(m.offers.at(-1))} sur 12 mois)`))
+  }
+  if (trend && trend.kind !== 'fragile') {
+    tiles.push(tile(signed(trend.change), `d'ici ${trend.year} pour sa famille (de ${signed(trend.lo)} à ${signed(trend.hi)})`, `k-${trend.kind}`))
+  }
+  return tiles.length ? `<div class="keyfigs">${tiles.join('')}</div>` : ''
 }
 
-const quarter = (p) => {
-  const m = /^(\d{4})T([1-4])$/.exec(p || '')
-  return m ? `${['31 mars', '30 juin', '30 septembre', '31 décembre'][m[2] - 1]} ${m[1]}` : p
-}
+const tile = (big, small, cls = '') => `<div class="keyfig ${cls}"><b>${big}</b><span>${small}</span></div>`
 
-// Marché du travail du métier seul (France Travail) : offres sur 12 mois et demandeurs d'emploi,
-// en indice (100 au premier point) pour comparer deux échelles très différentes.
-const periodLabel = (p) => (p.endsWith('T4') ? p.slice(0, 4) : `${p[5] === '2' ? 'mi-' : p[5] === '1' ? 'début ' : 'fin '}${p.slice(0, 4)}`)
-const times = (a, b) => (a > 0 && b != null ? `×${(b / a).toLocaleString('fr-FR', { maximumFractionDigits: 1, minimumFractionDigits: 1 })}` : '')
-
-function indexSvg(series, labels) {
-  const W = 260, H = 100, P = 6, B = 14
-  const idx = series.map((s) => (s.values[0] ? s.values.map((v) => (v == null ? null : (100 * v) / s.values[0])) : []))
-  const all = idx.flat().filter((v) => v != null)
-  const max = Math.max(...all, 100), min = Math.min(...all, 100)
-  const x = (i) => P + (i * (W - 2 * P)) / Math.max(1, labels.length - 1)
-  const y = (v) => H - B - ((v - min) * (H - B - P)) / Math.max(1, max - min)
-  const lines = idx.map((vals, k) => {
-    const pts = vals.map((v, i) => (v == null ? null : `${x(i).toFixed(1)},${y(v).toFixed(1)}`)).filter(Boolean).join(' ')
-    return `<polyline points="${pts}" fill="none" stroke="${series[k].color}" stroke-width="2.5" ${series[k].dash ? 'stroke-dasharray="5 3"' : ''}/>`
+// ---- graphique par étages (échelle logarithmique) -------------------------------------------
+// layers : [{ key, label, points: [[année, valeur]], dashedFrom?, breakAt? }], du plus large au plus fin.
+export function layersSvg(layers, { from, to, band } = {}) {
+  const W = 320, H = 170, L = 40, R = 6, T = 8, B = 18
+  const pts = layers.flatMap((l) => l.points).filter(([, v]) => v > 0)
+  if (!pts.length) return ''
+  const x0 = from ?? Math.min(...pts.map((p) => p[0])), x1 = to ?? Math.max(...pts.map((p) => p[0]))
+  const vs = pts.map((p) => p[1]).concat(band ? [band.low, band.high] : [])
+  const lo = Math.log10(Math.min(...vs) / 1.3), hi = Math.log10(Math.max(...vs) * 1.3)
+  const x = (yr) => L + ((yr - x0) * (W - L - R)) / Math.max(1, x1 - x0)
+  const y = (v) => T + ((hi - Math.log10(v)) * (H - T - B)) / (hi - lo)
+  const path = (ps) => ps.map(([a, v]) => `${x(a).toFixed(1)},${y(v).toFixed(1)}`).join(' ')
+  const lines = layers.map((l) => {
+    const ps = l.points.filter(([a, v]) => v > 0 && a >= x0 && a <= x1)
+    const split = (at) => [ps.filter(([a]) => a < at), ps.filter(([a]) => a >= at)]
+    const [solid, dashed] = l.dashedFrom ? split(l.dashedFrom) : [ps, []]
+    const segs = l.breakAt ? split(l.breakAt) : [solid]
+    const join = l.breakAt && segs[0].length && segs[1].length ? `<polyline class="ly-${l.key} brk" points="${path([segs[0].at(-1), segs[1][0]])}"/>` : ''
+    const tail = dashed.length ? `<polyline class="ly-${l.key} proj" points="${path([solid.at(-1), ...dashed].filter(Boolean))}"/>` : ''
+    return segs.map((s) => (s.length > 1 ? `<polyline class="ly-${l.key}" points="${path(s)}"/>` : s.length ? `<circle class="ly-${l.key}" r="2.5" cx="${x(s[0][0])}" cy="${y(s[0][1])}"/>` : '')).join('') + join + tail
   }).join('')
-  return `<svg class="market-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution en indice, 100 en ${labels[0]}"><line x1="${P}" x2="${W - P}" y1="${y(100)}" y2="${y(100)}" stroke="currentColor" stroke-opacity=".25"/>${lines}<text x="${P}" y="${H - 2}" font-size="10" fill="currentColor">${labels[0]}</text><text x="${W - P}" y="${H - 2}" font-size="10" fill="currentColor" text-anchor="end">${labels.at(-1)}</text></svg>`
+  const err = band ? `<line class="ly-metier" x1="${x(band.year)}" x2="${x(band.year)}" y1="${y(band.low)}" y2="${y(band.high)}"/><circle class="ly-metier" r="3" cx="${x(band.year)}" cy="${y(band.mid)}"/>` : ''
+  const ticks = niceTicks(10 ** lo, 10 ** hi).map((v) => `<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${fmtShort(v)}</text><line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/>`).join('')
+  const years = [x0, x1].map((a, i) => `<text x="${x(a)}" y="${H - 4}" text-anchor="${i ? 'end' : 'start'}">${a}</text>`).join('')
+  return `<svg class="layers" viewBox="0 0 ${W} ${H}" role="img" aria-label="Nombre de personnes, ${x0} à ${x1}, échelle logarithmique">${ticks}${years}${lines}${err}</svg>`
 }
 
-export function marketHtml(m, label, esc) {
-  if (!m || !m.periods?.length) return ''
-  const n = m.periods.length - 1
-  const first = periodLabel(m.periods[0]), last = periodLabel(m.periods[n])
-  const labels = m.periods.map(periodLabel)
-  const pct = (v) => `${Math.round(v * 100)} %`
-  const seek = m.seekers[0] != null && m.seekers[n] != null
-  const svg = indexSvg([
-    { values: m.offers, color: 'var(--accent)' },
-    ...(seek ? [{ values: m.seekers, color: 'var(--ink, currentColor)', dash: true }] : []),
-  ], labels)
-  return `<div class="market"><h3 class="sub">Le marché du travail de ce métier</h3>
-    ${svg}
-    <p class="legend"><span class="sw sw-off"></span> offres d'emploi ${seek ? '<span class="sw sw-seek"></span> demandeurs d\'emploi' : ''} (indice 100 en ${esc(first)})</p>
-    <ul>
-      <li>Offres d'emploi sur 12 mois : ${fmtApprox(m.offers[0])} en ${esc(first)}, ${fmtApprox(m.offers[n])} à ${esc(last)} (${times(m.offers[0], m.offers[n])}).</li>
-      ${seek ? `<li>Demandeurs d'emploi qui cherchent ce métier : ${fmtApprox(m.seekers[0])} en ${esc(first)}, ${fmtApprox(m.seekers[n])} à ${esc(last)} (${times(m.seekers[0], m.seekers[n])}).</li>` : ''}
-      ${m.share[0] != null && m.share[n] != null ? `<li>Part des offres de son groupe : ${pct(m.share[0])} en ${esc(first)}, ${pct(m.share[n])} à ${esc(last)}.</li>` : ''}
-    </ul>
-    <p class="note">Ce sont des signaux du marché du travail des « ${esc(label)} », pas des effectifs : plus d'offres peut vouloir dire plus d'embauches ou plus de départs. Les codes métier ont changé en 2023 (ROME 4.0) : une partie de la hausse des premières années peut venir de ce changement de classement. Source : France Travail, API Marché du travail, toutes offres (France Travail et partenaires), demandeurs d'emploi inscrits en catégories A, B, C.</p></div>`
+function niceTicks(a, b) {
+  const out = []
+  for (let p = Math.floor(Math.log10(a)); p <= Math.ceil(Math.log10(b)); p++) {
+    for (const m of [1, 3]) { const v = m * 10 ** p; if (v >= a && v <= b) out.push(v) }
+  }
+  return out
+}
+const fmtShort = (v) => (v >= 1e6 ? `${v / 1e6} M` : v >= 1e3 ? `${v / 1e3} k` : `${v}`).replace('.', ',')
+
+export function layersHtml({ fiche, prof, sub, family, to }, esc) {
+  const layers = []
+  if (family) layers.push({ key: 'famille', label: `Famille « ${family.label} »`, points: [...family.history, ...(family.outlook || []).map((o) => [o[0], o[1]])], dashedFrom: family.history.at(-1)[0] + 1 })
+  if (sub && sub.code !== family?.code) layers.push({ key: 'sous', label: `Sous-famille « ${sub.label} »`, points: sub.history })
+  const g = fiche.group
+  if (g?.years) layers.push({ key: 'groupe', label: `Groupe « ${g.label} »`, points: g.years.map((a, i) => [a, g.values[i]]), breakAt: g.break })
+  if (prof?.history?.length) layers.push({ key: 'metier', label: `${fiche.label} (registre)`, points: prof.history })
+  else if (fiche.history) layers.push({ key: 'metier', label: `${fiche.label} (estimation)`, points: fiche.history.years.map((a, i) => [a, fiche.history.mid[i]]) })
+  const e = !prof && fiche.estimate
+  const band = e ? { year: Number(e.date.slice(0, 4)), low: e.low, mid: e.mid, high: e.high } : null
+  if (band && !layers.some((l) => l.key === 'metier')) layers.push({ key: 'metier', label: `${fiche.label} (estimation)`, points: [] })
+  const svg = layersSvg(layers, { band, to })
+  if (!svg) return ''
+  return `<figure class="layers-fig">${svg}<figcaption>${layers.map((l) => `<span class="lg"><i class="sw-${l.key}"></i>${esc(l.label)}</span>`).join('')}</figcaption></figure>`
+}
+
+// ---- d'où viennent les chiffres (replié) --------------------------------------------------
+export function methodHtml(fiche, check, esc) {
+  const items = []
+  if (fiche.estimate && check) items.push(`Métier seul : effectif de son groupe × sa part des offres d'emploi du groupe (France Travail). Testé sur ${check.offers.n} métiers à registre : ${check.offers.inside} dans la fourchette.`)
+  if (fiche.group?.years) items.push(`Groupe : recensements de l'Insee ${fiche.group.years[0]}–${fiche.group.years.at(-1)}${fiche.group.break ? ` ; nomenclature changée en ${fiche.group.break} (pointillé)` : ''}.`)
+  items.push('Famille : Dares ; pointillés = tendance projetée, testée sur le passé.')
+  if (fiche.market) items.push('Offres d\'emploi : France Travail et partenaires, cumul sur 12 mois.')
+  return `<details class="method"><summary>D'où viennent ces chiffres ?</summary>${list(items, esc)}</details>`
 }

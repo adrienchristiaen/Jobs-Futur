@@ -1,1 +1,1 @@
-{"type":"module","private":true,"scripts":{"test":"node --test test/*.test.mjs","build":"node build.mjs"}}
+{"type":"module","private":true,"scripts":{"test":"node --test test/*.test.mjs","build":"node build.mjs"},"devDependencies":{"esbuild":"^0.25.12"}}

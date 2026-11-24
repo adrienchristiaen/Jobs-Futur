@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { metierHtml, groupFiguresHtml, countHtml, marketHtml } from '../src/metier.js'
+import { metierHtml, keyFigures, layersSvg, layersHtml, methodHtml } from '../src/metier.js'
 
 const esc = (s) => String(s)
 const fiche = {
@@ -8,76 +8,61 @@ const fiche = {
   definition: ['Collecte des données.'], acces: ['Bac + 5.'],
   savoir_faire: ['Modéliser une base', 'Rédiger'], coeur: ['Modéliser une base'],
   savoirs: ['Python'], contextes: ['Télétravail'],
+  group: { code: 'M2X93', label: 'Experts SI', people: 166100, years: [2019, 2021, 2022], values: [150000, 160000, 166100], break: 2022 },
+  estimate: { low: 7600, mid: 15200, high: 30400, share: 0.092, date: '2026T2' },
+  market: { periods: ['2021T4', '2026T2'], offers: [5320, 9840], seekers: [470, 2090], share: [0.045, 0.092] },
+  history: { years: [2021, 2022], mid: [7200, 9900] },
 }
-const group = {
-  history: [[2004, 100000], [2024, 200000]],
-  outlook: [[2030, 220000, 180000, 260000], [2035, 230000, 170000, 300000]],
-  fragile: [],
-}
+const family = { code: 'M2X', label: 'Informaticiens', history: [[2004, 300000], [2024, 600000]], outlook: [[2025, 610000, 590000, 630000], [2030, 650000, 600000, 700000]] }
 
-test('the sheet is about the searched job, not the family', () => {
-  const html = metierHtml(fiche, { code: 'M1811', title: 'Big data engineer', figures: '', esc })
-  assert.match(html, /<h2 id="sheet-title">Data engineer<\/h2>/)
-  assert.match(html, /Tu cherchais <b>Big data engineer<\/b>/)
-  assert.match(html, /<li class="core">Modéliser une base <small>cœur de métier<\/small><\/li>/)
-  assert.match(html, /emploi de cadre/)
-  assert.match(html, /fiche M1811/)
+test('the sheet stays short: title, figures, the rest folded', () => {
+  const html = metierHtml(fiche, { code: 'M1811', title: 'data ingénieur', figures: '<FIG>', esc })
+  assert.match(html, /<h2[^>]*>Data engineer<\/h2>/)
+  assert.match(html, /Intitulé cherché : <b>data ingénieur<\/b>/)
+  assert.ok(html.indexOf('<FIG>') < html.indexOf('<details'), 'figures before folded details')
+  assert.match(html, /<details class="about"><summary>Le métier en bref<\/summary>/)
 })
 
-test('no "you searched" note when the title is the job itself', () => {
-  assert.doesNotMatch(metierHtml(fiche, { code: 'M1811', title: 'data engineer', figures: '', esc }), /Tu cherchais/)
+test('three key figures: people, job offers, family trend', () => {
+  const html = keyFigures({ fiche, trend: { kind: 'up', year: 2030, change: 0.08, lo: -0.02, hi: 0.15 } }, esc)
+  assert.equal((html.match(/class="keyfig /g) || []).length, 3)
+  assert.match(html, /≈ 15\D?200/)
+  assert.match(html, /×1,8/)
+  assert.match(html, /\+8 %/)
 })
 
-test('group figures say plainly they are not the job alone', () => {
-  const html = groupFiguresHtml({ label: 'Data engineer', group, groupLabel: "Ingénieurs de l'informatique", target: 2035, ai: { lo: -0.39, hi: 0.01 }, aiFamily: 'Informatique', esc })
-  assert.match(html, /ne compte pas les « Data engineer » à part/)
-  assert.match(html, /pas ceux du métier seul/)
-  assert.match(html, /230\s000<\/b> en 2035/)
-  assert.match(html, /de −39 % à \+1 %/)
+test('a registry beats the estimate', () => {
+  const html = keyFigures({ fiche, prof: { history: [[2024, 98000]] } }, esc)
+  assert.match(html, /98\D?000/)
+  assert.match(html, /registre officiel/)
+  assert.doesNotMatch(html, /≈/)
 })
 
-test('fragile groups give the actual reason', () => {
-  const html = groupFiguresHtml({ label: 'X', group: { ...group, fragile: ['saut de plus de 15 % en un an'] }, groupLabel: 'G', target: 2035, ai: null, aiFamily: 'F', esc })
-  assert.match(html, /Pas de projection fiable pour ce groupe \(saut de plus de 15 % en un an\)/)
+test('no trend tile for fragile families', () => {
+  const html = keyFigures({ fiche: { group: fiche.group }, trend: { kind: 'fragile' } }, esc)
+  assert.equal((html.match(/class="keyfig /g) || []).length, 1)
 })
 
-test('headcount ladder: finest group, then the job alone when an estimate exists', () => {
-  const g = { code: 'M2X93', label: 'Experts SI', people: 166100 }
-  const without = countHtml({ label: 'Data engineer', group: g }, esc)
-  assert.match(without, /Experts SI/)
-  assert.match(without, /166/)
-  assert.match(without, /recensement 2022/)
-  assert.match(without, /Aucune source publique ne compte les « Data engineer » seuls/)
-  const est = { low: 9000, mid: 18000, high: 36000, share: 0.11, offers: 2100, group_offers: 19000, date: '2026-11' }
-  const check = { offers: { n: 18, inside: 17 }, offers_shared: { n: 7, inside: 6 }, source: 'https://zenodo.org/records/24139436' }
-  const withEst = countHtml({ label: 'Data engineer', group: g, estimate: est }, esc, check)
-  assert.match(withEst, /entre 9\D?000 et 36\D?000/)
-  assert.match(withEst, /11 %/)
-  assert.match(withEst, /6 sur 7/)
-  assert.match(withEst, /zenodo/)
+test('log chart: bigger layers drawn higher, projection dashed, break joined by a dotted line', () => {
+  const svg = layersSvg([
+    { key: 'famille', points: [[2004, 300000], [2024, 600000], [2030, 650000]], dashedFrom: 2025 },
+    { key: 'groupe', points: [[2019, 150000], [2021, 160000], [2022, 166100]], breakAt: 2022 },
+  ], { band: { year: 2026, low: 7600, mid: 15200, high: 30400 } })
+  assert.match(svg, /class="ly-famille proj"/)
+  assert.match(svg, /class="ly-groupe brk"/)
+  const yOf = (cls) => Number(new RegExp(`class="${cls}" points="[\\d.]+,([\\d.]+)`).exec(svg)[1])
+  assert.ok(yOf('ly-famille') < yOf('ly-groupe'), 'family above group')
+  assert.match(svg, /<line class="ly-metier"/)
 })
 
-test('no group, no block', () => {
-  assert.equal(countHtml({ label: 'X' }, esc), '')
+test('chart legend names every level', () => {
+  const html = layersHtml({ fiche, family, sub: { code: 'M2X93', label: 'Experts SI (Dares)', history: [[2004, 100000], [2024, 210000]] } }, esc)
+  for (const s of ['Famille « Informaticiens »', 'Sous-famille', 'Groupe « Experts SI »', 'Data engineer (estimation)']) assert.ok(html.includes(s), s)
 })
 
-test('job market block: offers, job seekers and share over the years', () => {
-  const market = {
-    periods: ['2021T4', '2022T4', '2023T4', '2024T4', '2025T4', '2026T2'],
-    offers: [5320, 5750, 6910, 8260, 9790, 9840],
-    seekers: [470, 510, 770, 1660, 2100, 2090],
-    share: [0.151, 0.13, 0.1, 0.09, 0.088, 0.088],
-  }
-  const html = marketHtml(market, 'Data engineer', esc)
-  assert.match(html, /<svg/)
-  assert.match(html, /5\D?320 en 2021/)
-  assert.match(html, /9\D?840 à mi-2026/)
-  assert.match(html, /×\s?1,8/)
-  assert.match(html, /×\s?4,4/)
-  assert.match(html, /15 % .* 9 %/)
-  assert.match(html, /pas des effectifs/)
-})
-
-test('no market data, no block', () => {
-  assert.equal(marketHtml(undefined, 'X', esc), '')
+test('method folded and short', () => {
+  const html = methodHtml(fiche, { offers: { n: 18, inside: 16 } }, esc)
+  assert.match(html, /^<details class="method">/)
+  assert.match(html, /16 dans la fourchette/)
+  assert.match(html, /nomenclature changée en 2022/)
 })

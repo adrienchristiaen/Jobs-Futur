@@ -132,3 +132,38 @@ def test_latest_counts_from_history() -> None:
         "source": "France Travail, API Marché du travail, mise à jour du 2026-09-23",
         "counts": {"M1811": 9840, "M1805": 50000},
     }
+
+
+def test_fine_group_series_bridges_both_profession_nomenclatures() -> None:
+    from futurmetiers.metier_counts import group_series
+
+    years = {
+        2019: {"nomenclature": "PCS2003", "counts": {"388a": 100.0}},
+        2022: {"nomenclature": "PCS2020", "counts": {"38G2": 120.0, "38G3": 50.0}},
+    }
+    to2020 = {"388a": {"38G2": 0.8, "38G3": 0.2}}
+    rows = [("38G2", "M2X90", 1.0), ("38G3", "M2X93", 1.0)]
+    out = group_series(years, to2020, rows)
+    assert out["series"]["M2X90"] == {2019: 80.0, 2022: 120.0}
+    assert out["series"]["M2X93"] == {2019: 20.0, 2022: 50.0}
+    assert out["break"] == 2022  # premier recensement codé en PCS 2020
+
+
+def test_history_attaches_group_curve_and_job_estimate_per_year() -> None:
+    from futurmetiers.metier_counts import attach_history
+
+    fiche = {
+        "group": {"code": "M2X93", "people": 166_100},
+        "market": {"periods": ["2021T4", "2022T4", "2026T2"], "share": [0.05, 0.06, 0.09]},
+    }
+    parts = {"M": {"M1811": fiche}}
+    series = {
+        "series": {"M2X93": {2019: 150_000.0, 2021: 160_000.0, 2022: 166_100.0}},
+        "break": 2021,
+    }
+    attach_history(parts, series)
+    g = fiche["group"]
+    assert g["years"] == [2019, 2021, 2022] and g["values"] == [150_000, 160_000, 166_100]
+    assert g["break"] == 2021
+    # métier seul = groupe de l'année × part des offres de fin d'année (années communes)
+    assert fiche["history"] == {"years": [2021, 2022], "mid": [8_000, 10_000]}

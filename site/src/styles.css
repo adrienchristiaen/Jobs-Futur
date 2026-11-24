@@ -106,8 +106,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:24px;background:var(--acce
 .chart .now-t,.chart .end-t{fill:var(--ink)}
 .chart .dot{fill:var(--frame)}
 .chart .dot-end{fill:var(--accent)}
-.legend{margin:0;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
-.legend i{display:inline-block;width:18px;height:6px;margin-right:4px;vertical-align:middle}
 .l-hist{background:var(--frame)}.l-proj{background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 10px)}.l-band{height:12px!important;background:color-mix(in srgb,var(--accent) 25%,transparent)}
 details summary{cursor:pointer;font:600 16px var(--pix);min-height:32px}
 .kw{columns:2 14em;margin:8px 0 0;padding-left:18px;font-size:15px}
@@ -473,13 +471,27 @@ ul.chips li{padding:2px 8px;border:2px solid color-mix(in srgb,var(--frame) 35%,
 .group-figs p{margin:2px 0}
 @media (max-width:520px){.group-figs{grid-template-columns:96px 1fr}.group-figs>div{grid-column:1/-1}}
 #to-family{white-space:normal;text-align:left}
-.count-box{padding:10px 12px;margin:8px 0 14px;background:var(--panel);border:2px solid var(--frame)}
-.count-box h3.sub{margin-top:0}
-.count-box p{margin:4px 0}
-.market{padding:10px 12px;margin:8px 0 14px;background:var(--panel);border:2px solid color-mix(in srgb,var(--frame) 35%,transparent)}
-.market h3.sub{margin-top:0}
-.market-svg{width:100%;max-width:420px;height:auto;display:block}
-.market ul{margin:6px 0;padding-left:18px}
-.legend{font-size:.85em;margin:2px 0}
-.sw{display:inline-block;width:18px;height:0;border-top:3px solid var(--accent);vertical-align:middle;margin:0 4px 0 6px}
-.sw-seek{border-top:3px dashed currentColor}
+
+/* fiche métier : trois chiffres, un graphique */
+.keyfigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.keyfig{background:var(--panel);border:2px solid var(--frame);padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.keyfig b{font:700 26px/1.1 var(--pix)}
+.keyfig span{font-size:14px;color:var(--muted);line-height:1.3}
+.keyfig.k-up b{color:var(--up)}.keyfig.k-down b{color:var(--down)}.keyfig.k-uncertain b{color:var(--unc)}
+.layers-fig{margin:8px 0 12px;background:var(--panel);border:2px solid color-mix(in srgb,var(--frame) 35%,transparent);padding:8px}
+.layers{width:100%;height:auto;display:block;font:10px var(--text);fill:var(--muted)}
+.layers polyline,.layers line{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.layers .grid{stroke:var(--muted);stroke-opacity:.18}
+.layers .ly-famille{stroke:var(--muted);stroke-width:2;stroke-opacity:.55}
+.layers .ly-sous{stroke:var(--frame);stroke-width:2;stroke-opacity:.5}
+.layers .ly-groupe{stroke:var(--frame);stroke-width:2.5}
+.layers .ly-metier{stroke:var(--accent);stroke-width:3.5}
+.layers circle.ly-metier,.layers circle.ly-groupe{fill:var(--accent);stroke:none}
+.layers .proj,.layers .brk{stroke-dasharray:3 4}
+.layers-fig figcaption{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted);margin-top:4px}
+.lg i{display:inline-block;width:16px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.sw-famille{border-color:color-mix(in srgb,var(--muted) 55%,transparent)!important}.sw-sous{border-color:color-mix(in srgb,var(--frame) 50%,transparent)!important}
+.sw-groupe{border-color:var(--frame)!important}.sw-metier{border-color:var(--accent)!important;border-top-width:4px!important}
+details.about,details.method{margin:8px 0;border-top:2px solid color-mix(in srgb,var(--frame) 25%,transparent);padding-top:6px}
+details.about h4{margin:10px 0 2px;font:700 15px var(--pix)}
+details.method ul{margin:6px 0;padding-left:18px;font-size:14px;color:var(--muted)}

@@ -48,6 +48,11 @@ jobs:
 
       # Offres et demandeurs d'emploi par métier : retéléchargés seulement si France Travail a
       # publié une nouvelle mise à jour. Sans identifiants, on garde les données du dépôt.
+      # Effectifs par profession : chaque nouveau recensement est agrégé une seule fois, puis
+      # seuls les totaux (quelques Ko) sont gardés dans le dépôt.
+      - name: Nouveaux recensements
+        run: python -m futurmetiers.cli update-census-history
+
       - name: Marché du travail par métier (France Travail)
         env:
           FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}
@@ -64,7 +69,7 @@ jobs:
         run: |
           pytest -q
           python -m futurmetiers.cli check-site --previous /tmp/previous.json
-          cd site && npm test && node build.mjs
+          cd site && npm ci && npm test && node build.mjs
 
       - name: Enregistrer les données à jour
         run: |

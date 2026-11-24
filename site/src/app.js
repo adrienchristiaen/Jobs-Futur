@@ -1,4 +1,5 @@
 // Câblage de la page : état, rendu des sections, événements.
+import { loadSiteData } from './load.js'
 import { searchFamilies, searchTitles } from './search.js'
 import { fmtChange, fmtInt, fmtShare, verdict } from './format.js'
 import { chartSvg, signalSvg } from './chart.js'
@@ -6,7 +7,7 @@ import { exposureLevel, scenarioSummary } from './scenario.js'
 import { aiRange, essentialsHtml, fmtApprox, measuresHtml, outlook2030Html, wagesHtml, regionMapSvg, regionPanelHtml, agreementWord } from './extras.js'
 import { terrain } from './curve.js'
 import { subsHtml, professionHtml, professionFor } from './subs.js'
-import { metierHtml, groupFiguresHtml, countHtml, marketHtml } from './metier.js'
+import { metierHtml, keyFigures, layersHtml, methodHtml } from './metier.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
 import { segments, drawGuide } from './guide.js'
 import { CHAPTERS, chapterOpacity, chapterProgress, drawIntro, introFacts, irisAt, yearAt, NOW_TO } from './intro.js'
@@ -178,17 +179,16 @@ function render() {
 }
 function metierSheet(f) {
   const fiche = state.fiche
-  const group = SUB_BY_CODE.get(state.sub) || f
+  const sub = SUB_BY_CODE.get(state.sub)
   const prof = (f.professions || []).find((p) => p.slug === state.profession)
-  const t = DATA.meta.v6
-  const figures = prof
-    ? `<p class="group-note">Ce métier a un registre officiel : les chiffres ci-dessous sont les siens.</p>${professionHtml(prof, { target: state.horizon, esc, highlight: prof.slug, open: true, testNote: prof.tested && t ? 'La projection suit sa catégorie statistique (voir « Peut-on s\'y fier ? »).' : '' })}`
-    : countHtml(fiche, esc, DATA.meta.v7) + marketHtml(fiche.market, fiche.label, esc) + groupFiguresHtml({ label: fiche.label, group, groupLabel: group.label, target: state.horizon, ai: f.fragile?.length ? null : aiRange(f, verdict(f, state.horizon).year), aiFamily: f.label, esc })
+  const v = verdict(f, state.horizon)
+  const trend = v.kind === 'fragile' ? { kind: 'fragile' } : { kind: v.kind, year: v.year, change: v.central / v.now - 1, lo: v.lower / v.now - 1, hi: v.upper / v.now - 1 }
+  const figures = keyFigures({ fiche, prof, trend }, esc) + layersHtml({ fiche, prof, sub, family: f, to: v.year }, esc) + methodHtml(fiche, DATA.meta.v7, esc)
   $('sheet').removeAttribute('aria-busy')
   $('sheet').innerHTML = `
-    ${metierHtml(fiche, { code: state.rome, title: state.title, figures: horizonPicker() + figures, esc })}
-    <p><button type="button" class="ghost" id="to-family">Voir la catégorie statistique complète « ${esc(f.label)} » : graphique, scénarios, salaires, régions</button></p>
-    <span class="sheet-actions"><button type="button" class="ghost" id="copy-link">Copier le lien de cette fiche</button><button type="button" class="ghost" id="print-sheet">Imprimer</button></span>
+    ${metierHtml(fiche, { code: state.rome, title: state.title, figures, esc })}
+    <p><button type="button" class="ghost" id="to-family">Voir sa famille « ${esc(f.label)} »</button></p>
+    <span class="sheet-actions"><button type="button" class="ghost" id="copy-link">Copier le lien</button><button type="button" class="ghost" id="print-sheet">Imprimer</button></span>
     <span class="copied" id="copied" role="status"></span>`
 }
 

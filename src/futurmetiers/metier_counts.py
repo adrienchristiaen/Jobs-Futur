@@ -132,7 +132,7 @@ def calibration_report(
                 "label": p["label"],
                 "rome": code,
                 "group": g["code"],
-                "registry": _near(counts, CENSUS_YEAR),
+                "registry": _near(counts, (g.get("years") or [CENSUS_YEAR])[-1]),
                 "offers_mid": (fiche.get("estimate") or {}).get("mid"),
                 "share": (fiche.get("estimate") or {}).get("share"),
                 "seekers_mid": alt and alt["mid"],
@@ -208,3 +208,61 @@ def latest_counts(hist: Mapping[str, Any], query: str, nomenclature: str) -> dic
         + str(hist.get("datMaj", ""))[:10],
         "counts": {c: s[last] for c, s in series.items() if last in s},
     }
+
+
+def group_series(
+    years: Mapping[int, Mapping[str, Any]],
+    to2020: Mapping[str, Mapping[str, float]],
+    pcs_fap: Iterable[tuple[str, str, float]],
+) -> dict[str, Any]:
+    """Effectif de chaque groupe fin (FAP 341), recensement par recensement. Les années codées en
+    PCS 2003 passent d'abord en PCS 2020 (matrice Insee), d'où une rupture à l'année `break`."""
+    rows = list(pcs_fap)
+    series: dict[str, dict[int, float]] = defaultdict(dict)
+    first_new = None
+    for year in sorted(years):
+        y = years[year]
+        counts: Mapping[str, float] = y["counts"]
+        if y["nomenclature"] == "PCS2003":
+            bridged: dict[str, float] = defaultdict(float)
+            for code, n in counts.items():
+                for new, share in to2020.get(code.lower(), {}).items():
+                    bridged[new] += n * share
+            counts = bridged
+        elif first_new is None:
+            first_new = year
+        for fap, n in fap341_estimates(counts, rows).items():
+            series[fap][year] = round(n, 1)
+    return {"series": dict(series), "break": first_new}
+
+
+def attach_history(
+    parts: Mapping[str, Mapping[str, dict[str, Any]]], groups: Mapping[str, Any]
+) -> None:
+    """Ajoute à chaque fiche la courbe de son groupe fin et, les années où l'on a à la fois le
+    recensement et les offres, l'estimation du métier seul (groupe × part des offres)."""
+    series = groups["series"]
+    for fiches in parts.values():
+        for fiche in fiches.values():
+            g = fiche.get("group")
+            if not g or g["code"] not in series:
+                continue
+            s = series[g["code"]]
+            years = sorted(s)
+            g.update(
+                {"years": years, "values": [round(s[y]) for y in years], "break": groups["break"]}
+            )
+            m = fiche.get("market")
+            if not m:
+                continue
+            share = {
+                int(p[:4]): v
+                for p, v in zip(m["periods"], m["share"], strict=True)
+                if p.endswith("T4") and v
+            }
+            common = [y for y in years if y in share]
+            if common:
+                fiche["history"] = {
+                    "years": common,
+                    "mid": [round(s[y] * share[y], -2) for y in common],
+                }
