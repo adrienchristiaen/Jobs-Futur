@@ -19,6 +19,11 @@ def test_zone_archives_prefer_text_over_dbase() -> None:
         "rp2013_indregza_txt.zip",
         "rp2013_indregzb_txt.zip",
     ]
+    mid = (
+        '<a href="/fr/statistiques/fichier/5395740/RP2018_indregza_dbf.zip">'
+        '<a href="/fr/statistiques/fichier/5395740/RP2018_indregza_csv.zip">'
+    )
+    assert [u.rsplit("/", 1)[1] for u in zone_links(mid, 5395740)] == ["RP2018_indregza_csv.zip"]
     recent = '<a href="/fr/statistiques/fichier/9004831/RP2023_indregza.zip">'
     assert zone_links(recent, 9004831)[0].endswith("RP2023_indregza.zip")
 
@@ -61,3 +66,28 @@ def test_a_failing_year_does_not_stop_the_others(tmp_path: Path, monkeypatch) ->
     monkeypatch.setattr(ch, "year_counts", counts)
     assert ch.update(tmp_path) == [2016]
     assert not (tmp_path / "2015.json").exists()
+
+
+def test_discovery_tries_other_wordings_until_the_year_is_found() -> None:
+    import json
+
+    from futurmetiers.census_history import discover
+
+    asked: list[str] = []
+
+    def fetch(url: str, data: bytes | None = None) -> bytes:
+        if data is None:  # page produit
+            return b'<a href="/fr/statistiques/fichier/77/RP2018_indregza.zip">'
+        q = json.loads(data)["q"]
+        asked.append(q)
+        hit = "recensement 2018" in q
+        doc = {
+            "titre": "Individus localisés à la région en 2018",
+            "id": 77,
+            "sousTitre": "Recensement de la population - Fichiers détail",
+        }
+        return json.dumps({"documents": [doc] if hit else []}).encode()
+
+    found = discover(fetch, first=2018, last=2018)
+    assert list(found) == [2018]
+    assert len(asked) >= 2

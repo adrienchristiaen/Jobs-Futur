@@ -36,22 +36,34 @@ def zone_links(page: str, product: int) -> list[str]:
     links = set(re.findall(rf"/fr/statistiques/fichier/{product}/[^\"'\s<>]+\.zip", page))
     zones: dict[str, str] = {}
     for link in sorted(links):
-        m = re.search(r"(?i)indregz([a-z])(_txt|_dbase)?\.zip$", link)
-        if m and m.group(2) != "_dbase":
+        m = re.search(r"(?i)indregz([a-z])(_[a-z]+)?\.zip$", link)
+        if m and (m.group(2) or "").lower() not in ("_dbase", "_dbf"):
             zones[m.group(1).lower()] = INSEE + link
     return [zones[z] for z in sorted(zones)]
 
 
-def discover(fetch: Fetch = http_get, last: int | None = None) -> dict[int, list[str]]:
+QUERIES = (  # le moteur de l'Insee classe différemment selon la formulation
+    "Individus localisés à la région en {y}",
+    "Individus localisés à la région en {y} fichier détail recensement",
+    "recensement {y} individus région fichier détail",
+)
+
+
+def discover(
+    fetch: Fetch = http_get, first: int = FIRST_YEAR, last: int | None = None
+) -> dict[int, list[str]]:
     import datetime as dt
 
     last = last or dt.date.today().year
     products: dict[int, int] = {}
-    for year in range(FIRST_YEAR, last + 1):
-        for doc in insee_search(f"Individus localisés à la région en {year}", fetch):
-            found = edition_year(doc)
-            if found and "ichier" in str(doc.get("sousTitre") or ""):
-                products.setdefault(found, int(str(doc["id"])))
+    for year in range(first, last + 1):
+        for query in QUERIES:
+            for doc in insee_search(query.format(y=year), fetch):
+                found = edition_year(doc)
+                if found and "ichier" in str(doc.get("sousTitre") or ""):
+                    products.setdefault(found, int(str(doc["id"])))
+            if year in products:
+                break
     out = {}
     for year, product in sorted(products.items()):
         page = fetch(f"{INSEE}/fr/statistiques/{product}").decode("utf-8", "replace")

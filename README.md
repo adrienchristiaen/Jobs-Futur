@@ -1,4 +1,22 @@
-# futur-metiers — moteur de backtest
+# futur-metiers
+
+Site « Futurs des métiers » : pour un métier précis, combien de personnes l'exercent, comment
+son marché du travail évolue, et ce que disent des projections testées sur le passé.
+
+## Zéro maintenance
+
+Chaque lundi, `.github/workflows/mise-a-jour.yml` :
+1. cherche les nouvelles éditions de chaque source (catalogues Insee, data.gouv, API France
+   Travail) et ne télécharge que ce qui a changé ;
+2. recalcule tout, lance les tests et les garde-fous (`check-site`) ;
+3. publie sur GitHub Pages. En cas d'échec, le site en ligne ne change pas et un ticket
+   s'ouvre ; il se ferme seul au prochain succès.
+
+Données gardées dans le dépôt : seulement des agrégats légers (`data/cache/`), jamais les
+fichiers bruts. Secrets facultatifs : `FT_CLIENT_ID`, `FT_CLIENT_SECRET` (francetravail.io).
+Seul point manuel : les registres DREES (sites fermés aux robots), une fois par an.
+
+## Moteur de backtest
 
 Socle du site « futur des métiers ». Avant de dessiner la moindre courbe de futur, ce
 moteur répond à une seule question : **notre méthode aurait-elle bien prédit 2000–2020 ?**
