@@ -60,3 +60,42 @@ def test_split_by_domain_keeps_only_indexed_fiches_with_their_subfamily() -> Non
     assert set(parts) == {"M", "A"}
     assert parts["M"]["M1811"]["sub"] == "M2X93"
     assert parts["M"]["M1811"]["titles"] == ["Data engineer", "Big data engineer"]
+
+
+def test_fiche_gets_its_finest_statistical_group_and_estimate() -> None:
+    from futurmetiers.adapters.rome_fiches import split_by_domain
+
+    fiches = {"E1205": {"label": "Réalisation de contenus multimédias"}}
+    titles = [["UX designer", "U1X82", "E1205"]]
+    fine = [["UX designer", "U1X82c", "E1205"]]
+    parts = split_by_domain(
+        fiches,
+        titles,
+        fine,
+        {"U1X82c": 61_234.0},
+        {"U1X82c": "Concepteur et réalisateur multimédia"},
+    )
+    g = parts["E"]["E1205"]["group"]
+    assert g == {
+        "code": "U1X82c",
+        "label": "Concepteur et réalisateur multimédia",
+        "people": 61_200,
+    }
+
+
+def test_job_alone_is_estimated_from_its_share_of_group_offers() -> None:
+    from futurmetiers.adapters.rome_fiches import split_by_domain
+
+    fiches = {"M1811": {"label": "Data engineer"}, "M1801": {"label": "Admin SI"}}
+    titles = [["Data engineer", "M2X93", "M1811"], ["Admin", "M2X93", "M1801"]]
+    fine = [["Data engineer", "M2X93", "M1811"], ["Admin", "M2X93", "M1801"]]
+    parts = split_by_domain(
+        fiches,
+        titles,
+        fine,
+        {"M2X93": 100_000.0},
+        {"M2X93": "Experts SI"},
+        offers={"date": "2026-11", "counts": {"M1811": 200, "M1801": 800}},
+    )
+    e = parts["M"]["M1811"]["estimate"]
+    assert (e["mid"], e["share"], e["group_offers"], e["date"]) == (20_000, 0.2, 1_000, "2026-11")

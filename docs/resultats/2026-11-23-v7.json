@@ -1,0 +1,207 @@
+{
+ "cases": [
+  {
+   "slug": "avocats",
+   "label": "Avocats",
+   "rome": "K1915",
+   "group": "L5X91",
+   "registry": 72521.0,
+   "offers_mid": 26400.0,
+   "share": 0.147,
+   "seekers_mid": 9800.0
+  },
+  {
+   "slug": "aides-soignants",
+   "label": "Aides-soignants et aides-soignantes",
+   "rome": "J1501",
+   "group": "V0X60c",
+   "registry": 423536.0,
+   "offers_mid": 473200.0,
+   "share": 1.0,
+   "seekers_mid": 473200.0
+  },
+  {
+   "slug": "kinesitherapeutes",
+   "label": "Masseurs-kinésithérapeutes",
+   "rome": "J1404",
+   "group": "V3X80c",
+   "registry": 97241.0,
+   "offers_mid": 99700.0,
+   "share": 0.999,
+   "seekers_mid": 97000.0
+  },
+  {
+   "slug": "orthophonistes",
+   "label": "Orthophonistes",
+   "rome": "J1406",
+   "group": "V3X80d",
+   "registry": 24208.0,
+   "offers_mid": 24500.0,
+   "share": 0.748,
+   "seekers_mid": 19100.0
+  },
+  {
+   "slug": "ergotherapeutes",
+   "label": "Ergothérapeutes",
+   "rome": "J1403",
+   "group": "V3X80b",
+   "registry": 14214.0,
+   "offers_mid": 14400.0,
+   "share": 0.912,
+   "seekers_mid": 11500.0
+  },
+  {
+   "slug": "dieteticiens",
+   "label": "Diététiciens",
+   "rome": "J1402",
+   "group": "V3X80a",
+   "registry": 15495.0,
+   "offers_mid": 14000.0,
+   "share": 1.0,
+   "seekers_mid": 14000.0
+  },
+  {
+   "slug": "orthoptistes",
+   "label": "Orthoptistes",
+   "rome": "J1407",
+   "group": "V3X80d",
+   "registry": 5724.0,
+   "offers_mid": 8300.0,
+   "share": 0.252,
+   "seekers_mid": 13700.0
+  },
+  {
+   "slug": "manipulateurs-radio",
+   "label": "Manipulateurs en radiologie (ERM)",
+   "rome": "J1306",
+   "group": "V3X70b",
+   "registry": 31298.0,
+   "offers_mid": 26300.0,
+   "share": 1.0,
+   "seekers_mid": 26300.0
+  },
+  {
+   "slug": "opticiens",
+   "label": "Opticiens-lunetiers",
+   "rome": "J1405",
+   "group": "V3X71b",
+   "registry": 40755.0,
+   "offers_mid": 44400.0,
+   "share": 1.0,
+   "seekers_mid": 44400.0
+  },
+  {
+   "slug": "audioprothesistes",
+   "label": "Audioprothésistes",
+   "rome": "J1401",
+   "group": "V3X71a",
+   "registry": 4121.0,
+   "offers_mid": 4200.0,
+   "share": 0.632,
+   "seekers_mid": 3400.0
+  },
+  {
+   "slug": "dentistes",
+   "label": "Chirurgiens-dentistes",
+   "rome": "J1103",
+   "group": "V2X91",
+   "registry": 44154.0,
+   "offers_mid": 45000.0,
+   "share": 0.971,
+   "seekers_mid": 41900.0
+  },
+  {
+   "slug": "pharmaciens",
+   "label": "Pharmaciens",
+   "rome": "J1202",
+   "group": "V2X93a",
+   "registry": 73574.0,
+   "offers_mid": 80200.0,
+   "share": 1.0,
+   "seekers_mid": 80200.0
+  },
+  {
+   "slug": "sages-femmes",
+   "label": "Sages-femmes",
+   "rome": "J1104",
+   "group": "V1X80d",
+   "registry": 23764.0,
+   "offers_mid": 26700.0,
+   "share": 1.0,
+   "seekers_mid": 26700.0
+  },
+  {
+   "slug": "pedicures-podologues",
+   "label": "Pédicures-podologues",
+   "rome": "J1409",
+   "group": "V3X80g",
+   "registry": 13897.0,
+   "offers_mid": 11000.0,
+   "share": 1.0,
+   "seekers_mid": 11000.0
+  },
+  {
+   "slug": "notaires",
+   "label": "Notaires",
+   "rome": "K1901",
+   "group": "P3X90a",
+   "registry": 16831.0,
+   "offers_mid": 18900.0,
+   "share": 0.596,
+   "seekers_mid": 22300.0
+  },
+  {
+   "slug": "huissiers",
+   "label": "Huissiers de justice (commissaires de justice depuis 2022)",
+   "rome": "K1905",
+   "group": "P3X90a",
+   "registry": 3368.0,
+   "offers_mid": 1400.0,
+   "share": 0.044,
+   "seekers_mid": 2000.0
+  },
+  {
+   "slug": "architectes",
+   "label": "Architectes (inscrits à l'Ordre)",
+   "rome": "F1101",
+   "group": "B7X90",
+   "registry": 29512.0,
+   "offers_mid": 57800.0,
+   "share": 0.736,
+   "seekers_mid": 61200.0
+  },
+  {
+   "slug": "veterinaires",
+   "label": "Vétérinaires (inscrits à l'Ordre)",
+   "rome": "A1504",
+   "group": "V2X92",
+   "registry": 20197.0,
+   "offers_mid": 21800.0,
+   "share": 0.989,
+   "seekers_mid": 19500.0
+  }
+ ],
+ "offers": {
+  "n": 18,
+  "inside": 16,
+  "coverage": 0.889,
+  "factor_70": 1.19
+ },
+ "seekers": {
+  "n": 18,
+  "inside": 15,
+  "coverage": 0.833,
+  "factor_70": 1.27
+ },
+ "offers_shared": {
+  "n": 7,
+  "inside": 5,
+  "coverage": 0.714,
+  "factor_70": 1.96
+ },
+ "date": "2026T2",
+ "worst": {
+  "label": "Avocats",
+  "ratio": 0.36
+ }
+}

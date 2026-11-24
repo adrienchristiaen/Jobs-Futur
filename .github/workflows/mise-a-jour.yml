@@ -46,6 +46,14 @@ jobs:
       - name: Chercher les nouvelles éditions des sources
         run: python -m futurmetiers.cli fetch-data
 
+      # Offres et demandeurs d'emploi par métier : retéléchargés seulement si France Travail a
+      # publié une nouvelle mise à jour. Sans identifiants, on garde les données du dépôt.
+      - name: Marché du travail par métier (France Travail)
+        env:
+          FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}
+          FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
+        run: python -m futurmetiers.cli fetch-ft-history
+
       - name: Garder la version en ligne pour comparaison
         run: cp site/data/site-data.json /tmp/previous.json
 
@@ -62,7 +70,7 @@ jobs:
         run: |
           git config user.name "mise-a-jour-auto"
           git config user.email "mise-a-jour-auto@users.noreply.github.com"
-          git add data/sources.lock.json site/data
+          git add data/sources.lock.json data/cache site/data
           git diff --cached --quiet || git commit -m "Données mises à jour automatiquement"
           git push
 

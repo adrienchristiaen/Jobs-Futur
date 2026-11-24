@@ -129,10 +129,17 @@ def _parser() -> argparse.ArgumentParser:
     up.add_argument("--data", type=Path, required=True, help="site-data.json existant")
     up.add_argument("--indeed", type=Path, required=True)
     up.add_argument("--indeed-map", type=Path, required=True)
+    cv7 = sub.add_parser("calibrate-v7", help="tester l'estimation métier sur les registres")
+    cv7.add_argument("--out", type=Path, default=Path("docs/resultats/2026-11-23-v7.json"))
+    fh = sub.add_parser("fetch-ft-history", help="historique trimestriel par métier (clé requise)")
+    fh.add_argument("--out", type=Path, default=HISTORY_FILE)
     old = sub.add_parser("convert-dares-fap2009", help="convertir les séries FAP 2009 d'époque")
     old.add_argument("--xls", type=Path, required=True)
     old.add_argument("--out", type=Path, required=True)
     return parser
+
+
+REGISTRY_FILE = Path("data/professions/registre.json")
 
 
 def _write_records(records: list[tuple[str, int, float]], out: Path, label: str) -> int:
@@ -157,6 +164,50 @@ def rome_file(folder: Path, kind: str) -> Path:
     if not found:
         raise FileNotFoundError(f"ROME : aucun fichier {kind} dans {folder}")
     return found[-1]
+
+
+HISTORY_FILE = Path("data/cache/ft_marche_historique.json")
+
+
+def _market_inputs() -> tuple[Any, Any, Any]:
+    """Offres et demandeurs d'emploi par métier (historique de l'API Marché du travail)."""
+    hist = _load(HISTORY_FILE)
+    if not hist:
+        return None, None, None
+    from futurmetiers.metier_counts import latest_counts
+
+    return (
+        latest_counts(hist, "offers", "TOFF-CUMUL12MOIS"),
+        latest_counts(hist, "seekers", "ABC"),
+        hist,
+    )
+
+
+def _load(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def _fine_group_estimates(args: argparse.Namespace) -> tuple[dict[str, float], dict[str, str]]:
+    """Effectifs des 341 familles fines (recensement 2022 × table Dares), mis en cache."""
+    from futurmetiers.metier_counts import fap341_estimates, read_pcs_fap341
+
+    labels: dict[str, str] = {}
+    with args.rome_fap.open(encoding="cp1252", newline="") as handle:
+        for r in csv.DictReader(handle, delimiter=";"):
+            if r["FAP341"].strip():
+                labels[r["FAP341"].strip()] = r["Intitule_FAP341"].strip()
+    if not (args.census and args.dares_pcs):
+        return {}, labels
+    cache = args.census / "prof_counts_2022.json"
+    if cache.exists():
+        counts = json.loads(cache.read_text(encoding="utf-8"))
+    else:
+        from futurmetiers.adapters.census import read_census
+        from futurmetiers.scenario_build import census_files
+
+        counts, _ = read_census(census_files(args.census))
+        cache.write_text(json.dumps(counts), encoding="utf-8")
+    return fap341_estimates(counts, read_pcs_fap341(args.dares_pcs)), labels
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -226,13 +277,42 @@ def main(argv: Sequence[str] | None = None) -> int:
 
                 folder = args.titles_out.parent / "metiers"
                 folder.mkdir(exist_ok=True)
-                parts = split_by_domain(build_fiches(full), titles)
+                fine_titles = build_title_index(
+                    rome_file(args.rome_dir, "referentiel_appellation"), args.rome_fap, digits=6
+                )
+                estimates, labels = _fine_group_estimates(args)
+                offers, seekers, hist = _market_inputs()
+                parts = split_by_domain(
+                    build_fiches(full), titles, fine_titles, estimates, labels, offers
+                )
+                if hist:
+                    from futurmetiers.metier_counts import market_series
+
+                    group_of = {
+                        c: f["group"]["code"]
+                        for domain in parts.values()
+                        for c, f in domain.items()
+                        if "group" in f
+                    }
+                    market = market_series(hist["codes"], group_of)
+                    for domain in parts.values():
+                        for c, f in domain.items():
+                            if c in market:
+                                f["market"] = market[c]
                 for letter, fiches in parts.items():
                     (folder / f"{letter}.json").write_text(
                         json.dumps(fiches, ensure_ascii=False, separators=(",", ":")),
                         encoding="utf-8",
                     )
                 print(f"{sum(map(len, parts.values()))} fiches métiers dans {folder}")
+                if offers and seekers:
+                    from futurmetiers.metier_counts import calibration_report
+
+                    cal = calibration_report(folder, REGISTRY_FILE, seekers)
+                    site = json.loads(args.out.read_text(encoding="utf-8"))
+                    site["meta"]["v7"] = {k: v for k, v in cal.items() if k != "cases"}
+                    site["meta"]["v7"]["source"] = offers.get("source", "")
+                    args.out.write_text(json.dumps(site, ensure_ascii=False), encoding="utf-8")
         print(f"{len(data['families'])} métiers exportés dans {args.out}")  # type: ignore[arg-type]
         return 0
     if args.command == "fetch-data":
@@ -259,6 +339,34 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"Problème : {p}", file=sys.stderr)
         print("Données saines." if not problems else f"{len(problems)} problème(s).")
         return 1 if problems else 0
+    if args.command == "calibrate-v7":
+        from futurmetiers.metier_counts import calibration_report
+
+        cal = calibration_report(Path("site/data/metiers"), REGISTRY_FILE, _market_inputs()[1])
+        args.out.write_text(json.dumps(cal, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(json.dumps({k: v for k, v in cal.items() if k != "cases"}, ensure_ascii=False))
+        return 0
+    if args.command == "fetch-ft-history":
+        import os
+
+        from futurmetiers.adapters.ft_marche import fetch_history, latest_release, needs_refresh
+        from futurmetiers.adapters.rome_fiches import build_fiches
+
+        cid, secret = os.environ.get("FT_CLIENT_ID"), os.environ.get("FT_CLIENT_SECRET")
+        if not (cid and secret):
+            print("Marché du travail : pas d'identifiants, on garde les données existantes.")
+            return 0
+        stored = _load(args.out)
+        latest = latest_release(cid, secret)
+        if not needs_refresh(stored and stored.get("datMaj"), latest):
+            print(f"Marché du travail : déjà à jour ({latest[:10]}).")
+            return 0
+        partial = args.out.with_suffix(".partial.json")
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        hist = fetch_history(sorted(build_fiches(Path("data/raw/rome_full"))), cid, secret, partial)
+        partial.replace(args.out)
+        print(f"Marché du travail : {len(hist['codes'])} métiers, mise à jour {latest[:10]}.")
+        return 0
     if args.command == "update-postings":
         from futurmetiers.postings_build import attach_postings
 

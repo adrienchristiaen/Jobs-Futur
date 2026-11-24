@@ -1,0 +1,134 @@
+import pytest
+
+from futurmetiers.metier_counts import fap341_estimates
+
+
+def test_census_professions_are_spread_over_fine_groups_by_dares_probabilities() -> None:
+    counts = {"38G2": 300_000.0, "46E2": 100_000.0}
+    rows = [
+        ("38G2", "M2X90", 1.0),
+        ("46E2", "U1X82c", 0.6),
+        ("46E2", "U1X82a", 0.4),
+    ]
+    est = fap341_estimates(counts, rows)
+    assert est["M2X90"] == pytest.approx(300_000)
+    assert est["U1X82c"] == pytest.approx(60_000)
+    assert est["U1X82a"] == pytest.approx(40_000)
+
+
+def test_job_estimate_is_its_share_of_the_group_offers_with_a_factor_two_margin() -> None:
+    from futurmetiers.metier_counts import offer_estimate
+
+    e = offer_estimate(166_100, offers=2_000, group_offers=20_000)
+    assert e == {
+        "low": 8_300,
+        "mid": 16_600,
+        "high": 33_200,
+        "share": 0.1,
+        "offers": 2_000,
+        "group_offers": 20_000,
+    }
+
+
+def test_high_bound_never_exceeds_the_group() -> None:
+    from futurmetiers.metier_counts import offer_estimate
+
+    e = offer_estimate(10_000, offers=900, group_offers=1_000)
+    assert e is not None and e["high"] == 10_000
+
+
+def test_too_few_offers_gives_no_estimate() -> None:
+    from futurmetiers.metier_counts import offer_estimate
+
+    assert offer_estimate(10_000, offers=0, group_offers=500) is None
+    assert offer_estimate(10_000, offers=5, group_offers=20) is None
+
+
+def test_calibration_reports_coverage_and_the_factor_needed_for_70_percent() -> None:
+    from futurmetiers.metier_counts import calibrate
+
+    # ratios: 1.0, 1.5, 3.0, 4.0 -> 2 sur 4 dans ×/÷2 ; 70 % demande le 3e ratio (3.0)
+    cases = [(100, 100), (150, 100), (100, 300), (400, 100)]
+    assert calibrate(cases, factor=2.0) == {"n": 4, "inside": 2, "coverage": 0.5, "factor_70": 3.0}
+
+
+def test_calibration_report_compares_registry_to_estimates(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    import json
+
+    from futurmetiers.metier_counts import calibration_report
+
+    fiches = {
+        "K1915": {
+            "group": {"code": "L5X91", "people": 100_000},
+            "estimate": {"mid": 30_000, "share": 0.4},
+        },
+        "K1901": {
+            "group": {"code": "P3X90a", "people": 30_000},
+            "estimate": {"mid": 15_000, "share": 0.5},
+        },
+    }
+    (tmp_path / "K.json").write_text(json.dumps(fiches))
+    reg = {
+        "professions": [
+            {
+                "slug": "avocats",
+                "label": "Avocats",
+                "counts_jan1": {"2021": 70_000, "2022": 72_000},
+            },
+            {"slug": "notaires", "label": "Notaires", "counts_jan1": {"2022": 16_000}},
+        ]
+    }
+    (tmp_path / "r.json").write_text(json.dumps(reg))
+    seekers = {"date": "2026T1", "counts": {"K1915": 10, "K1901": 10}}
+    out = calibration_report(tmp_path, tmp_path / "r.json", seekers)
+    assert (
+        out["offers"]["n"] == 2 and out["offers"]["inside"] == 1
+    )  # 72k/30k=2.4 dehors ; 16k/15k dedans
+    assert [c["registry"] for c in out["cases"]] == [72_000, 16_000]
+    assert out["offers_shared"]["n"] == 2
+    assert out["worst"] == {"label": "Avocats", "ratio": 0.42}
+
+
+def _h(toff12: dict[str, int], abc: dict[str, int]) -> dict:  # type: ignore[type-arg]
+    return {"offers": {"TOFF-CUMUL12MOIS": toff12}, "seekers": {"ABC": abc}}
+
+
+def test_market_series_takes_year_end_points_and_latest_quarter() -> None:
+    from futurmetiers.metier_counts import market_series
+
+    hist = {
+        "M1811": _h(
+            {"2021T4": 5320, "2022T4": 5750, "2023T2": 6480},
+            {"2021T4": 470, "2022T4": 510, "2023T2": 610},
+        ),
+        "M1805": _h({"2021T4": 30000, "2022T4": 40000, "2023T2": 45000}, {}),
+    }
+    out = market_series(hist, {"M1811": "M2X93", "M1805": "M2X93"})
+    m = out["M1811"]
+    assert m["periods"] == ["2021T4", "2022T4", "2023T2"]
+    assert m["offers"] == [5320, 5750, 6480]
+    assert m["seekers"] == [470, 510, 610]
+    assert m["share"] == [0.151, 0.126, 0.126]
+
+
+def test_market_series_skips_codes_without_offers() -> None:
+    from futurmetiers.metier_counts import market_series
+
+    assert market_series({"X": _h({}, {})}, {"X": "G"}) == {}
+
+
+def test_latest_counts_from_history() -> None:
+    from futurmetiers.metier_counts import latest_counts
+
+    hist = {
+        "datMaj": "2026-09-23",
+        "codes": {
+            "M1811": _h({"2026T1": 10240, "2026T2": 9840}, {"2026T2": 2090}),
+            "M1805": _h({"2026T2": 50000}, {}),
+        },
+    }
+    assert latest_counts(hist, "offers", "TOFF-CUMUL12MOIS") == {
+        "date": "2026T2",
+        "source": "France Travail, API Marché du travail, mise à jour du 2026-09-23",
+        "counts": {"M1811": 9840, "M1805": 50000},
+    }

@@ -473,3 +473,13 @@ ul.chips li{padding:2px 8px;border:2px solid color-mix(in srgb,var(--frame) 35%,
 .group-figs p{margin:2px 0}
 @media (max-width:520px){.group-figs{grid-template-columns:96px 1fr}.group-figs>div{grid-column:1/-1}}
 #to-family{white-space:normal;text-align:left}
+.count-box{padding:10px 12px;margin:8px 0 14px;background:var(--panel);border:2px solid var(--frame)}
+.count-box h3.sub{margin-top:0}
+.count-box p{margin:4px 0}
+.market{padding:10px 12px;margin:8px 0 14px;background:var(--panel);border:2px solid color-mix(in srgb,var(--frame) 35%,transparent)}
+.market h3.sub{margin-top:0}
+.market-svg{width:100%;max-width:420px;height:auto;display:block}
+.market ul{margin:6px 0;padding-left:18px}
+.legend{font-size:.85em;margin:2px 0}
+.sw{display:inline-block;width:18px;height:0;border-top:3px solid var(--accent);vertical-align:middle;margin:0 4px 0 6px}
+.sw-seek{border-top:3px dashed currentColor}

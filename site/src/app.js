@@ -6,7 +6,7 @@ import { exposureLevel, scenarioSummary } from './scenario.js'
 import { aiRange, essentialsHtml, fmtApprox, measuresHtml, outlook2030Html, wagesHtml, regionMapSvg, regionPanelHtml, agreementWord } from './extras.js'
 import { terrain } from './curve.js'
 import { subsHtml, professionHtml, professionFor } from './subs.js'
-import { metierHtml, groupFiguresHtml } from './metier.js'
+import { metierHtml, groupFiguresHtml, countHtml, marketHtml } from './metier.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
 import { segments, drawGuide } from './guide.js'
 import { CHAPTERS, chapterOpacity, chapterProgress, drawIntro, introFacts, irisAt, yearAt, NOW_TO } from './intro.js'
@@ -183,7 +183,7 @@ function metierSheet(f) {
   const t = DATA.meta.v6
   const figures = prof
     ? `<p class="group-note">Ce métier a un registre officiel : les chiffres ci-dessous sont les siens.</p>${professionHtml(prof, { target: state.horizon, esc, highlight: prof.slug, open: true, testNote: prof.tested && t ? 'La projection suit sa catégorie statistique (voir « Peut-on s\'y fier ? »).' : '' })}`
-    : groupFiguresHtml({ label: fiche.label, group, groupLabel: group.label, target: state.horizon, ai: f.fragile?.length ? null : aiRange(f, verdict(f, state.horizon).year), aiFamily: f.label, esc })
+    : countHtml(fiche, esc, DATA.meta.v7) + marketHtml(fiche.market, fiche.label, esc) + groupFiguresHtml({ label: fiche.label, group, groupLabel: group.label, target: state.horizon, ai: f.fragile?.length ? null : aiRange(f, verdict(f, state.horizon).year), aiFamily: f.label, esc })
   $('sheet').removeAttribute('aria-busy')
   $('sheet').innerHTML = `
     ${metierHtml(fiche, { code: state.rome, title: state.title, figures: horizonPicker() + figures, esc })}

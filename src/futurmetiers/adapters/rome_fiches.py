@@ -9,6 +9,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from futurmetiers.metier_counts import offer_estimate
+
 MAX_ITEMS = 8
 
 
@@ -57,22 +59,51 @@ def build_fiches(folder: Path) -> dict[str, dict[str, Any]]:
     return out
 
 
+def _most_common(items: list[str]) -> str:
+    return max(set(items), key=items.count)
+
+
 def split_by_domain(
-    fiches: dict[str, dict[str, Any]], titles: list[list[str]]
+    fiches: dict[str, dict[str, Any]],
+    titles: list[list[str]],
+    fine_titles: list[list[str]] | None = None,
+    estimates: dict[str, float] | None = None,
+    labels: dict[str, str] | None = None,
+    offers: dict[str, Any] | None = None,
 ) -> dict[str, dict[str, dict[str, Any]]]:
     """Fiches citées par l'index de recherche, rangées par grand domaine du ROME (1re lettre),
-    avec leur sous-famille statistique (la plus fréquente parmi leurs intitulés)."""
+    avec leur sous-famille statistique (la plus fréquente parmi leurs intitulés) et, si fourni,
+    leur groupe le plus fin (FAP 341) avec son effectif estimé (arrondi à la centaine)."""
     subs: dict[str, list[str]] = defaultdict(list)
     names: dict[str, list[str]] = defaultdict(list)
+    fine: dict[str, list[str]] = defaultdict(list)
     for label, fap, code in titles:
         subs[code].append(fap)
         names[code].append(label)
+    for _, fap, code in fine_titles or []:
+        fine[code].append(fap)
+    group_of = {code: _most_common(faps) for code, faps in fine.items()}
+    counts: dict[str, int] = (offers or {}).get("counts", {})
+    group_offers: dict[str, int] = defaultdict(int)
+    for code, n in counts.items():
+        if code in group_of:
+            group_offers[group_of[code]] += n
     out: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
     for code, faps in subs.items():
         if code in fiches:
             out[code[0]][code] = {
                 **fiches[code],
-                "sub": max(set(faps), key=faps.count),
+                "sub": _most_common(faps),
                 "titles": names[code],
             }
+            group = group_of.get(code)
+            if group and estimates and group in estimates:
+                out[code[0]][code]["group"] = {
+                    "code": group,
+                    "label": (labels or {}).get(group, group),
+                    "people": round(estimates[group], -2),
+                }
+                est = offer_estimate(estimates[group], counts.get(code, 0), group_offers[group])
+                if est:
+                    out[code[0]][code]["estimate"] = {**est, "date": (offers or {}).get("date", "")}
     return dict(out)

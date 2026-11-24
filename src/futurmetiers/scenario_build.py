@@ -227,7 +227,10 @@ def build_scenarios(
                 [
                     y,
                     round(
-                        v * math.exp(diffusion_effect(AI_PACE, HISTORICAL_SLOPE, z_ai[c], y, last))
+                        v
+                        * math.exp(
+                            diffusion_effect(AI_PACE, HISTORICAL_SLOPE, z_ai[c], int(y), last)
+                        )
                     ),
                 ]
                 for y, v, *_ in path
