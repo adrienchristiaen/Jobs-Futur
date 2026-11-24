@@ -32,12 +32,15 @@ from futurmetiers.domain.scenarios import (
     OECD_ANNUAL_GAP,
     beta_from_reference,
     crisis_deviation,
+    mass_unemployment_rate,
     normal_deviation_band,
     quartile_gap,
 )
 from futurmetiers.domain.tech import standardize
 
 AI_SPEEDS = {"ia-passe": 1, "ia-2x": 2, "ia-rupture": 4}
+MASS_DROP, MASS_YEARS, MASS_START = 0.10, 5, 2026
+SHOWN = ["ia-rythme", "crise-2008", "ia-chomage"]  # quatre scénarios avec la tendance (v8)
 # Vague informatique en France, 1983-2013 : pente de la croissance annuelle des parts sur
 # l'indice de tâches routinières centré-réduit (docs/resultats/2026-11-21-v4-vague-informatique.md).
 HISTORICAL_SLOPE = -0.0097
@@ -93,6 +96,15 @@ DEFINITIONS = [
         "IA : rupture",
         "Quatre fois le rythme observé par l'OCDE pour l'automatisation en 2012-2019. "
         "Hypothèse extrême, pour donner l'ordre de grandeur d'un choc inédit.",
+    ),
+    _definition(
+        "ia-chomage",
+        "IA",
+        "IA : rupture et chômage de masse",
+        "La thèse de dirigeants de la tech : l'IA remplace une grande part du travail exposé, sans "
+        "nouveaux emplois pour compenser. Calé pour que l'emploi total baisse de 10 % en 5 ans "
+        "(2026-2031), borne basse de la prévision de Dario Amodei (Anthropic, mai 2025). Aucun "
+        "précédent : hypothèse, pas prévision.",
     ),
     _definition(
         "crise-1993",
@@ -209,6 +221,8 @@ def build_scenarios(
     }
     rho = spearman([index[c] for c in growth], list(growth.values()))
 
+    # Rupture IA (pré-enregistrement v8) : l'emploi total baisse de 10 % de 2026 à 2031.
+    k_mass = mass_unemployment_rate(index, weights, drop=MASS_DROP, years=MASS_YEARS)
     per_family: dict[str, dict[str, object]] = {}
     for c in codes:
         now = weights[c]
@@ -222,6 +236,12 @@ def build_scenarios(
                 HISTORICAL_SLOPE * speed * z_ai[c] if key != "ia-rupture" else -beta * speed * gap
             )
             scen[key] = {"path": [[y, round(v * math.exp(rate * (y - last)))] for y, v, *_ in path]}
+        scen["ia-chomage"] = {
+            "path": [
+                [y, round(v * math.exp(-k_mass * index[c] * max(0, y - MASS_START)))]
+                for y, v, *_ in path
+            ]
+        }
         scen["ia-rythme"] = {
             "path": [
                 [
@@ -268,6 +288,7 @@ def build_scenarios(
         }
     meta: dict[str, object] = {
         "definitions": DEFINITIONS,
+        "shown": SHOWN,
         "ai": {
             "beta": round(beta, 4),
             "historical_slope": HISTORICAL_SLOPE,

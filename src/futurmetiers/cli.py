@@ -261,10 +261,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                     titles,
                     args.titles_out.parent / "metiers",
                 )
-                if meta:
-                    site = json.loads(args.out.read_text(encoding="utf-8"))
-                    site["meta"].update(meta)
-                    args.out.write_text(json.dumps(site, ensure_ascii=False), encoding="utf-8")
+                site = json.loads(args.out.read_text(encoding="utf-8"))
+                site["meta"].update(meta)
+                hist = _load(HISTORY_FILE)
+                if hist:
+                    from futurmetiers.dashboard import build as build_dashboard
+
+                    fiches: dict[str, Any] = {}
+                    for part in sorted((args.titles_out.parent / "metiers").glob("*.json")):
+                        fiches.update(json.loads(part.read_text(encoding="utf-8")))
+                    site["meta"]["dashboard"] = build_dashboard(site, fiches, hist)
+                args.out.write_text(json.dumps(site, ensure_ascii=False), encoding="utf-8")
         print(f"{len(data['families'])} métiers exportés dans {args.out}")  # type: ignore[arg-type]
         return 0
     if args.command == "fetch-data":

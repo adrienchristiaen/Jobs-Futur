@@ -113,3 +113,20 @@ def quartile_gap(exposure: Mapping[str, float], weights: Mapping[str, float]) ->
 
 def beta_from_reference(exposure: Mapping[str, float], weights: Mapping[str, float]) -> float:
     return OECD_ANNUAL_GAP / quartile_gap(exposure, weights)
+
+
+def mass_unemployment_rate(
+    exposure: Mapping[str, float], weights: Mapping[str, float], drop: float, years: int
+) -> float:
+    """Taux k tel que, si chaque famille perd exp(-k × exposition × t), l'emploi total baisse de
+    `drop` en `years` ans (scénario « Rupture IA », pré-enregistrement v8)."""
+    total = sum(weights.values())
+
+    def kept(k: float) -> float:
+        return sum(w * math.exp(-k * exposure[c] * years) for c, w in weights.items()) / total
+
+    lo, hi = 0.0, 1.0
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if kept(mid) > 1 - drop else (lo, mid)
+    return (lo + hi) / 2

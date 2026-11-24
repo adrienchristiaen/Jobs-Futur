@@ -13,6 +13,7 @@ import { segments, drawGuide } from './guide.js'
 import { CHAPTERS, chapterOpacity, chapterProgress, drawIntro, introFacts, irisAt, yearAt, NOW_TO } from './intro.js'
 import { pressHtml, pressStep } from './press.js'
 import { mountVoie } from './voie.js'
+import { dashboardHtml } from './dashboard.js'
 
 const DATA = await loadSiteData()
 const FAMILIES = DATA.families
@@ -30,7 +31,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const state = { code: 'M2X', year: LAST, terrain: null, frame: 0, manual: false, scenario: null, tab: 'ia', region: '11', horizon: 2030, sub: null, profession: null, rome: null, fiche: null }
-const DEFS = DATA.meta.scenarios?.definitions || []
+const SHOWN = new Set(DATA.meta.scenarios?.shown || [])
+const DEFS = (DATA.meta.scenarios?.definitions || []).filter((d) => !SHOWN.size || SHOWN.has(d.key))
 const DEF = new Map(DEFS.map((d) => [d.key, d]))
 
 // ---- couleurs de la scène, lues depuis le CSS (thème jour / nuit) ----
@@ -866,6 +868,7 @@ mountVoie($('voie-app'), {
     return v.kind === 'fragile' ? null : v.central / v.now - 1
   },
 })
+$('dash').innerHTML = dashboardHtml(DATA.meta.dashboard, { 'ia-rythme': 'IA au rythme actuel', 'ia-chomage': 'Rupture IA (chômage de masse)' }, esc)
 const romeAtStart = romeFromHash()
 select(fromHash() || state.code)
 if (romeAtStart) openMetier(romeAtStart, null)

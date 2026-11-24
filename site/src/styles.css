@@ -526,3 +526,6 @@ details.method ul{margin:6px 0;padding-left:18px;font-size:14px;color:var(--mute
 .v-swipe{text-align:center;touch-action:pan-y}
 .v-statement{font-size:26px!important;margin:24px 0!important}
 .v-swipe-btns{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+
+.answer-wide{grid-column:1/-1}
+.dash{padding-left:18px;margin:6px 0}.dash li{margin:6px 0}
