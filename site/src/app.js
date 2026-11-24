@@ -7,7 +7,7 @@ import { exposureLevel, scenarioSummary } from './scenario.js'
 import { aiRange, essentialsHtml, fmtApprox, measuresHtml, outlook2030Html, wagesHtml, regionMapSvg, regionPanelHtml, agreementWord } from './extras.js'
 import { terrain } from './curve.js'
 import { subsHtml, professionHtml, professionFor } from './subs.js'
-import { metierHtml, keyFigures, layersHtml, methodHtml } from './metier.js'
+import { metierHtml, keyFigures, layersHtml, methodHtml, qualityHtml } from './metier.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
 import { segments, drawGuide } from './guide.js'
 import { CHAPTERS, chapterOpacity, chapterProgress, drawIntro, introFacts, irisAt, yearAt, NOW_TO } from './intro.js'
@@ -183,7 +183,7 @@ function metierSheet(f) {
   const prof = (f.professions || []).find((p) => p.slug === state.profession)
   const v = verdict(f, state.horizon)
   const trend = v.kind === 'fragile' ? { kind: 'fragile' } : { kind: v.kind, year: v.year, change: v.central / v.now - 1, lo: v.lower / v.now - 1, hi: v.upper / v.now - 1 }
-  const figures = keyFigures({ fiche, prof, trend }, esc) + layersHtml({ fiche, prof, sub, family: f, to: v.year }, esc) + methodHtml(fiche, DATA.meta.v7, esc)
+  const figures = keyFigures({ fiche, prof, trend }, esc) + layersHtml({ fiche, prof, sub, family: f, to: v.year }, esc) + qualityHtml(fiche.quality, DATA.meta.quality, fiche.group?.label, esc) + methodHtml(fiche, DATA.meta.v7, esc)
   $('sheet').removeAttribute('aria-busy')
   $('sheet').innerHTML = `
     ${metierHtml(fiche, { code: state.rome, title: state.title, figures, esc })}

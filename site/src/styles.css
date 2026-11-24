@@ -495,3 +495,13 @@ ul.chips li{padding:2px 8px;border:2px solid color-mix(in srgb,var(--frame) 35%,
 details.about,details.method{margin:8px 0;border-top:2px solid color-mix(in srgb,var(--frame) 25%,transparent);padding-top:6px}
 details.about h4{margin:10px 0 2px;font:700 15px var(--pix)}
 details.method ul{margin:6px 0;padding-left:18px;font-size:14px;color:var(--muted)}
+
+.quality{margin:8px 0 12px}
+.gauge{display:grid;grid-template-columns:minmax(120px,1.4fr) 2fr auto;gap:2px 10px;align-items:center;margin:6px 0}
+.g-label{font-size:14px}
+.g-bar{position:relative;height:12px;background:color-mix(in srgb,var(--frame) 15%,transparent);border:1px solid color-mix(in srgb,var(--frame) 40%,transparent)}
+.g-bar i{position:absolute;inset:0 auto 0 0;background:var(--frame)}
+.g-bar em{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--accent);transform:translateX(-1px)}
+.gauge b{font:700 16px var(--pix);min-width:3.2em;text-align:right}
+.gauge small{grid-column:2/4;font-size:12px;color:var(--muted);margin-top:-2px}
+.g-salary{margin:8px 0 2px}

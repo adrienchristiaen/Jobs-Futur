@@ -243,7 +243,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             if full.exists() and args.dares_pcs:
                 from futurmetiers.fiches_build import Inputs, build
 
-                v7 = build(
+                meta = build(
                     Inputs(
                         appellations=rome_file(args.rome_dir, "referentiel_appellation"),
                         rome_full=full,
@@ -251,15 +251,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                         pcs_fap=args.dares_pcs,
                         pcs2003_2020=args.dares_pcs.parent / "insee_pcs2003_pcs2020.csv",
                         census=CENSUS_HISTORY,
+                        dares=Path("data/cache/dares_portraits"),
                         market=HISTORY_FILE,
                         registry=REGISTRY_FILE,
                     ),
                     titles,
                     args.titles_out.parent / "metiers",
                 )
-                if v7:
+                if meta:
                     site = json.loads(args.out.read_text(encoding="utf-8"))
-                    site["meta"]["v7"] = v7
+                    site["meta"].update(meta)
                     args.out.write_text(json.dumps(site, ensure_ascii=False), encoding="utf-8")
         print(f"{len(data['families'])} métiers exportés dans {args.out}")  # type: ignore[arg-type]
         return 0

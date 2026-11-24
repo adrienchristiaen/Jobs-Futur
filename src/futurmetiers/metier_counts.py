@@ -249,8 +249,13 @@ def attach_history(
                 continue
             s = series[g["code"]]
             years = sorted(s)
+            bridged = g["code"] in groups.get("bridged", series)  # recensement raccordé
             g.update(
-                {"years": years, "values": [round(s[y]) for y in years], "break": groups["break"]}
+                {
+                    "years": years,
+                    "values": [round(s[y]) for y in years],
+                    "break": groups["break"] if bridged else None,
+                }
             )
             m = fiche.get("market")
             if not m:

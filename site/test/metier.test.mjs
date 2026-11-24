@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { metierHtml, keyFigures, layersSvg, layersHtml, methodHtml } from '../src/metier.js'
+import { metierHtml, keyFigures, layersSvg, layersHtml, methodHtml, qualityHtml } from '../src/metier.js'
 
 const esc = (s) => String(s)
 const fiche = {
@@ -65,4 +65,22 @@ test('method folded and short', () => {
   assert.match(html, /^<details class="method">/)
   assert.match(html, /16 dans la fourchette/)
   assert.match(html, /nomenclature changée en 2022/)
+})
+
+test('quality gauges: value, all-jobs reference, salary, source line', () => {
+  const html = qualityHtml(
+    { stay: 0.856, cdi: 0.797, short: 0.022, saturday: 0.22, salary: 3200 },
+    { period: '2023-2025', all: { stay: 0.847, cdi: 0.732, short: 0.11, saturday: 0.35 } },
+    'Experts SI', esc,
+  )
+  assert.match(html, /Ne veulent pas changer d'emploi/)
+  assert.match(html, /86 %/)
+  assert.match(html, /tous métiers : 85 %/)
+  assert.match(html, /3\D?200 €/)
+  assert.match(html, /Dares, 2023-2025/)
+  assert.equal((html.match(/class="gauge"/g) || []).length, 4)
+})
+
+test('no quality data, no block', () => {
+  assert.equal(qualityHtml(undefined, {}, 'x', esc), '')
 })

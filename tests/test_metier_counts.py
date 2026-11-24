@@ -167,3 +167,13 @@ def test_history_attaches_group_curve_and_job_estimate_per_year() -> None:
     assert g["break"] == 2021
     # métier seul = groupe de l'année × part des offres de fin d'année (années communes)
     assert fiche["history"] == {"years": [2021, 2022], "mid": [8_000, 10_000]}
+
+
+def test_no_break_shown_for_series_that_were_not_bridged() -> None:
+    from futurmetiers.metier_counts import attach_history
+
+    fiche = {"group": {"code": "M2X93", "people": 1}}
+    attach_history(
+        {"M": {"M1811": fiche}}, {"series": {"M2X93": {2004: 1.0}}, "break": 2022, "bridged": set()}
+    )
+    assert fiche["group"]["break"] is None

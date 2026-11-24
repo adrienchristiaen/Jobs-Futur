@@ -93,7 +93,7 @@ const fmtShort = (v) => (v >= 1e6 ? `${v / 1e6} M` : v >= 1e3 ? `${v / 1e3} k` :
 export function layersHtml({ fiche, prof, sub, family, to }, esc) {
   const layers = []
   if (family) layers.push({ key: 'famille', label: `Famille « ${family.label} »`, points: [...family.history, ...(family.outlook || []).map((o) => [o[0], o[1]])], dashedFrom: family.history.at(-1)[0] + 1 })
-  if (sub && sub.code !== family?.code) layers.push({ key: 'sous', label: `Sous-famille « ${sub.label} »`, points: sub.history })
+  if (sub && sub.code !== family?.code && sub.label !== fiche.group?.label) layers.push({ key: 'sous', label: `Sous-famille « ${sub.label} »`, points: sub.history })
   const g = fiche.group
   if (g?.years) layers.push({ key: 'groupe', label: `Groupe « ${g.label} »`, points: g.years.map((a, i) => [a, g.values[i]]), breakAt: g.break })
   if (prof?.history?.length) layers.push({ key: 'metier', label: `${fiche.label} (registre)`, points: prof.history })
@@ -114,4 +114,23 @@ export function methodHtml(fiche, check, esc) {
   items.push('Famille : Dares ; pointillés = tendance projetée, testée sur le passé.')
   if (fiche.market) items.push('Offres d\'emploi : France Travail et partenaires, cumul sur 12 mois.')
   return `<details class="method"><summary>D'où viennent ces chiffres ?</summary>${list(items, esc)}</details>`
+}
+
+// ---- ce qu'en vivent ceux qui l'exercent (Dares, groupe fin) -------------------------------
+const GAUGES = [
+  ['stay', "Ne veulent pas changer d'emploi"],
+  ['cdi', 'En CDI'],
+  ['short', 'En CDD ou intérim'],
+  ['saturday', 'Travaillent le samedi'],
+]
+
+export function qualityHtml(q, ref, groupLabel, esc) {
+  if (!q) return ''
+  const pct = (v) => `${Math.round(v * 100)} %`
+  const rows = GAUGES.filter(([k]) => q[k] != null).map(([k, label]) => {
+    const r = ref?.all?.[k]
+    return `<div class="gauge"><span class="g-label">${label}</span><span class="g-bar"><i style="width:${Math.round(q[k] * 100)}%"></i>${r != null ? `<em style="left:${Math.round(r * 100)}%" title="tous métiers"></em>` : ''}</span><b>${pct(q[k])}</b>${r != null ? `<small>tous métiers : ${pct(r)}</small>` : ''}</div>`
+  }).join('')
+  const salary = q.salary ? `<p class="g-salary">Salaire net médian : <b>${fmtApprox(q.salary)} €</b> par mois</p>` : ''
+  return `<section class="quality"><h3 class="sub">Ce qu'en disent ceux qui l'exercent</h3>${rows}${salary}<p class="note">Groupe « ${esc(groupLabel)} », Dares, ${esc(ref?.period || '')}.</p></section>`
 }

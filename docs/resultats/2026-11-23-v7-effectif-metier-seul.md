@@ -51,3 +51,9 @@ Toujours au-dessus de 70 %, marge ÷2 à ×2 gardée. Hors fourchette : avocats 
 (×0,42, contre ×0,50 en 2026T1, juste au bord). Le complément sur 7 cas passe tout juste.
 Data engineer : 7 600 à 30 400 (centre 15 200) ; sa part des offres de son groupe passe de 4,5 %
 (fin 2021) à 9,2 % (mi-2026), ses demandeurs d'emploi de 470 à 2 090.
+
+## Mise à jour : groupe fin d'après la Dares (24 novembre 2026)
+Effectif du groupe fin pris dans « Dynamique de l'emploi, effectifs 2004-2024 » (Dares,
+portraits statistiques des métiers) ; le recensement ne sert plus que de secours (groupes absents).
+Même test, même règle : 16 cas sur 18 dans la fourchette (89 %), 5 sur 7 parmi les métiers qui
+partagent leur groupe. Data engineer : 9 900 à 39 600 (centre 19 800).
