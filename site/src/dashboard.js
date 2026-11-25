@@ -10,15 +10,19 @@ export function dashboardHtml(d, names, esc) {
   const read = (v) => LABEL[v] ?? `le plus proche : ${names[v]}`
   const noise = (s) => `${s.verdict === 'tendance' ? 'dans' : 'hors de'} la marge du hasard (±${(Math.max(-s.band[0], s.band[1]) * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %)`
   const line = (title, s, what) => `<li><b>${title}</b> : ${pct1(s.slope)} par an ${what}, ${noise(s)} → <b>${esc(read(s.verdict))}</b></li>`
-  const inBand = (s) => s.verdict === 'tendance'
-  const headline = d.verdict === 'tendance'
-    ? 'Pour l\'instant, la réalité suit le scénario Tendance.'
-    : inBand(d.signals.offers) && inBand(d.signals.seekers) ? 'Pas d\'effet visible de l\'IA.' : 'Les métiers exposés à l\'IA reculent déjà par rapport aux autres.'
+  const headline = {
+    tendance: 'Pour l\'instant, la réalité suit le scénario Tendance.',
+    'ia-rythme': 'La réalité ressemble au scénario IA au rythme actuel, pas à une rupture.',
+    'ia-chomage': 'Alerte : les signaux ressemblent au scénario Rupture IA.',
+    crise: 'Les signaux ressemblent au scénario Crise.',
+    'crise-ou-rupture': 'Crise ou Rupture IA : à surveiller de près.',
+  }[d.verdict] || 'Signaux contradictoires.'
   return `<h3>${esc(headline)}</h3>
     <ul class="dash">
       ${line('Offres d\'emploi', d.signals.offers, 'dans les métiers exposés par rapport aux autres')}
       <li><b>Demandeurs d'emploi</b> : ${pct1(-d.signals.seekers.slope)} par an dans les métiers exposés par rapport aux autres, ${noise(d.signals.seekers)} → <b>${esc(read(d.signals.seekers.verdict))}</b></li>
+      ${d.total ? `<li><b>Emploi total</b> : demandeurs d'emploi ${pct1(d.total.seekers_yoy)} sur un an, tous métiers (seuil « Rupture » : ${pct1(d.total.threshold)})</li>` : ''}
       <li><b>Conjoncture</b> : offres ${pct1(d.crisis.yoy).replace(/,\d/, '')} sur un an, tous métiers (seuil « Crise » : −15 %)</li>
     </ul>
-    <p class="note">De ${quarter(d.start)} (sortie de ChatGPT) à ${quarter(d.last)}. Ce recul n'est pas la preuve que l'IA en est la cause : les métiers de bureau et d'informatique réagissent aussi plus vite au ralentissement de l'économie. Les deux scénarios IA prévoient ce même genre d'écart ; c'est l'évolution de l'emploi total qui les départagera.</p>`
+    <p class="note">De ${quarter(d.start)} (sortie de ChatGPT) à ${quarter(d.last)}. Ce recul n'est pas la preuve que l'IA en est la cause : les métiers de bureau et d'informatique réagissent aussi plus vite au ralentissement de l'économie. Ce qui distingue la Rupture IA, c'est l'emploi total : tant que les demandeurs d'emploi n'augmentent pas fortement, elle est écartée.</p>`
 }

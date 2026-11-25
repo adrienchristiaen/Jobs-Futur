@@ -63,11 +63,15 @@ def slope_per_year(series: Mapping[str, float], start: str = START) -> float:
     return sum((x - mx) * (y - my) for x, y in pts) / den if den else 0.0
 
 
-def yoy(hist: Mapping[str, Mapping[str, Any]]) -> float:
-    """Variation sur un an des offres (12 mois), tous métiers, au dernier trimestre."""
+def yoy(
+    hist: Mapping[str, Mapping[str, Any]],
+    query: str = "offers",
+    nomenclature: str = "TOFF-CUMUL12MOIS",
+) -> float:
+    """Variation sur un an, tous métiers, au dernier trimestre (offres 12 mois par défaut)."""
     tot: dict[str, float] = defaultdict(float)
     for h in hist.values():
-        for p, n in h.get("offers", {}).get("TOFF-CUMUL12MOIS", {}).items():
+        for p, n in h.get(query, {}).get(nomenclature, {}).items():
             tot[p] += n
     last = max(tot)
     prev = f"{int(last[:4]) - 1}{last[4:]}"
@@ -105,6 +109,29 @@ def verdict(slope: float, band: tuple[float, float], preds: Mapping[str, float])
     if all(slope * p <= 0 for p in preds.values()):
         return "tendance-plus"
     return min(preds, key=lambda k: abs(slope - preds[k]))
+
+
+def seekers_threshold(employment: float, annual_drop: float, seekers: float) -> float:
+    """v9 : moitié de la hausse annuelle des demandeurs prévue par la Rupture IA, si chaque emploi
+    perdu devient un demandeur d'emploi."""
+    return employment * annual_drop / seekers / 2
+
+
+OUT = {"ia-rythme", "ia-chomage"}  # verdicts « hors de la marge du hasard, exposés en recul »
+
+
+def global_verdict(signals: Mapping[str, str], s3: float, s4: float, threshold: float) -> str:
+    """Règle v9 (tag prereg-v9)."""
+    exposed_down = signals["offers"] in OUT or signals["seekers"] in OUT
+    if s4 < threshold:
+        return "ia-rythme" if exposed_down else "tendance"
+    offers_out = signals["offers"] in OUT
+    crisis = s3 < CRISIS_DROP
+    if offers_out and crisis:
+        return "crise-ou-rupture"
+    if offers_out:
+        return "ia-chomage"
+    return "crise"
 
 
 def scenario_gap(families: list[dict[str, Any]], exposed: set[str], key: str) -> float:
@@ -153,6 +180,20 @@ def build(
         }
     change = yoy(codes)
     v1, v2 = signals["offers"]["verdict"], signals["seekers"]["verdict"]
+    # v9 : emploi total (demandeurs tous métiers) ; baisse annuelle de la Rupture IA 2026-2031
+    employment = sum(weights.values())
+    mass = sum(
+        v for f in families for y, v in f["scenarios"]["ia-chomage"]["path"] if int(y) == 2031
+    )
+    base = sum(
+        v for f in families for y, v in f["scenarios"]["ia-chomage"]["path"] if int(y) == 2026
+    )
+    drop = 1 - (mass / base) ** (1 / 5) if base else 0.0
+    seekers_now = sum(
+        max(h.get("seekers", {}).get("ABC", {}).items(), default=("", 0))[1] for h in codes.values()
+    )
+    threshold = seekers_threshold(employment, drop, seekers_now) if seekers_now else 0.0
+    s4 = yoy(codes, "seekers", "ABC")
     return {
         "start": START,
         "last": max(p for s in signals.values() for p, _ in s["series"]),
@@ -162,6 +203,8 @@ def build(
             "yoy": round(change, 4),
             "verdict": "crise" if change < CRISIS_DROP else "pas-de-crise",
         },
-        "verdict": v1 if v1 == v2 else "contradictoires",
+        "verdict_v8": v1 if v1 == v2 else "contradictoires",
+        "total": {"seekers_yoy": round(s4, 4), "threshold": round(threshold, 4)},
+        "verdict": global_verdict({"offers": v1, "seekers": v2}, change, s4, threshold),
         "exposed_share": round(sum(weights[c] for c in exposed) / sum(weights.values()), 3),
     }

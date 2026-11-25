@@ -40,3 +40,33 @@ def test_verdict_rules() -> None:
     assert verdict(-0.22, band, preds) == "ia-chomage"
     assert verdict(-0.07, band, preds) == "ia-rythme"
     assert verdict(0.3, band, preds) == "tendance-plus"
+
+
+def test_seekers_year_on_year_and_threshold() -> None:
+    from futurmetiers.dashboard import seekers_threshold, yoy
+
+    hist = {
+        "X1": _h({}, {"2025T2": 100, "2026T2": 110}),
+        "Y1": _h({}, {"2025T2": 100, "2026T2": 100}),
+    }
+    assert yoy(hist, "seekers", "ABC") == pytest.approx(0.05)
+    # 30 M d'emplois, baisse de 2 % par an, 5 M de demandeurs : +12 % prévus, seuil 6 %
+    assert seekers_threshold(30e6, 0.02, 5e6) == pytest.approx(0.06)
+
+
+def test_global_verdict_v9() -> None:
+    from futurmetiers.dashboard import global_verdict
+
+    out = {"offers": "ia-rythme", "seekers": "ia-chomage"}
+    calm = {"offers": "tendance", "seekers": "tendance"}
+    assert global_verdict(out, s3=-0.14, s4=0.02, threshold=0.06) == "ia-rythme"
+    assert global_verdict(calm, s3=-0.05, s4=0.02, threshold=0.06) == "tendance"
+    assert global_verdict(calm, s3=-0.20, s4=0.10, threshold=0.06) == "crise"
+    assert global_verdict(out, s3=-0.05, s4=0.10, threshold=0.06) == "ia-chomage"
+    assert global_verdict(out, s3=-0.20, s4=0.10, threshold=0.06) == "crise-ou-rupture"
+    assert (
+        global_verdict(
+            {"offers": "tendance-plus", "seekers": "tendance"}, s3=0, s4=0, threshold=0.06
+        )
+        == "tendance"
+    )

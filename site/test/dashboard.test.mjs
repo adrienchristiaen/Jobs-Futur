@@ -5,7 +5,7 @@ import { dashboardHtml } from '../src/dashboard.js'
 const esc = (s) => String(s)
 const names = { 'ia-rythme': 'IA au rythme actuel', 'ia-chomage': 'Rupture IA' }
 const d = {
-  start: '2022T4', last: '2026T2', verdict: 'contradictoires',
+  start: '2022T4', last: '2026T2', verdict: 'ia-rythme', total: { seekers_yoy: 0.021, threshold: 0.06 },
   predictions: { 'ia-rythme': -0.066, 'ia-chomage': -0.032 },
   signals: {
     offers: { slope: -0.0756, band: [-0.033, 0.035], verdict: 'ia-rythme' },
@@ -22,9 +22,18 @@ test('dashboard: one line per signal, nearest scenario named, caveat present', (
   assert.match(html, /Rupture IA/)
   assert.match(html, /−14 % sur un an/)
   assert.match(html, /pas la preuve/)
+  assert.match(html, /Emploi total/)
+  assert.match(html, /\+2,1 %/)
+  assert.match(html, /<h3>[^<]*IA au rythme actuel/)
 })
 
 test('inside the noise band: reads as Tendance', () => {
   const calm = { ...d, verdict: 'tendance', signals: { offers: { slope: 0.01, band: [-0.03, 0.03], verdict: 'tendance' }, seekers: { slope: 0, band: [-0.02, 0.02], verdict: 'tendance' } } }
   assert.match(dashboardHtml(calm, names, esc), /Tendance/)
+})
+
+test('global verdict wording for each case', () => {
+  for (const [v, re] of [['crise', /Crise/], ['ia-chomage', /Rupture IA/], ['crise-ou-rupture', /surveiller/]]) {
+    assert.match(dashboardHtml({ ...d, verdict: v }, names, esc), re)
+  }
 })
