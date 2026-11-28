@@ -45,7 +45,7 @@ export function mountVoie(root, { load, trend }) {
       <p>${house.map((t) => esc(HOUSES[t].text)).join(' ')}</p>
       <h4>10 métiers à explorer</h4>
       <ol class="v-jobs">${jobs.map((j) => `<li><a href="#metier-rome-${j.code.toLowerCase()}">${esc(j.label)}</a>${j.reasons.length ? `<span>${j.reasons.map(esc).join(' · ')}</span>` : ''}</li>`).join('')}</ol>
-      <p class="note">Ce sont des pistes, pas un verdict. Pour aller plus loin, parles-en au psychologue de l'Éducation nationale de ton établissement ou dans un CIO.</p>
+      <p class="note">Ce sont des pistes, pas un verdict : ce site est un projet indépendant, pas un service officiel d'orientation. Pour aller plus loin, parles-en au psychologue de l'Éducation nationale de ton établissement ou dans un CIO.</p>
       <div class="v-actions"><button type="button" data-act="cards">Affiner avec 30 cartes « J'aime… »</button><button type="button" class="ghost" data-act="restart">Recommencer</button></div></div>`
   }
   function cards() {

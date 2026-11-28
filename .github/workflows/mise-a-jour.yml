@@ -70,7 +70,13 @@ jobs:
       - name: Tout recalculer
         run: python -m futurmetiers.cli build-site
 
+      # Adresse du site (GitHub Pages ou domaine personnalisé) : liens absolus et plan du site.
+      - id: pages
+        uses: actions/configure-pages@v5
+
       - name: Tests et garde-fous
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           pytest -q
           python -m futurmetiers.cli check-site --previous /tmp/previous.json
@@ -80,11 +86,10 @@ jobs:
         run: |
           git config user.name "mise-a-jour-auto"
           git config user.email "mise-a-jour-auto@users.noreply.github.com"
-          git add data/sources.lock.json data/cache site/data
+          git add data/sources.lock.json data/cache data/professions site/data
           git diff --cached --quiet || git commit -m "Données mises à jour automatiquement"
           git push
 
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist

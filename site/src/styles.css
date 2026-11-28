@@ -1,3 +1,8 @@
+/* Polices hébergées sur le site (licence OFL) : aucune requête vers un service tiers. */
+@font-face{font-family:"Pixelify Sans";src:url(fonts/pixelify-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Rubik";src:url(fonts/rubik-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Rubik";src:url(fonts/rubik-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Rubik";src:url(fonts/rubik-700.woff2) format("woff2");font-weight:700;font-display:swap}
 /* VOICE   everyday, honest, a little playful: a handheld RPG that tells hard numbers plainly
    IDEA    a dual-screen pocket console: the top screen is the world, the bottom one talks
    PICTURE a pixel landscape whose ground IS the job's employment curve; past = grass,
@@ -9,7 +14,7 @@
            then search, then the sheet; registry, score and method as full-width bands below */
 /* Chiffres des titres : les « 3 » et « 8 » de Pixelify se confondent ; on prend ceux de
    Press Start 2P (pixel aussi, mais très nets), réduits pour s'accorder au reste. */
-@font-face{font-family:"PixNum";src:url(https://fonts.gstatic.com/s/pressstart2p/v16/e3t4euO8T-267oIAQAu6jDQyK3nVivM.woff2) format("woff2");unicode-range:U+0030-0039;size-adjust:62%;font-display:swap}
+@font-face{font-family:"PixNum";src:url(fonts/press-start-2p.woff2) format("woff2");unicode-range:U+0030-0039;size-adjust:62%;font-display:swap}
 :root{--ease-out:cubic-bezier(0.23,1,0.32,1);color-scheme:light dark;
 --bg:light-dark(#eaf4dc,#0d1530);--ink:light-dark(#18203a,#e8edfb);--muted:light-dark(#4b5571,#a9b4d6);
 --panel:light-dark(#ffffff,#18234a);--frame:light-dark(#283878,#8ea4ff);--accent:light-dark(#d93a2b,#ff6b5c);
@@ -529,3 +534,9 @@ details.method ul{margin:6px 0;padding-left:18px;font-size:14px;color:var(--mute
 
 .answer-wide{grid-column:1/-1}
 .dash{padding-left:18px;margin:6px 0}.dash li{margin:6px 0}
+/* pages statiques */
+body.static main{padding:16px 0 32px}
+body.static .top .wrap{display:flex;gap:12px;align-items:center;padding:10px 16px}
+.az{columns:2 220px;padding-left:18px}.az li{margin:3px 0}
+.cta{margin:20px 0}
+body.static .wrap{padding-left:16px;padding-right:16px}

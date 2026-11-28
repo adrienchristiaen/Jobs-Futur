@@ -84,3 +84,9 @@ test('quality gauges: value, all-jobs reference, salary, source line', () => {
 test('no quality data, no block', () => {
   assert.equal(qualityHtml(undefined, {}, 'x', esc), '')
 })
+
+test('a zero low estimate does not break the log chart', () => {
+  const svg = layersSvg([{ key: 'groupe', points: [[2020, 900], [2024, 1000]] }], { band: { year: 2026, low: 0, mid: 40, high: 80 } })
+  assert.match(svg, /<svg/)
+  assert.doesNotMatch(svg, /NaN|Infinity/)
+})

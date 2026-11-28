@@ -61,7 +61,7 @@ export function layersSvg(layers, { from, to, band } = {}) {
   const pts = layers.flatMap((l) => l.points).filter(([, v]) => v > 0)
   if (!pts.length) return ''
   const x0 = from ?? Math.min(...pts.map((p) => p[0])), x1 = to ?? Math.max(...pts.map((p) => p[0]))
-  const vs = pts.map((p) => p[1]).concat(band ? [band.low, band.high] : [])
+  const vs = pts.map((p) => p[1]).concat(band ? [band.low, band.high] : []).filter((v) => v > 0 && Number.isFinite(v))
   const lo = Math.log10(Math.min(...vs) / 1.3), hi = Math.log10(Math.max(...vs) * 1.3)
   const x = (yr) => L + ((yr - x0) * (W - L - R)) / Math.max(1, x1 - x0)
   const y = (v) => T + ((hi - Math.log10(v)) * (H - T - B)) / (hi - lo)
@@ -75,7 +75,7 @@ export function layersSvg(layers, { from, to, band } = {}) {
     const tail = dashed.length ? `<polyline class="ly-${l.key} proj" points="${path([solid.at(-1), ...dashed].filter(Boolean))}"/>` : ''
     return segs.map((s) => (s.length > 1 ? `<polyline class="ly-${l.key}" points="${path(s)}"/>` : s.length ? `<circle class="ly-${l.key}" r="2.5" cx="${x(s[0][0])}" cy="${y(s[0][1])}"/>` : '')).join('') + join + tail
   }).join('')
-  const err = band ? `<line class="ly-metier" x1="${x(band.year)}" x2="${x(band.year)}" y1="${y(band.low)}" y2="${y(band.high)}"/><circle class="ly-metier" r="3" cx="${x(band.year)}" cy="${y(band.mid)}"/>` : ''
+  const err = band ? `<line class="ly-metier" x1="${x(band.year)}" x2="${x(band.year)}" y1="${y(Math.max(band.low, 10 ** lo))}" y2="${y(band.high)}"/><circle class="ly-metier" r="3" cx="${x(band.year)}" cy="${y(band.mid)}"/>` : ''
   const ticks = niceTicks(10 ** lo, 10 ** hi).map((v) => `<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${fmtShort(v)}</text><line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/>`).join('')
   const years = [x0, x1].map((a, i) => `<text x="${x(a)}" y="${H - 4}" text-anchor="${i ? 'end' : 'start'}">${a}</text>`).join('')
   return `<svg class="layers" viewBox="0 0 ${W} ${H}" role="img" aria-label="Nombre de personnes, ${x0} à ${x1}, échelle logarithmique">${ticks}${years}${lines}${err}</svg>`
