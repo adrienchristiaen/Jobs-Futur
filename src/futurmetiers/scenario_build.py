@@ -9,6 +9,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from futurmetiers.adapters.census import read_census
 from futurmetiers.adapters.exposure_sources import (
@@ -34,7 +35,7 @@ from futurmetiers.domain.scenarios import (
     OECD_ANNUAL_GAP,
     beta_from_reference,
     crisis_deviation,
-    mass_unemployment_rate,
+    mass_unemployment_rate_on_paths,
     normal_deviation_band,
     quartile_gap,
 )
@@ -222,8 +223,6 @@ def build_scenarios(
     }
     rho = spearman([index[c] for c in growth], list(growth.values()))
 
-    # Rupture IA (pré-enregistrement v8) : l'emploi total baisse de 10 % de 2026 à 2031.
-    k_mass = mass_unemployment_rate(index, weights, drop=MASS_DROP, years=MASS_YEARS)
     # v10 : la crise démarre l'année de la récession constatée par l'Insee (sinon 2027).
     gdp_cache = Path("data/cache/insee_pib.json")
     crisis_from = crisis_start(
@@ -242,12 +241,6 @@ def build_scenarios(
                 HISTORICAL_SLOPE * speed * z_ai[c] if key != "ia-rupture" else -beta * speed * gap
             )
             scen[key] = {"path": [[y, round(v * math.exp(rate * (y - last)))] for y, v, *_ in path]}
-        scen["ia-chomage"] = {
-            "path": [
-                [y, round(v * math.exp(-k_mass * index[c] * max(0, y - MASS_START)))]
-                for y, v, *_ in path
-            ]
-        }
         scen["ia-rythme"] = {
             "path": [
                 [
@@ -332,7 +325,31 @@ def build_scenarios(
             ]
     if inputs.survey:
         meta["early_signal"] = early_signal(dict(inputs.survey), counts, pcs_isco, gradients)
+    _add_mass_unemployment(per_family, index)
     return per_family, meta
+
+
+def _add_mass_unemployment(
+    per_family: dict[str, dict[str, Any]], index: Mapping[str, float]
+) -> None:
+    """Rupture IA (v8, définition v11) : trajectoire « IA au rythme actuel » × baisse liée à
+    l'exposition, calée pour que l'emploi total baisse de 10 % de 2026 à 2031."""
+    end = MASS_START + MASS_YEARS
+
+    def at(path: list[list[float]], year: int) -> float:
+        return next(v for y, v in path if y == year)
+
+    rythme = {
+        c: f["scenarios"]["ia-rythme"]["path"]
+        for c, f in per_family.items()
+        if "ia-rythme" in f.get("scenarios", {})
+    }
+    paths = {c: (at(p, MASS_START), at(p, end)) for c, p in rythme.items()}
+    k = mass_unemployment_rate_on_paths(paths, index, drop=MASS_DROP, years=MASS_YEARS)
+    for c, p in rythme.items():
+        per_family[c]["scenarios"]["ia-chomage"] = {
+            "path": [[y, round(v * math.exp(-k * index[c] * max(0, y - MASS_START)))] for y, v in p]
+        }
 
 
 FIRST_SURVEY_YEAR = 2021

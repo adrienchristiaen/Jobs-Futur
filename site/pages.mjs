@@ -2,7 +2,7 @@
 // métiers, les pages légales et enseignants, le plan du site. Lancé par build.mjs.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs'
 import { verdict } from './src/format.js'
-import { metierHtml, keyFigures, layersHtml, qualityHtml } from './src/metier.js'
+import { metierHtml, keyFigures, layersHtml, qualityHtml, futureHtml } from './src/metier.js'
 import { slugOf, describe, jsonLd, sitemapXml, staticPage, esc } from './src/seo.js'
 
 const here = (p) => new URL(p, import.meta.url)
@@ -32,7 +32,7 @@ export function buildPages() {
     const v = f && verdict(f, 2030)
     const trend = v && v.kind !== 'fragile' ? { kind: v.kind, year: v.year, change: v.central / v.now - 1, lo: v.lower / v.now - 1, hi: v.upper / v.now - 1 } : null
     const prof = f && (f.professions || []).find((p) => p.slug === fiche.registry)
-    const figures = keyFigures({ fiche, prof, trend }, esc) + layersHtml({ fiche, prof, sub: subs.get(fiche.sub), family: f, to: 2030 }, esc) + qualityHtml(fiche.quality, data.meta.quality, fiche.group?.label, esc)
+    const figures = keyFigures({ fiche, prof, trend }, esc) + layersHtml({ fiche, prof, sub: subs.get(fiche.sub), family: f, to: 2030 }, esc) + futureHtml({ family: f, year: 2030, retireBy: data.meta.last_year + 11, dashboard: data.meta.dashboard }, esc) + qualityHtml(fiche.quality, data.meta.quality, fiche.group?.label, esc)
     const title = `${fiche.label} : combien sont-ils, quel avenir ? | Futurs des métiers`
     write(`metier/${slug}/`, staticPage({
       title, description: describe(fiche, trend, prof?.history?.at(-1)?.[1]), url, root: '../../', app: `../../#metier-rome-${code.toLowerCase()}`,

@@ -541,3 +541,9 @@ body.static .top .wrap{display:flex;gap:12px;align-items:center;padding:10px 16p
 .cta{margin:20px 0}
 body.static .wrap{padding-left:16px;padding-right:16px}
 .keyfig.thin b{opacity:.6}.keyfig.thin span{color:var(--down)}
+.future{margin:8px 0 12px}
+.scen-table{border-collapse:collapse;width:100%;max-width:440px;margin:6px 0}
+.scen-table caption{text-align:left;font-size:13px;color:var(--muted);padding-bottom:4px}
+.scen-table th{text-align:left;font-weight:400;padding:3px 8px 3px 0;border-bottom:1px solid color-mix(in srgb,var(--frame) 20%,transparent)}
+.scen-table td{text-align:right;font:700 15px var(--pix);border-bottom:1px solid color-mix(in srgb,var(--frame) 20%,transparent)}
+.future-notes{padding-left:18px;font-size:15px}.future-notes .warn{color:var(--down)}

@@ -2,6 +2,7 @@
 // Du plus fin au plus large : le métier seul (registre, ou estimation), son groupe du
 // recensement, sa sous-famille et sa famille (Dares). Chaque niveau garde son étiquette.
 import { fmtApprox } from './extras.js'
+import { exposureLevel } from './scenario.js'
 
 export const ROME_SOURCE = 'https://www.data.gouv.fr/datasets/repertoire-operationnel-des-metiers-et-des-emplois-rome/'
 
@@ -133,4 +134,32 @@ export function qualityHtml(q, ref, groupLabel, esc) {
   }).join('')
   const salary = q.salary ? `<p class="g-salary">Salaire net médian : <b>${fmtApprox(q.salary)} €</b> par mois</p>` : ''
   return `<section class="quality"><h3 class="sub">Ce qu'en disent ceux qui l'exercent</h3>${rows}${salary}<p class="note">Groupe « ${esc(groupLabel)} », Dares, ${esc(ref?.period || '')}.</p></section>`
+}
+
+// ---- et demain ? (famille du métier : IA, scénarios, renouvellement, conjoncture) ----------
+
+const SCEN = [['ia-rythme', 'IA au rythme actuel'], ['crise-2008', 'Crise (comme 2008)'], ['ia-chomage', 'Rupture IA (chômage de masse)']]
+
+export function futureHtml({ family, year, retireBy, dashboard }, esc) {
+  if (!family) return ''
+  const now = family.history.at(-1)[1]
+  const at = (path) => (path.find((p) => p[0] === year) || path.at(-1))[1]
+  const rows = [['Tendance (testée sur le passé)', at(family.outlook) / now - 1]]
+  for (const [k, label] of SCEN) {
+    if (!family.scenarios?.[k]) continue
+    const v = at(family.scenarios[k].path) / now - 1
+    rows.push([k === 'crise-2008' && Math.abs(v - rows[0][1]) < 0.02 ? `${label} — cette famille avait tenu en 2008` : label, v])
+  }
+  const level = family.exposure && exposureLevel(family.exposure)
+  const o = family.outlook_2030
+  const slow = dashboard?.crisis && dashboard.crisis.yoy < -0.05
+  const recession = dashboard?.gdp?.recession
+  return `<section class="future"><h3 class="sub">Et demain ?</h3>
+    ${level ? `<p>Exposition à l'IA : <b>${level.label}</b> (famille « ${esc(family.label)} »).</p>` : ''}
+    <table class="scen-table"><caption>Emplois de la famille d'ici ${year}</caption>${rows.map(([l, v]) => `<tr><th scope="row">${esc(l)}</th><td>${signed(v)}</td></tr>`).join('')}</table>
+    <ul class="future-notes">
+      ${family.senior_share != null ? `<li>${Math.round(family.senior_share * 100)} % partiront à la retraite d'ici ${retireBy} : autant de postes à reprendre.</li>` : ''}
+      ${o ? `<li>Projection officielle « Métiers 2030 » (faite avant ChatGPT) : ${fmtApprox(o.needs)} postes à pourvoir de 2019 à 2030, dont ${fmtApprox(o.retirements)} départs en fin de carrière.</li>` : ''}
+      ${slow || recession ? `<li class="warn">L'économie ralentit en ce moment (offres d'emploi ${signed(dashboard.crisis.yoy)} sur un an${recession ? ', récession' : ''}). La tendance s'arrête aux chiffres de 2024 et n'en tient pas encore compte.</li>` : ''}
+    </ul></section>`
 }

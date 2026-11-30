@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { metierHtml, keyFigures, layersSvg, layersHtml, methodHtml, qualityHtml } from '../src/metier.js'
+import { metierHtml, keyFigures, layersSvg, layersHtml, methodHtml, qualityHtml, futureHtml } from '../src/metier.js'
 
 const esc = (s) => String(s)
 const fiche = {
@@ -94,4 +94,26 @@ test('a zero low estimate does not break the log chart', () => {
 test('thin estimate carries a warning', () => {
   const html = keyFigures({ fiche: { ...fiche, estimate: { ...fiche.estimate, thin: true } } }, esc)
   assert.match(html, /peu fiable/)
+})
+
+test('future block: AI exposure, four scenarios, retirements, official 2030 needs, current slowdown', () => {
+  const family = {
+    label: 'Ingénieurs de l\'informatique', history: [[2024, 900000]], senior_share: 0.132,
+    exposure: { index: 0.57, share_high: 0.42 },
+    outlook: [[2030, 1017000, 950000, 1080000]],
+    scenarios: { 'ia-rythme': { path: [[2030, 618000]] }, 'crise-2008': { path: [[2030, 1013000]] }, 'ia-chomage': { path: [[2030, 308000]] } },
+    outlook_2030: { needs: 237500, retirements: 108000 },
+  }
+  const dash = { crisis: { yoy: -0.143 }, gdp: { quarters: [['2026T3', -0.2]], recession: false } }
+  const html = futureHtml({ family, year: 2030, retireBy: 2034, dashboard: dash }, esc)
+  assert.match(html, /Et demain/)
+  assert.match(html, /Exposition à l'IA : <b>Forte<\/b>/)
+  for (const s of ['Tendance', 'IA au rythme actuel', 'Crise', 'Rupture IA']) assert.ok(html.includes(s), s)
+  assert.match(html, /\+13 %/)
+  assert.match(html, /−31 %/)
+  assert.match(html, /avait tenu en 2008/)
+  assert.match(html, /13 % partiront à la retraite d'ici 2034/)
+  assert.match(html, /238\D?000 postes à pourvoir/)
+  assert.match(html, /ralentit/)
+  assert.match(html, /2024/)
 })

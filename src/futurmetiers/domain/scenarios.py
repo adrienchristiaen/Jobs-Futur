@@ -130,3 +130,20 @@ def mass_unemployment_rate(
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if kept(mid) > 1 - drop else (lo, mid)
     return (lo + hi) / 2
+
+
+def mass_unemployment_rate_on_paths(
+    paths: Mapping[str, tuple[float, float]], exposure: Mapping[str, float], drop: float, years: int
+) -> float:
+    """v11 : k tel que l'emploi total, partant des trajectoires « IA au rythme actuel »
+    (emploi au départ, emploi `years` ans plus tard), baisse de `drop` sur la période."""
+    start = sum(a for a, _ in paths.values())
+
+    def kept(k: float) -> float:
+        return sum(b * math.exp(-k * exposure[c] * years) for c, (_, b) in paths.items()) / start
+
+    lo, hi = 0.0, 2.0
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if kept(mid) > 1 - drop else (lo, mid)
+    return (lo + hi) / 2
