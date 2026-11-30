@@ -3,6 +3,7 @@ docs/preregistration/2026-11-20-scenarios-ia-crises-budgets.md."""
 
 from __future__ import annotations
 
+import json
 import math
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
@@ -17,6 +18,7 @@ from futurmetiers.adapters.exposure_sources import (
 )
 from futurmetiers.adapters.labour_survey import read_survey
 from futurmetiers.adapters.rome import read_dares_rome_fap, read_mobilities
+from futurmetiers.dashboard import crisis_start
 from futurmetiers.domain.ai_pace import AiPace, diffusion_effect
 from futurmetiers.domain.early_signal import (
     did_series,
@@ -56,7 +58,6 @@ AI_PACE = AiPace(
     ai_pp_per_year=AI_2025 - AI_2025 / (1 + AI_GROWTH_2025),
     cap=71.1,
 )
-CRISIS_START = 2027
 OLD_CRISIS_YEARS = [*range(1991, 1995), *range(2007, 2011)]
 RGPP_RATE = -0.0135
 
@@ -223,6 +224,11 @@ def build_scenarios(
 
     # Rupture IA (pré-enregistrement v8) : l'emploi total baisse de 10 % de 2026 à 2031.
     k_mass = mass_unemployment_rate(index, weights, drop=MASS_DROP, years=MASS_YEARS)
+    # v10 : la crise démarre l'année de la récession constatée par l'Insee (sinon 2027).
+    gdp_cache = Path("data/cache/insee_pib.json")
+    crisis_from = crisis_start(
+        json.loads(gdp_cache.read_text(encoding="utf-8"))["growth"] if gdp_cache.exists() else None
+    )
     per_family: dict[str, dict[str, object]] = {}
     for c in codes:
         now = weights[c]
@@ -265,7 +271,7 @@ def build_scenarios(
                 continue
             k = d[c]
             scen[key] = {
-                "path": [[y, round(v * (1 + k) if y >= CRISIS_START else v)] for y, v, *_ in path],
+                "path": [[y, round(v * (1 + k) if y >= crisis_from else v)] for y, v, *_ in path],
                 "net": None if net is None else bool(net.get(c, False)),
             }
         share = public.get(c, 0.0)

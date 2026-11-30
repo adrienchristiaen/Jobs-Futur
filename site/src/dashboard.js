@@ -5,6 +5,17 @@ const quarter = (p) => `${['fin mars', 'fin juin', 'fin septembre', 'fin décemb
 
 const LABEL = { tendance: 'Tendance : pas d\'effet visible', 'tendance-plus': 'Tendance : les métiers exposés progressent', 'ia-rythme': null, 'ia-chomage': null }
 
+const q1 = (x) => `${x < 0 ? '−' : x > 0 ? '+' : ''}${Math.abs(x).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`
+const QN = { 1: '1er', 2: '2e', 3: '3e', 4: '4e' }
+function gdpLine(g) {
+  if (!g) return ''
+  const last = g.quarters.slice(-3)
+  const reading = g.recession
+    ? `<b>récession depuis le ${QN[g.since[5]]} trimestre ${g.since.slice(0, 4)}</b> (deux reculs de suite)`
+    : `pas de récession au sens officiel (il faut deux reculs de suite)${g.levels_down ? ' ; en niveau, le PIB recule depuis deux trimestres' : ''}`
+  return `<li><b>PIB (Insee)</b> : ${last.map(([, v]) => q1(v)).join(', ')} sur les ${last.length} derniers trimestres → ${reading}</li>`
+}
+
 export function dashboardHtml(d, names, esc) {
   if (!d) return ''
   const read = (v) => LABEL[v] ?? `le plus proche : ${names[v]}`
@@ -22,6 +33,7 @@ export function dashboardHtml(d, names, esc) {
       ${line('Offres d\'emploi', d.signals.offers, 'dans les métiers exposés par rapport aux autres')}
       <li><b>Demandeurs d'emploi</b> : ${pct1(-d.signals.seekers.slope)} par an dans les métiers exposés par rapport aux autres, ${noise(d.signals.seekers)} → <b>${esc(read(d.signals.seekers.verdict))}</b></li>
       ${d.total ? `<li><b>Emploi total</b> : demandeurs d'emploi ${pct1(d.total.seekers_yoy)} sur un an, tous métiers (seuil « Rupture » : ${pct1(d.total.threshold)})</li>` : ''}
+      ${gdpLine(d.gdp)}
       <li><b>Conjoncture</b> : offres ${pct1(d.crisis.yoy).replace(/,\d/, '')} sur un an, tous métiers (seuil « Crise » : −15 %)</li>
     </ul>
     <p class="note">De ${quarter(d.start)} (sortie de ChatGPT) à ${quarter(d.last)}. Ce recul n'est pas la preuve que l'IA en est la cause : les métiers de bureau et d'informatique réagissent aussi plus vite au ralentissement de l'économie. Ce qui distingue la Rupture IA, c'est l'emploi total : tant que les demandeurs d'emploi n'augmentent pas fortement, elle est écartée.</p>`

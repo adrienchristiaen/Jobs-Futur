@@ -70,3 +70,20 @@ def test_global_verdict_v9() -> None:
         )
         == "tendance"
     )
+
+
+def test_v10_recession_turns_calm_verdicts_into_crisis() -> None:
+    from futurmetiers.dashboard import verdict_v10
+
+    assert verdict_v10("ia-rythme", in_recession=True) == "crise"
+    assert verdict_v10("tendance", in_recession=True) == "crise"
+    assert verdict_v10("ia-chomage", in_recession=True) == "ia-chomage"
+    assert verdict_v10("ia-rythme", in_recession=False) == "ia-rythme"
+
+
+def test_crisis_starts_with_the_recession_year_or_2027() -> None:
+    from futurmetiers.dashboard import crisis_start
+
+    assert crisis_start({"2026T1": -0.2, "2026T2": -0.1}) == 2026
+    assert crisis_start({"2026T2": 0.0, "2026T3": -0.2}) == 2027
+    assert crisis_start(None) == 2027

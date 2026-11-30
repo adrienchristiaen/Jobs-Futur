@@ -117,6 +117,31 @@ def seekers_threshold(employment: float, annual_drop: float, seekers: float) -> 
     return employment * annual_drop / seekers / 2
 
 
+def recession(growth: Mapping[str, float]) -> tuple[bool, str | None]:
+    """v10 : les deux derniers trimestres publiés en recul (taux arrondis officiels) ; renvoie
+    aussi le premier trimestre de l'épisode de recul en cours."""
+    periods = sorted(growth)
+    if len(periods) < 2 or not (growth[periods[-1]] < 0 and growth[periods[-2]] < 0):
+        return False, None
+    i = len(periods) - 1
+    while i > 0 and growth[periods[i - 1]] < 0:
+        i -= 1
+    return True, periods[i]
+
+
+DEFAULT_CRISIS_START = 2027
+
+
+def verdict_v10(v9: str, in_recession: bool) -> str:
+    return "crise" if in_recession and v9 in {"tendance", "ia-rythme"} else v9
+
+
+def crisis_start(growth: Mapping[str, float] | None) -> int:
+    """v10 : le scénario Crise démarre l'année où commence la récession constatée."""
+    found, start = recession(growth or {})
+    return int(start[:4]) if found and start else DEFAULT_CRISIS_START
+
+
 OUT = {"ia-rythme", "ia-chomage"}  # verdicts « hors de la marge du hasard, exposés en recul »
 
 
@@ -153,7 +178,10 @@ def scenario_gap(families: list[dict[str, Any]], exposed: set[str], key: str) ->
 
 
 def build(
-    site: Mapping[str, Any], fiches: Mapping[str, Any], hist: Mapping[str, Any]
+    site: Mapping[str, Any],
+    fiches: Mapping[str, Any],
+    hist: Mapping[str, Any],
+    gdp: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Tableau de bord complet, à partir des données du site, des fiches et de l'historique."""
     families = [f for f in site["families"] if f.get("exposure")]
@@ -205,6 +233,24 @@ def build(
         },
         "verdict_v8": v1 if v1 == v2 else "contradictoires",
         "total": {"seekers_yoy": round(s4, 4), "threshold": round(threshold, 4)},
-        "verdict": global_verdict({"offers": v1, "seekers": v2}, change, s4, threshold),
+        "verdict_v9": (v9 := global_verdict({"offers": v1, "seekers": v2}, change, s4, threshold)),
+        "gdp": _gdp_signal(gdp),
+        "verdict": verdict_v10(v9, recession(gdp["growth"])[0] if gdp else False),
         "exposed_share": round(sum(weights[c] for c in exposed) / sum(weights.values()), 3),
+    }
+
+
+def _gdp_signal(gdp: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    if not gdp:
+        return None
+    growth = gdp["growth"]
+    last4 = sorted(growth)[-4:]
+    level = gdp.get("level", {})
+    lv = sorted(level)
+    found, start = recession(growth)
+    return {
+        "quarters": [[p, growth[p]] for p in last4],
+        "recession": found,
+        "since": start,
+        "levels_down": len(lv) >= 3 and level[lv[-1]] < level[lv[-2]] < level[lv[-3]],
     }

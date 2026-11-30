@@ -55,6 +55,9 @@ jobs:
       - name: Registres des professions de santé (DREES)
         run: python -m futurmetiers.cli update-registry --download
 
+      - name: PIB trimestriel (Insee)
+        run: python -m futurmetiers.cli update-gdp
+
       - name: Nouveaux recensements
         run: python -m futurmetiers.cli update-census-history
 

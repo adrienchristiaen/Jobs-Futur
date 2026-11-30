@@ -37,3 +37,14 @@ test('global verdict wording for each case', () => {
     assert.match(dashboardHtml({ ...d, verdict: v }, names, esc), re)
   }
 })
+
+test('GDP line: last quarters, official reading, levels shown for information', () => {
+  const gdp = { quarters: [['2026T1', -0.2], ['2026T2', 0.0], ['2026T3', -0.2]], recession: false, since: null, levels_down: true }
+  const html = dashboardHtml({ ...d, gdp }, names, esc)
+  assert.match(html, /PIB/)
+  assert.match(html, /−0,2 %, 0,0 %, −0,2 %/)
+  assert.match(html, /pas de récession au sens officiel/)
+  assert.match(html, /en niveau, le PIB recule/)
+  const rec = dashboardHtml({ ...d, verdict: 'crise', gdp: { ...gdp, recession: true, since: '2026T2' } }, names, esc)
+  assert.match(rec, /récession depuis/)
+})

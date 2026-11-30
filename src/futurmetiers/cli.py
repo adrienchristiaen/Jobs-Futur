@@ -131,6 +131,7 @@ def _parser() -> argparse.ArgumentParser:
     up.add_argument("--indeed-map", type=Path, required=True)
     cv7 = sub.add_parser("calibrate-v7", help="tester l'estimation métier sur les registres")
     cv7.add_argument("--out", type=Path, default=Path("docs/resultats/2026-11-23-v7.json"))
+    sub.add_parser("update-gdp", help="PIB trimestriel (Insee, banque de données macro)")
     ur = sub.add_parser("update-registry", help="registres DREES (fichiers téléchargés à la main)")
     ur.add_argument("--dir", type=Path, default=Path("data/raw/drees"), help="fichiers DREES")
     ur.add_argument("--download", action="store_true", help="les chercher d'abord sur data.gouv")
@@ -175,6 +176,7 @@ def rome_file(folder: Path, kind: str) -> Path:
 
 HISTORY_FILE = Path("data/cache/ft_marche_historique.json")
 CENSUS_HISTORY = Path("data/cache/census_prof")
+GDP_FILE = Path("data/cache/insee_pib.json")
 
 
 def _load(path: Path) -> Any:
@@ -270,7 +272,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     fiches: dict[str, Any] = {}
                     for part in sorted((args.titles_out.parent / "metiers").glob("*.json")):
                         fiches.update(json.loads(part.read_text(encoding="utf-8")))
-                    site["meta"]["dashboard"] = build_dashboard(site, fiches, hist)
+                    site["meta"]["dashboard"] = build_dashboard(site, fiches, hist, _load(GDP_FILE))
                 args.out.write_text(json.dumps(site, ensure_ascii=False), encoding="utf-8")
         print(f"{len(data['families'])} métiers exportés dans {args.out}")  # type: ignore[arg-type]
         return 0
@@ -308,6 +310,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         args.out.write_text(json.dumps(cal, ensure_ascii=False, indent=1), encoding="utf-8")
         print(json.dumps({k: v for k, v in cal.items() if k != "cases"}, ensure_ascii=False))
+        return 0
+    if args.command == "update-gdp":
+        from futurmetiers.adapters.insee_bdm import update as update_gdp
+
+        update_gdp(GDP_FILE)
         return 0
     if args.command == "update-registry":
         from futurmetiers.professions_drees import fetch_latest, update_registry
