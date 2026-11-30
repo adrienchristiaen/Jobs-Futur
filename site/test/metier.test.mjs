@@ -96,7 +96,7 @@ test('thin estimate carries a warning', () => {
   assert.match(html, /peu fiable/)
 })
 
-test('future block: AI exposure, four scenarios, retirements, official 2030 needs, current slowdown', () => {
+test('future block: AI exposure, four scenarios, retirements, official 2030 needs', () => {
   const family = {
     label: 'Ingénieurs de l\'informatique', history: [[2024, 900000]], senior_share: 0.132,
     exposure: { index: 0.57, share_high: 0.42 },
@@ -114,6 +114,18 @@ test('future block: AI exposure, four scenarios, retirements, official 2030 need
   assert.match(html, /avait tenu en 2008/)
   assert.match(html, /13 % partiront à la retraite d'ici 2034/)
   assert.match(html, /238\D?000 postes à pourvoir/)
-  assert.match(html, /ralentit/)
-  assert.match(html, /2024/)
+  assert.doesNotMatch(html, /ralentit/)
+})
+
+test('now block: this job\'s own change over a year, next to the national figure', async () => {
+  const { nowHtml } = await import('../src/metier.js')
+  const dash = { crisis: { yoy: -0.143 }, total: { seekers_yoy: 0.014 } }
+  const now = { period: '2026T2', offers: 9840, offers_yoy: 0.05, seekers: 2090, seekers_yoy: 0.21, reliable: true }
+  const html = nowHtml(now, dash)
+  assert.match(html, /fin juin 2026/)
+  assert.match(html, /\+5 %/)
+  assert.match(html, /\+21 %/)
+  assert.match(html, /tous métiers : −14 %/)
+  assert.match(nowHtml({ ...now, reliable: false }, dash), /trop peu d'offres/)
+  assert.equal(nowHtml(null, dash), '')
 })

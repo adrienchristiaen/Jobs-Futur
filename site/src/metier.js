@@ -140,6 +140,20 @@ export function qualityHtml(q, ref, groupLabel, esc) {
 
 const SCEN = [['ia-rythme', 'IA au rythme actuel'], ['crise-2008', 'Crise (comme 2008)'], ['ia-chomage', 'Rupture IA (chômage de masse)']]
 
+// ---- « En ce moment » : le métier lui-même, dernier trimestre comparé à un an plus tôt ---------
+const END = { 1: 'fin mars', 2: 'fin juin', 3: 'fin septembre', 4: 'fin décembre' }
+export function nowHtml(now, dashboard) {
+  if (!now) return ''
+  const when = `${END[now.period[5]]} ${now.period.slice(0, 4)}`
+  const all = (v) => (v == null ? '' : ` (tous métiers : ${signed(v)})`)
+  if (!now.reliable) {
+    const national = dashboard?.crisis ? ` ; tous métiers : offres ${signed(dashboard.crisis.yoy)} sur un an` : ''
+    return `<p class="now"><b>En ce moment</b> (${when}) : trop peu d'offres pour une variation fiable sur ce métier${national}.</p>`
+  }
+  const seekers = now.seekers_yoy == null ? '' : `, demandeurs d'emploi <b>${signed(now.seekers_yoy)}</b>${all(dashboard?.total?.seekers_yoy)}`
+  return `<p class="now"><b>En ce moment</b>, sur un an à ${when} : offres d'emploi <b>${signed(now.offers_yoy)}</b>${all(dashboard?.crisis?.yoy)}${seekers}.</p>`
+}
+
 export function futureHtml({ family, year, retireBy, dashboard }, esc) {
   if (!family) return ''
   const now = family.history.at(-1)[1]
@@ -152,14 +166,12 @@ export function futureHtml({ family, year, retireBy, dashboard }, esc) {
   }
   const level = family.exposure && exposureLevel(family.exposure)
   const o = family.outlook_2030
-  const slow = dashboard?.crisis && dashboard.crisis.yoy < -0.05
-  const recession = dashboard?.gdp?.recession
   return `<section class="future"><h3 class="sub">Et demain ?</h3>
     ${level ? `<p>Exposition à l'IA : <b>${level.label}</b> (famille « ${esc(family.label)} »).</p>` : ''}
     <table class="scen-table"><caption>Emplois de la famille d'ici ${year}</caption>${rows.map(([l, v]) => `<tr><th scope="row">${esc(l)}</th><td>${signed(v)}</td></tr>`).join('')}</table>
     <ul class="future-notes">
       ${family.senior_share != null ? `<li>${Math.round(family.senior_share * 100)} % partiront à la retraite d'ici ${retireBy} : autant de postes à reprendre.</li>` : ''}
       ${o ? `<li>Projection officielle « Métiers 2030 » (faite avant ChatGPT) : ${fmtApprox(o.needs)} postes à pourvoir de 2019 à 2030, dont ${fmtApprox(o.retirements)} départs en fin de carrière.</li>` : ''}
-      ${slow || recession ? `<li class="warn">L'économie ralentit en ce moment (offres d'emploi ${signed(dashboard.crisis.yoy)} sur un an${recession ? ', récession' : ''}). La tendance s'arrête aux chiffres de 2024 et n'en tient pas encore compte.</li>` : ''}
+      ${dashboard?.gdp?.recession ? '<li class="warn">La France est en récession. La tendance s\'arrête aux chiffres de 2024 et n\'en tient pas encore compte.</li>' : ''}
     </ul></section>`
 }

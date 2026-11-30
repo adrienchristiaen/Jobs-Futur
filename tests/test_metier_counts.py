@@ -187,3 +187,43 @@ def test_estimate_flagged_when_the_group_hires_outside_job_offers() -> None:
     assert e is not None and e["thin"] is True  # 0,7 % d'offres par emploi : concours, réseau
     e2 = offer_estimate(166_100, offers=2_000, group_offers=20_000)
     assert e2 is not None and e2["thin"] is False
+
+
+def test_latest_change_compares_the_last_quarter_with_one_year_before() -> None:
+    from futurmetiers.metier_counts import latest_change
+
+    offers = {"2025T2": 1000, "2026T1": 900, "2026T2": 1200}
+    seekers = {"2025T2": 200, "2026T2": 150}
+    out = latest_change(offers, seekers)
+    assert out == {
+        "period": "2026T2",
+        "offers": 1200,
+        "offers_yoy": 0.2,
+        "seekers": 150,
+        "seekers_yoy": -0.25,
+        "reliable": True,
+    }
+
+
+def test_latest_change_flags_small_counts_as_unreliable() -> None:
+    from futurmetiers.metier_counts import latest_change
+
+    out = latest_change({"2025T2": 40, "2026T2": 60}, {})
+    assert out is not None
+    assert out["reliable"] is False
+    assert out["seekers_yoy"] is None
+    assert latest_change({"2026T2": 60}, {}) is None
+
+
+def test_market_series_carries_the_latest_change() -> None:
+    from futurmetiers.metier_counts import market_series
+
+    hist = {
+        "A1": {
+            "offers": {"TOFF-CUMUL12MOIS": {"2025T2": 1000, "2026T2": 800}},
+            "seekers": {"ABC": {"2025T2": 100, "2026T2": 110}},
+        }
+    }
+    m = market_series(hist, {"A1": "G"})["A1"]
+    assert m["now"]["offers_yoy"] == -0.2
+    assert m["now"]["seekers_yoy"] == 0.1

@@ -169,6 +169,39 @@ def _year_ends(periods: Iterable[str]) -> list[str]:
     return out if out and out[-1] == ps[-1] else [*out, ps[-1]]
 
 
+MIN_YOY_OFFERS = 100  # en dessous, la variation sur un an d'un métier est surtout du bruit
+
+
+def _year_before(period: str) -> str:
+    return f"{int(period[:4]) - 1}{period[4:]}"
+
+
+def latest_change(
+    offers: Mapping[str, int], seekers: Mapping[str, int | None]
+) -> dict[str, Any] | None:
+    """Dernier trimestre connu comparé au même trimestre un an plus tôt, pour un métier :
+    offres sur 12 mois et demandeurs d'emploi. Peu fiable si les offres sont trop peu nombreuses."""
+    if not offers:
+        return None
+    last = max(offers)
+    before = _year_before(last)
+    if not offers.get(before):
+        return None
+
+    def change(series: Mapping[str, int | None]) -> float | None:
+        now, then = series.get(last), series.get(before)
+        return round(now / then - 1, 3) if now is not None and then else None
+
+    return {
+        "period": last,
+        "offers": offers[last],
+        "offers_yoy": change(offers),
+        "seekers": seekers.get(last),
+        "seekers_yoy": change(seekers),
+        "reliable": min(offers[last], offers[before]) >= MIN_YOY_OFFERS,
+    }
+
+
 def market_series(
     hist: Mapping[str, Mapping[str, Any]], group_of: Mapping[str, str]
 ) -> dict[str, dict[str, Any]]:
@@ -196,6 +229,7 @@ def market_series(
                 round(series.get(p, 0) / group_tot[(g, p)], 3) if group_tot[(g, p)] else None
                 for p in periods
             ],
+            "now": latest_change(series, seekers),
         }
     return out
 
