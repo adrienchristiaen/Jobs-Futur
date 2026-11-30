@@ -107,6 +107,9 @@ export function layersHtml({ fiche, prof, sub, family, to }, esc) {
   return `<figure class="layers-fig">${svg}<figcaption>${layers.map((l) => `<span class="lg"><i class="sw-${l.key}"></i>${esc(l.label)}</span>`).join('')}</figcaption></figure>`
 }
 
+// Le graphique par étages (métier, groupe, famille), replié sous la courbe du métier.
+export const compareBlock = (html) => (html ? `<details class="compare"><summary>Comparer avec son groupe et sa famille</summary>${html}</details>` : '')
+
 // ---- d'où viennent les chiffres (replié) --------------------------------------------------
 export function methodHtml(fiche, check, esc) {
   const items = []

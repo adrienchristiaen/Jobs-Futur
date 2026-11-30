@@ -230,6 +230,11 @@ def market_series(
                 for p in periods
             ],
             "now": latest_change(series, seekers),
+            "quarters": {
+                "periods": (qs := sorted(series)),
+                "offers": [series[p] for p in qs],
+                "seekers": [seekers.get(p) for p in qs],
+            },
         }
     return out
 

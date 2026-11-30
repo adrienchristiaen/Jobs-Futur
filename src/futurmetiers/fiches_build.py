@@ -14,6 +14,7 @@ from futurmetiers.adapters import dares_portraits
 from futurmetiers.adapters.extras_sources import read_pcs2003_pcs2020
 from futurmetiers.adapters.rome import build_title_index
 from futurmetiers.adapters.rome_fiches import build_fiches, split_by_domain
+from futurmetiers.domain.job_projection import backtest
 from futurmetiers.metier_counts import (
     REGISTRY_ROME,
     attach_history,
@@ -50,6 +51,14 @@ def _labels(rome_fap: Path) -> dict[str, str]:
 
 def _load(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def job_backtest(series: dict[str, dict[int, float]]) -> dict[str, Any]:
+    """v13 : la dynamique propre d'un groupe dans sa famille prédit-elle mieux à 5 ans ?"""
+    return backtest(
+        {c: v for c, v in series.items() if len(c) == 5},
+        {c: v for c, v in series.items() if len(c) == 3},
+    )
 
 
 def build(inp: Inputs, titles: list[list[str]], out_dir: Path) -> dict[str, Any]:
@@ -97,7 +106,7 @@ def build(inp: Inputs, titles: list[list[str]], out_dir: Path) -> dict[str, Any]
     (out_dir.parent / "orientation.json").write_text(
         json.dumps(orientation, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
-    meta: dict[str, Any] = {}
+    meta: dict[str, Any] = {"v13": job_backtest(dares_series)}
     if quality:
         meta["quality"] = {"period": quality["period"], "all": quality["all"]}
     if hist:

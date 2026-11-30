@@ -227,3 +227,20 @@ def test_market_series_carries_the_latest_change() -> None:
     m = market_series(hist, {"A1": "G"})["A1"]
     assert m["now"]["offers_yoy"] == -0.2
     assert m["now"]["seekers_yoy"] == 0.1
+
+
+def test_market_series_keeps_every_quarter_for_the_job_curve() -> None:
+    from futurmetiers.metier_counts import market_series
+
+    hist = {
+        "A1": {
+            "offers": {"TOFF-CUMUL12MOIS": {"2026T2": 800, "2025T2": 1000, "2025T3": 900}},
+            "seekers": {"ABC": {"2025T2": 100, "2026T2": 110}},
+        }
+    }
+    q = market_series(hist, {"A1": "G"})["A1"]["quarters"]
+    assert q == {
+        "periods": ["2025T2", "2025T3", "2026T2"],
+        "offers": [1000, 900, 800],
+        "seekers": [100, None, 110],
+    }

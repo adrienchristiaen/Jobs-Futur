@@ -7,7 +7,8 @@ import { exposureLevel, scenarioSummary } from './scenario.js'
 import { aiRange, essentialsHtml, fmtApprox, measuresHtml, outlook2030Html, wagesHtml, regionMapSvg, regionPanelHtml, agreementWord } from './extras.js'
 import { terrain } from './curve.js'
 import { subsHtml, professionHtml, professionFor } from './subs.js'
-import { metierHtml, keyFigures, nowHtml, layersHtml, methodHtml, qualityHtml, futureHtml } from './metier.js'
+import { metierHtml, keyFigures, nowHtml, layersHtml, methodHtml, qualityHtml, futureHtml, compareBlock } from './metier.js'
+import { jobCurveHtml, marketHtml } from './job-curve.js'
 import { HERO, SAGE, SCENE_H, SCENE_W, drawScene, drawSprite } from './scene.js'
 import { segments, drawGuide } from './guide.js'
 import { CHAPTERS, chapterOpacity, chapterProgress, drawIntro, introFacts, irisAt, yearAt, NOW_TO } from './intro.js'
@@ -186,7 +187,7 @@ function metierSheet(f) {
   const prof = (f.professions || []).find((p) => p.slug === (state.profession || fiche.registry))
   const v = verdict(f, state.horizon)
   const trend = v.kind === 'fragile' ? { kind: 'fragile' } : { kind: v.kind, year: v.year, change: v.central / v.now - 1, lo: v.lower / v.now - 1, hi: v.upper / v.now - 1 }
-  const figures = keyFigures({ fiche, prof, trend }, esc) + nowHtml(fiche.market?.now, DATA.meta.dashboard) + layersHtml({ fiche, prof, sub, family: f, to: v.year }, esc) + futureHtml({ family: f, year: v.year, retireBy: LAST + 11, dashboard: DATA.meta.dashboard }, esc) + qualityHtml(fiche.quality, DATA.meta.quality, fiche.group?.label, esc) + methodHtml(fiche, DATA.meta.v7, esc)
+  const figures = keyFigures({ fiche, prof, trend }, esc) + nowHtml(fiche.market?.now, DATA.meta.dashboard) + jobCurveHtml({ fiche, prof, family: f }, esc) + marketHtml(fiche.market?.quarters) + compareBlock(layersHtml({ fiche, prof, sub, family: f, to: v.year }, esc)) + futureHtml({ family: f, year: v.year, retireBy: LAST + 11, dashboard: DATA.meta.dashboard }, esc) + qualityHtml(fiche.quality, DATA.meta.quality, fiche.group?.label, esc) + methodHtml(fiche, DATA.meta.v7, esc)
   $('sheet').removeAttribute('aria-busy')
   $('sheet').innerHTML = `
     ${metierHtml(fiche, { code: state.rome, title: state.title, figures, esc })}
