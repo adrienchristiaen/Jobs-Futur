@@ -16,6 +16,15 @@ function gdpLine(g) {
   return `<li><b>PIB (Insee)</b> : ${last.map(([, v]) => q1(v)).join(', ')} sur les ${last.length} derniers trimestres → ${reading}</li>`
 }
 
+// v12 : même calcul avec l'exposition observée (Anthropic) au lieu de l'indice OIT
+export function robustLine(v) {
+  if (!v) return ''
+  const s = v.signals
+  return v.concordance === 'concordent'
+    ? `<li><b>Autre mesure de l'exposition</b> (usage réel de l'IA, Anthropic 2026) : même verdict (offres ${pct1(s.offers.slope)}, demandeurs ${pct1(-s.seekers.slope)} par an)</li>`
+    : `<li><b>Autre mesure de l'exposition</b> (usage réel de l'IA, Anthropic 2026) : <b>verdict différent</b> (offres ${pct1(s.offers.slope)}, demandeurs ${pct1(-s.seekers.slope)} par an) ; résultat à prendre avec prudence</li>`
+}
+
 export function dashboardHtml(d, names, esc) {
   if (!d) return ''
   const read = (v) => LABEL[v] ?? `le plus proche : ${names[v]}`
@@ -34,6 +43,7 @@ export function dashboardHtml(d, names, esc) {
       <li><b>Demandeurs d'emploi</b> : ${pct1(-d.signals.seekers.slope)} par an dans les métiers exposés par rapport aux autres, ${noise(d.signals.seekers)} → <b>${esc(read(d.signals.seekers.verdict))}</b></li>
       ${d.total ? `<li><b>Emploi total</b> : demandeurs d'emploi ${pct1(d.total.seekers_yoy)} sur un an, tous métiers (seuil « Rupture » : ${pct1(d.total.threshold)})</li>` : ''}
       ${gdpLine(d.gdp)}
+      ${robustLine(d.v12)}
       <li><b>Conjoncture</b> : offres ${pct1(d.crisis.yoy).replace(/,\d/, '')} sur un an, tous métiers (seuil « Crise » : −15 %)</li>
     </ul>
     <p class="note">De ${quarter(d.start)} (sortie de ChatGPT) à ${quarter(d.last)}. Ce recul n'est pas la preuve que l'IA en est la cause : les métiers de bureau et d'informatique réagissent aussi plus vite au ralentissement de l'économie. Ce qui distingue la Rupture IA, c'est l'emploi total : tant que les demandeurs d'emploi n'augmentent pas fortement, elle est écartée.</p>`

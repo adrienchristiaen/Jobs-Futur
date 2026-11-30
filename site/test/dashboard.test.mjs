@@ -48,3 +48,12 @@ test('GDP line: last quarters, official reading, levels shown for information', 
   const rec = dashboardHtml({ ...d, verdict: 'crise', gdp: { ...gdp, recession: true, since: '2026T2' } }, names, esc)
   assert.match(rec, /récession depuis/)
 })
+
+test('v12 : la ligne de robustesse dit si les deux mesures concordent', async () => {
+  const { robustLine } = await import('../src/dashboard.js')
+  const signals = { offers: { slope: -0.052 }, seekers: { slope: -0.0225 } }
+  assert.equal(robustLine(null), '')
+  assert.match(robustLine({ concordance: 'concordent', signals }), /même verdict/)
+  assert.match(robustLine({ concordance: 'divergent', signals }), /verdict différent/)
+  assert.match(robustLine({ concordance: 'concordent', signals }), /\+2,3 %/)
+})

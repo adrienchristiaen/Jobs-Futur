@@ -87,3 +87,26 @@ def test_crisis_starts_with_the_recession_year_or_2027() -> None:
     assert crisis_start({"2026T1": -0.2, "2026T2": -0.1}) == 2026
     assert crisis_start({"2026T2": 0.0, "2026T3": -0.2}) == 2027
     assert crisis_start(None) == 2027
+
+
+def test_v12_concordance_between_exposure_measures() -> None:
+    from futurmetiers.dashboard import concordance
+
+    same = {"offers": "ia-rythme", "seekers": "ia-rythme"}
+    assert concordance(same, dict(same)) == "concordent"
+    assert concordance(same, {"offers": "ia-rythme", "seekers": "tendance"}) == "divergent"
+
+
+def test_v12_signals_reuse_the_same_placebo_band_with_another_split() -> None:
+    from futurmetiers.dashboard import signals_for
+
+    hist = {
+        "X1": _h({"2022T4": 100, "2023T4": 50}, {"2022T4": 100, "2023T4": 100}),
+        "Y1": _h({"2022T4": 100, "2023T4": 100}, {"2022T4": 100, "2023T4": 100}),
+    }
+    bands = {"offers": (-0.05, 0.05), "seekers": (-0.05, 0.05)}
+    preds = {"ia-rythme": -0.5, "ia-chomage": -2.0}
+    out = signals_for(hist, {"X1": "X", "Y1": "Y"}, {"X"}, bands, preds)
+    assert out["offers"]["verdict"] == "ia-rythme"
+    assert out["seekers"]["verdict"] == "tendance"
+    assert out["offers"]["band"] == [-0.05, 0.05]

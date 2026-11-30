@@ -111,6 +111,49 @@ def verdict(slope: float, band: tuple[float, float], preds: Mapping[str, float])
     return min(preds, key=lambda k: abs(slope - preds[k]))
 
 
+SIGNALS = [("offers", "offers", "TOFF-CUMUL12MOIS", 1), ("seekers", "seekers", "ABC", -1)]
+
+
+def _signed_band(
+    hist: Mapping[str, Any],
+    family_of: Mapping[str, str],
+    weights: Mapping[str, float],
+    query: str,
+    nom: str,
+    sign: int,
+) -> tuple[float, float]:
+    """Bande placebo orientée comme le signal (signe inversé pour les demandeurs)."""
+    lo, hi = placebo_band(hist, family_of, weights, query, nom)
+    return (lo, hi) if sign > 0 else (-hi, -lo)
+
+
+def signals_for(
+    hist: Mapping[str, Any],
+    family_of: Mapping[str, str],
+    exposed: set[str],
+    bands: Mapping[str, tuple[float, float]],
+    preds: Mapping[str, float],
+) -> dict[str, dict[str, Any]]:
+    """S1 (offres) et S2 (demandeurs) pour un partage donné ; le bruit vient de `bands`."""
+    out: dict[str, dict[str, Any]] = {}
+    for name, query, nom, sign in SIGNALS:
+        series = ratio_series(hist, family_of, exposed, query, nom)
+        slope = sign * slope_per_year(series)
+        band = bands[name]
+        out[name] = {
+            "slope": round(slope, 4),
+            "band": [round(band[0], 4), round(band[1], 4)],
+            "verdict": verdict(slope, band, preds),
+            "series": [[p, round(v, 4)] for p, v in series.items()],
+        }
+    return out
+
+
+def concordance(a: Mapping[str, str], b: Mapping[str, str]) -> str:
+    """v12 : les deux mesures d'exposition donnent-elles le même verdict sur chaque signal ?"""
+    return "concordent" if all(a[k] == b.get(k) for k in a) else "divergent"
+
+
 def seekers_threshold(employment: float, annual_drop: float, seekers: float) -> float:
     """v9 : moitié de la hausse annuelle des demandeurs prévue par la Rupture IA, si chaque emploi
     perdu devient un demandeur d'emploi."""
@@ -191,21 +234,11 @@ def build(
     exposed = exposed_split(index, weights)
     codes = hist["codes"]
     preds = {k: scenario_gap(families, exposed, k) for k in ("ia-rythme", "ia-chomage")}
-    signals: dict[str, dict[str, Any]] = {}
-    for name, query, nom, sign in [
-        ("offers", "offers", "TOFF-CUMUL12MOIS", 1),
-        ("seekers", "seekers", "ABC", -1),
-    ]:
-        series = ratio_series(codes, family_of, exposed, query, nom)
-        lo, hi = placebo_band(codes, family_of, weights, query, nom)
-        band = (sign * lo, sign * hi) if sign > 0 else (-hi, -lo)
-        slope = sign * slope_per_year(series)
-        signals[name] = {
-            "slope": round(slope, 4),
-            "band": [round(band[0], 4), round(band[1], 4)],
-            "verdict": verdict(slope, band, preds),
-            "series": [[p, round(v, 4)] for p, v in series.items()],
-        }
+    bands = {
+        name: _signed_band(codes, family_of, weights, q, nom, sign)
+        for name, q, nom, sign in SIGNALS
+    }
+    signals = signals_for(codes, family_of, exposed, bands, preds)
     change = yoy(codes)
     v1, v2 = signals["offers"]["verdict"], signals["seekers"]["verdict"]
     # v9 : emploi total (demandeurs tous métiers) ; baisse annuelle de la Rupture IA 2026-2031
@@ -237,6 +270,37 @@ def build(
         "gdp": _gdp_signal(gdp),
         "verdict": verdict_v10(v9, recession(gdp["growth"])[0] if gdp else False),
         "exposed_share": round(sum(weights[c] for c in exposed) / sum(weights.values()), 3),
+        "v12": _observed(families, weights, codes, family_of, bands, signals),
+    }
+
+
+def _observed(
+    families: list[dict[str, Any]],
+    weights: Mapping[str, float],
+    codes: Mapping[str, Any],
+    family_of: Mapping[str, str],
+    bands: Mapping[str, tuple[float, float]],
+    oit: Mapping[str, Mapping[str, Any]],
+) -> dict[str, Any] | None:
+    """v12 : mêmes calculs, partage selon l'exposition observée (Anthropic) au lieu de l'OIT."""
+    usage = {f["code"]: f["measures"]["usage"] for f in families if f.get("measures")}
+    if not usage:
+        return None
+    exposed = exposed_split(usage, {c: weights[c] for c in usage})
+    preds = {k: scenario_gap(families, exposed, k) for k in ("ia-rythme", "ia-chomage")}
+    signals = signals_for(codes, family_of, exposed, bands, preds)
+    verdicts = {k: v["verdict"] for k, v in signals.items()}
+    return {
+        "signals": {k: {"slope": v["slope"], "verdict": v["verdict"]} for k, v in signals.items()},
+        "concordance": concordance({k: v["verdict"] for k, v in oit.items()}, verdicts),
+        "overlap": round(
+            len(
+                exposed
+                & exposed_split({f["code"]: f["exposure"]["index"] for f in families}, weights)
+            )
+            / len(exposed),
+            3,
+        ),
     }
 
 
