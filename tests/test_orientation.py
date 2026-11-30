@@ -31,6 +31,8 @@ def test_each_job_gets_its_interest_profile_and_the_facts_used_for_priorities(
                 "sub": "M2X93",
                 "cadre": True,
                 "quality": {"salary": 3200, "cdi": 0.8, "saturday": 0.2},
+                "estimate": {"mid": 19_800},
+                "group": {"code": "M2X93"},
             }
         },
         "A": {"A1501": {"label": "Soigneur", "sub": "A0Z43", "cadre": False}},
@@ -40,7 +42,8 @@ def test_each_job_gets_its_interest_profile_and_the_facts_used_for_priorities(
         [15, "J'aime manier les chiffres"],
         [29, "J'aime les nouvelles technologies"],
     ]
-    assert out["jobs"][0] == ["A1501", "Soigneur", "A0Z43", "R", "", [], 0, None, None, None]
+    soigneur = ["A1501", "Soigneur", "A0Z43", "R", "", [], 0, None, None, None, None, None]
+    assert out["jobs"][0] == soigneur
     assert out["jobs"][1] == [
         "M1811",
         "Data engineer",
@@ -52,4 +55,6 @@ def test_each_job_gets_its_interest_profile_and_the_facts_used_for_priorities(
         3200,
         0.8,
         0.2,
+        19_800,
+        "M2X93",
     ]

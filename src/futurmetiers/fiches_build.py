@@ -15,6 +15,7 @@ from futurmetiers.adapters.extras_sources import read_pcs2003_pcs2020
 from futurmetiers.adapters.rome import build_title_index
 from futurmetiers.adapters.rome_fiches import build_fiches, split_by_domain
 from futurmetiers.metier_counts import (
+    REGISTRY_ROME,
     attach_history,
     calibration_report,
     group_series,
@@ -78,6 +79,9 @@ def build(inp: Inputs, titles: list[list[str]], out_dir: Path) -> dict[str, Any]
                 if c in market:
                     f["market"] = market[c]
     attach_history(parts, groups)
+    for slug, code in REGISTRY_ROME.items():  # profession à registre : chiffre officiel affiché
+        if code in parts.get(code[0], {}):
+            parts[code[0]][code]["registry"] = slug
     if quality:
         for p in parts.values():
             for f in p.values():

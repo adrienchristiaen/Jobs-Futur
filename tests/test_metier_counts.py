@@ -27,6 +27,7 @@ def test_job_estimate_is_its_share_of_the_group_offers_with_a_factor_two_margin(
         "share": 0.1,
         "offers": 2_000,
         "group_offers": 20_000,
+        "thin": False,
     }
 
 
@@ -177,3 +178,12 @@ def test_no_break_shown_for_series_that_were_not_bridged() -> None:
         {"M": {"M1811": fiche}}, {"series": {"M2X93": {2004: 1.0}}, "break": 2022, "bridged": set()}
     )
     assert fiche["group"]["break"] is None
+
+
+def test_estimate_flagged_when_the_group_hires_outside_job_offers() -> None:
+    from futurmetiers.metier_counts import offer_estimate
+
+    e = offer_estimate(456_500, offers=1_000, group_offers=3_420)
+    assert e is not None and e["thin"] is True  # 0,7 % d'offres par emploi : concours, réseau
+    e2 = offer_estimate(166_100, offers=2_000, group_offers=20_000)
+    assert e2 is not None and e2["thin"] is False

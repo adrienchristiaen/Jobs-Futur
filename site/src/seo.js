@@ -12,9 +12,9 @@ export function slugOf(label, code) {
 const pct = (x) => `${Math.round(x * 100)} %`
 const signed = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x * 100))} %`
 
-export function describe(fiche, trend) {
+export function describe(fiche, trend, registryCount) {
   const parts = []
-  const n = fiche.estimate?.mid ?? fiche.group?.people
+  const n = registryCount ?? fiche.estimate?.mid ?? fiche.group?.people
   parts.push(n ? `${fiche.label} : environ ${fmtApprox(n)} personnes en France` : `${fiche.label} : chiffres et avenir du métier`)
   if (fiche.quality?.stay != null) parts.push(`${pct(fiche.quality.stay)} ne veulent pas changer d'emploi`)
   if (fiche.quality?.salary) parts.push(`salaire net médian ${fmtApprox(fiche.quality.salary)} €`)

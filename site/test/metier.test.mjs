@@ -90,3 +90,8 @@ test('a zero low estimate does not break the log chart', () => {
   assert.match(svg, /<svg/)
   assert.doesNotMatch(svg, /NaN|Infinity/)
 })
+
+test('thin estimate carries a warning', () => {
+  const html = keyFigures({ fiche: { ...fiche, estimate: { ...fiche.estimate, thin: true } } }, esc)
+  assert.match(html, /peu fiable/)
+})

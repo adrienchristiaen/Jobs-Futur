@@ -540,3 +540,4 @@ body.static .top .wrap{display:flex;gap:12px;align-items:center;padding:10px 16p
 .az{columns:2 220px;padding-left:18px}.az li{margin:3px 0}
 .cta{margin:20px 0}
 body.static .wrap{padding-left:16px;padding-right:16px}
+.keyfig.thin b{opacity:.6}.keyfig.thin span{color:var(--down)}

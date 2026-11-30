@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { profileOf, houseOf, rankJobs } from '../src/voie-score.js'
 
-const columns = ['code', 'label', 'sub', 'riasec', 'riasec2', 'interests', 'cadre', 'salary', 'cdi', 'saturday']
-const row = (code, label, r, r2, interests = [], cadre = 0, salary = null, cdi = null, saturday = null) => [code, label, 'X', r, r2, interests, cadre, salary, cdi, saturday]
+const columns = ['code', 'label', 'sub', 'riasec', 'riasec2', 'interests', 'cadre', 'salary', 'cdi', 'saturday', 'people', 'group']
+const row = (code, label, r, r2, interests = [], cadre = 0, salary = null, cdi = null, saturday = null, people = null, group = null) => [code, label, 'X', r, r2, interests, cadre, salary, cdi, saturday, people, group ?? code]
 const data = {
   columns,
   interests: [[9, "J'aime être au contact de la nature"], [15, "J'aime manier les chiffres"], [17, "J'aime m'occuper des animaux"]],
@@ -56,4 +56,16 @@ test('a two-type profile prefers jobs matching both types over single-type jobs'
   const d = { columns, interests: [], jobs: [row('X1', 'Maçon', 'R', ''), row('X2', 'Moniteur d\'escalade', 'R', 'S')] }
   const ranked = rankJobs(d, { profile: profileOf(['R', 'R', 'S']) })
   assert.equal(ranked[0].code, 'X2')
+})
+
+test('ties go to jobs with more people, and at most two jobs per group', () => {
+  const d = { columns, interests: [], jobs: [
+    row('I1', 'Vulcanologue', 'I', '', [], 1, null, null, null, 300, 'G1'),
+    row('I2', 'Glaciologue', 'I', '', [], 1, null, null, null, 200, 'G1'),
+    row('I3', 'Sismologue', 'I', '', [], 1, null, null, null, 250, 'G1'),
+    row('I4', 'Chargé d\'études', 'I', '', [], 1, null, null, null, 40000, 'G2'),
+  ] }
+  const ranked = rankJobs(d, { profile: profileOf(['I', 'I']) })
+  assert.equal(ranked[0].code, 'I4')
+  assert.equal(ranked.filter((j) => j.group === 'G1').length, 2)
 })

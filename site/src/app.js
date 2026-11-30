@@ -183,7 +183,7 @@ function render() {
 function metierSheet(f) {
   const fiche = state.fiche
   const sub = SUB_BY_CODE.get(state.sub)
-  const prof = (f.professions || []).find((p) => p.slug === state.profession)
+  const prof = (f.professions || []).find((p) => p.slug === (state.profession || fiche.registry))
   const v = verdict(f, state.horizon)
   const trend = v.kind === 'fragile' ? { kind: 'fragile' } : { kind: v.kind, year: v.year, change: v.central / v.now - 1, lo: v.lower / v.now - 1, hi: v.upper / v.now - 1 }
   const figures = keyFigures({ fiche, prof, trend }, esc) + layersHtml({ fiche, prof, sub, family: f, to: v.year }, esc) + qualityHtml(fiche.quality, DATA.meta.quality, fiche.group?.label, esc) + methodHtml(fiche, DATA.meta.v7, esc)

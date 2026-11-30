@@ -56,5 +56,14 @@ export function rankJobs(data, { profile, cards = {}, priorities = {}, trend } =
     add(priorities.future, t == null ? null : t / 0.15, t != null && t > 0 ? 'Métier en croissance' : null)
     return { ...j, score, reasons: reasons.slice(0, 3) }
   })
-  return scored.sort((a, b) => b.score - a.score)
+  // Ex-aequo : le métier qui a le plus de postes d'abord ; au plus deux métiers par groupe,
+  // pour ne pas proposer dix variantes d'un même métier rare.
+  const size = (j) => Math.log10((j.people || 0) + 10) * 0.05
+  const sorted = scored.sort((a, b) => b.score + size(b) - (a.score + size(a)))
+  const seen = new Map()
+  return sorted.filter((j) => {
+    const n = (seen.get(j.group) || 0) + 1
+    seen.set(j.group, n)
+    return !j.group || n <= 2
+  })
 }

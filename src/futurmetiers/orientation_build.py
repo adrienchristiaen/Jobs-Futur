@@ -21,6 +21,8 @@ COLUMNS = [
     "salary",
     "cdi",
     "saturday",
+    "people",
+    "group",
 ]
 
 
@@ -60,6 +62,8 @@ def orientation_data(
                 q.get("salary"),
                 q.get("cdi"),
                 q.get("saturday"),
+                (f.get("estimate") or {}).get("mid"),
+                (f.get("group") or {}).get("code"),
             ]
         )
     return {"columns": COLUMNS, "interests": [list(i) for i in interests], "jobs": jobs}

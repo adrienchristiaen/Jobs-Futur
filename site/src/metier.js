@@ -38,7 +38,7 @@ export function keyFigures({ fiche, prof, trend }, esc) {
     const [y, n] = prof.history.at(-1)
     tiles.push(tile(fmtApprox(n), `personnes en ${y}, registre officiel`))
   } else if (e) {
-    tiles.push(tile(`≈ ${fmtApprox(e.mid)}`, `personnes, entre ${fmtApprox(e.low)} et ${fmtApprox(e.high)}`))
+    tiles.push(tile(`≈ ${fmtApprox(e.mid)}`, `personnes, entre ${fmtApprox(e.low)} et ${fmtApprox(e.high)}${e.thin ? ' — peu fiable : ce métier recrute surtout hors offres d\'emploi (concours, réseau)' : ''}`, e.thin ? 'thin' : ''))
   } else if (fiche.group) {
     tiles.push(tile(fmtApprox(fiche.group.people), `personnes dans son groupe « ${esc(fiche.group.label)} »`))
   }

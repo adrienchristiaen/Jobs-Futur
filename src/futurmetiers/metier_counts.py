@@ -35,6 +35,7 @@ def fap341_estimates(
 
 MIN_GROUP_OFFERS = 30
 MARGIN = 2.0  # facteur : la part dans les offres n'est pas la part dans l'emploi
+THIN = 0.02  # moins de 2 offres par an pour 100 emplois : le groupe recrute surtout autrement
 
 
 def offer_estimate(group_people: float, offers: int, group_offers: int) -> dict[str, float] | None:
@@ -51,6 +52,7 @@ def offer_estimate(group_people: float, offers: int, group_offers: int) -> dict[
         "share": round(share, 3),
         "offers": offers,
         "group_offers": group_offers,
+        "thin": group_offers / group_people < THIN if group_people else True,
     }
 
 
